@@ -2,12 +2,10 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { addMonths, currentMonth, formatMonthTH } from '@/lib/dates';
-import { strings } from '@/lib/strings';
+import { addMonths, currentMonth, formatMonth, formatMonthName, formatYear } from '@/lib/dates';
+import { useLocale } from '@/hooks/useLocale';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-
-const monthNameFmt = new Intl.DateTimeFormat('th-TH', { month: 'short' });
-const yearFmt = new Intl.DateTimeFormat('th-TH', { year: 'numeric' });
 
 export function MonthSwitcher({
   month,
@@ -16,6 +14,8 @@ export function MonthSwitcher({
   month: string;
   onChange: (m: string) => void;
 }) {
+  const { t } = useTranslation();
+  useLocale();
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(Number(month.slice(0, 4)));
   const now = currentMonth();
@@ -26,7 +26,7 @@ export function MonthSwitcher({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={strings.month.prev}
+        aria-label={t('month.prev')}
         onClick={() => onChange(addMonths(month, -1))}
       >
         <ChevronLeft className="size-6" />
@@ -43,11 +43,9 @@ export function MonthSwitcher({
             type="button"
             className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-lg px-2 hover:bg-accent"
           >
-            <span className="sr-only">{strings.month.pick}: </span>
-            <span className="text-lg font-bold">{formatMonthTH(month)}</span>
-            {isNow && (
-              <span className="text-xs text-muted-foreground">{strings.month.thisMonth}</span>
-            )}
+            <span className="sr-only">{t('month.pick')}: </span>
+            <span className="text-lg font-bold">{formatMonth(month)}</span>
+            {isNow && <span className="text-xs text-muted-foreground">{t('month.thisMonth')}</span>}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-80">
@@ -55,16 +53,16 @@ export function MonthSwitcher({
             <Button
               variant="ghost"
               size="icon"
-              aria-label={strings.month.prevYear}
+              aria-label={t('month.prevYear')}
               onClick={() => setYear((y) => y - 1)}
             >
               <ChevronLeft />
             </Button>
-            <span className="font-semibold">{yearFmt.format(new Date(year, 0, 1))}</span>
+            <span className="font-semibold">{formatYear(year)}</span>
             <Button
               variant="ghost"
               size="icon"
-              aria-label={strings.month.nextYear}
+              aria-label={t('month.nextYear')}
               onClick={() => setYear((y) => y + 1)}
             >
               <ChevronRight />
@@ -88,7 +86,7 @@ export function MonthSwitcher({
                     m === now && m !== month && 'font-bold underline',
                   )}
                 >
-                  {monthNameFmt.format(new Date(year, i, 1))}
+                  {formatMonthName(`${year}-${String(i + 1).padStart(2, '0')}`)}
                 </button>
               );
             })}
@@ -102,7 +100,7 @@ export function MonthSwitcher({
                 setOpen(false);
               }}
             >
-              {strings.month.thisMonth}
+              {t('month.thisMonth')}
             </Button>
           )}
         </PopoverContent>
@@ -110,7 +108,7 @@ export function MonthSwitcher({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={strings.month.next}
+        aria-label={t('month.next')}
         onClick={() => onChange(addMonths(month, 1))}
       >
         <ChevronRight className="size-6" />

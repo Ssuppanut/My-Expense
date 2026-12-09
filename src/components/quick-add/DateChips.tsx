@@ -1,13 +1,14 @@
 import { useRef } from 'react';
 import { CalendarDays } from 'lucide-react';
-import { formatDayShortTH, todayISO, yesterdayISO } from '@/lib/dates';
-import { strings } from '@/lib/strings';
+import { formatDayShort, todayISO, yesterdayISO } from '@/lib/dates';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 const chip =
   'inline-flex h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors whitespace-nowrap';
 
 export function DateChips({ value, onChange }: { value: string; onChange: (d: string) => void }) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const today = todayISO();
   const yesterday = yesterdayISO();
@@ -17,7 +18,7 @@ export function DateChips({ value, onChange }: { value: string; onChange: (d: st
   return (
     <div
       role="group"
-      aria-label={strings.quickAdd.date}
+      aria-label={t('quickAdd.date')}
       className="flex shrink-0 gap-2 overflow-x-auto"
     >
       <button
@@ -26,7 +27,7 @@ export function DateChips({ value, onChange }: { value: string; onChange: (d: st
         className={cn(chip, value === today ? active : 'hover:bg-accent')}
         onClick={() => onChange(today)}
       >
-        {strings.common.today}
+        {t('common.today')}
       </button>
       <button
         type="button"
@@ -34,15 +35,15 @@ export function DateChips({ value, onChange }: { value: string; onChange: (d: st
         className={cn(chip, value === yesterday ? active : 'hover:bg-accent')}
         onClick={() => onChange(yesterday)}
       >
-        {strings.common.yesterday}
+        {t('common.yesterday')}
       </button>
       <label className={cn(chip, 'relative cursor-pointer', isOther ? active : 'hover:bg-accent')}>
         <CalendarDays className="size-4" aria-hidden />
-        <span>{isOther ? formatDayShortTH(value) : strings.common.pickDate}</span>
+        <span>{isOther ? formatDayShort(value) : t('common.pickDate')}</span>
         <input
           ref={inputRef}
           type="date"
-          aria-label={strings.common.pickDate}
+          aria-label={t('common.pickDate')}
           value={value}
           max={today}
           onChange={(e) => e.target.value && onChange(e.target.value)}

@@ -1,7 +1,7 @@
 import { CategoryIcon } from '@/components/CategoryIcon';
 import type { Category } from '@/db/types';
 import { cn } from '@/lib/utils';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 export function CategoryGrid({
   categories,
@@ -12,12 +12,9 @@ export function CategoryGrid({
   selectedId?: string;
   onSelect: (c: Category) => void;
 }) {
+  const { t } = useTranslation();
   return (
-    <div
-      role="radiogroup"
-      aria-label={strings.quickAdd.category}
-      className="grid grid-cols-4 gap-1.5"
-    >
+    <div role="radiogroup" aria-label={t('quickAdd.category')} className="grid grid-cols-4 gap-1.5">
       {categories.map((c) => {
         const selected = c.id === selectedId;
         return (

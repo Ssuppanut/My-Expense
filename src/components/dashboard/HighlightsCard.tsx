@@ -1,9 +1,9 @@
 import { Card, CardTitle } from '@/components/ui/card';
 import type { Category } from '@/db/types';
 import type { Highlights } from '@/lib/aggregate';
-import { formatDayShortTH } from '@/lib/dates';
-import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { formatDayShort } from '@/lib/dates';
+import { formatMoney, formatNumber } from '@/lib/money';
+import { useTranslation } from 'react-i18next';
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -22,38 +22,36 @@ export function HighlightsCard({
   data: Highlights;
   categories: Map<string, Category>;
 }) {
+  const { t } = useTranslation();
   const big = data.biggest;
   const bigCat = big ? categories.get(big.categoryId) : undefined;
   return (
     <Card aria-labelledby="hl-title" className="space-y-3">
-      <CardTitle id="hl-title">{strings.dashboard.highlights}</CardTitle>
+      <CardTitle id="hl-title">{t('dashboard.highlights')}</CardTitle>
       <dl className="grid grid-cols-2 gap-2">
         <Stat
-          label={strings.dashboard.topCategory}
+          label={t('dashboard.topCategory')}
           value={data.topCategory?.category?.name ?? '-'}
           sub={
             data.topCategory
-              ? formatTHB(data.topCategory.amount, { hideZeroDecimals: true })
+              ? formatMoney(data.topCategory.amount, { hideZeroDecimals: true })
               : undefined
           }
         />
         <Stat
-          label={strings.dashboard.biggestExpense}
-          value={big ? formatTHB(big.amount, { hideZeroDecimals: true }) : '-'}
+          label={t('dashboard.biggestExpense')}
+          value={big ? formatMoney(big.amount, { hideZeroDecimals: true }) : '-'}
           sub={
             big
-              ? [bigCat?.name, big.note, formatDayShortTH(big.date)].filter(Boolean).join(' · ')
+              ? [bigCat?.name, big.title, formatDayShort(big.date)].filter(Boolean).join(' · ')
               : undefined
           }
         />
         <Stat
-          label={strings.dashboard.avgPerDay}
-          value={formatTHB(data.averagePerDay, { hideZeroDecimals: true })}
+          label={t('dashboard.avgPerDay')}
+          value={formatMoney(data.averagePerDay, { hideZeroDecimals: true })}
         />
-        <Stat
-          label={strings.dashboard.txCount}
-          value={`${data.count} ${strings.dashboard.txCountUnit}`}
-        />
+        <Stat label={t('dashboard.txCount')} value={formatNumber(data.count)} />
       </dl>
     </Card>
   );

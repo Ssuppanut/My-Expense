@@ -22,9 +22,10 @@ import {
   totalForMonth,
 } from '@/lib/aggregate';
 import { addMonths, currentMonth, todayISO } from '@/lib/dates';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 export function DashboardPage() {
+  const { t } = useTranslation();
   const [month, setMonth] = useMonthParam();
   const prevMonth = addMonths(month, -1);
   const txs = useMonthTransactions(month);
@@ -55,7 +56,7 @@ export function DashboardPage() {
     setLoadingSample(true);
     try {
       await loadSampleData();
-      toast.success(strings.dashboard.sampleLoaded);
+      toast.success(t('dashboard.sampleLoaded'));
     } finally {
       setLoadingSample(false);
     }
@@ -63,21 +64,21 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="sr-only">{strings.dashboard.title}</h1>
+      <h1 className="sr-only">{t('dashboard.title')}</h1>
       <MonthSwitcher month={month} onChange={setMonth} />
       {!view || !categories ? (
         <LoadingState />
       ) : view.hl.count === 0 ? (
         <EmptyState
           icon={Wallet}
-          title={strings.dashboard.emptyTitle}
-          description={strings.dashboard.emptyDesc}
+          title={t('dashboard.emptyTitle')}
+          description={t('dashboard.emptyDesc')}
         >
-          <Button onClick={() => open()}>{strings.dashboard.addFirst}</Button>
+          <Button onClick={() => open()}>{t('dashboard.addFirst')}</Button>
           {dbEmpty && (
             <Button variant="outline" onClick={() => void onLoadSample()} disabled={loadingSample}>
               <Database aria-hidden />
-              {loadingSample ? strings.common.loading : strings.dashboard.loadSample}
+              {loadingSample ? t('common.loading') : t('dashboard.loadSample')}
             </Button>
           )}
         </EmptyState>

@@ -5,27 +5,25 @@ import { DashboardPage } from './pages/DashboardPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 import { EmptyState } from '@/components/ui/states';
 import { Button } from '@/components/ui/button';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 function RouteError() {
+  const { t } = useTranslation();
   const error = useRouteError();
   console.error(error);
   return (
-    <EmptyState
-      icon={AlertTriangle}
-      title={strings.common.error}
-      description={strings.common.errorDesc}
-    >
-      <Button onClick={() => window.location.reload()}>{strings.common.reload}</Button>
+    <EmptyState icon={AlertTriangle} title={t('common.error')} description={t('common.errorDesc')}>
+      <Button onClick={() => window.location.reload()}>{t('common.reload')}</Button>
     </EmptyState>
   );
 }
 
 function NotFound() {
+  const { t } = useTranslation();
   return (
-    <EmptyState icon={AlertTriangle} title={strings.common.notFound}>
+    <EmptyState icon={AlertTriangle} title={t('common.notFound')}>
       <Button asChild>
-        <Link to="/">{strings.common.goHome}</Link>
+        <Link to="/">{t('common.goHome')}</Link>
       </Button>
     </EmptyState>
   );
@@ -46,14 +44,16 @@ export const router = createBrowserRouter([
             lazy: () => import('./pages/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
           },
           {
+            path: 'subscriptions',
+            lazy: () =>
+              import('./pages/SubscriptionsPage').then((m) => ({
+                Component: m.SubscriptionsPage,
+              })),
+          },
+          {
             path: 'settings/categories',
             lazy: () =>
               import('./pages/CategoriesPage').then((m) => ({ Component: m.CategoriesPage })),
-          },
-          {
-            path: 'settings/recurring',
-            lazy: () =>
-              import('./pages/RecurringPage').then((m) => ({ Component: m.RecurringPage })),
           },
           {
             path: 'settings/data',

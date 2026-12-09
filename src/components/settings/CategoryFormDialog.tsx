@@ -22,15 +22,12 @@ import {
 } from '@/components/CategoryIcon';
 import type { Category } from '@/db/types';
 import { addCategory, updateCategory } from '@/db/repo';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
+import { nameToStore } from '@/lib/categories';
 import { cn } from '@/lib/utils';
 
 const schema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, strings.categories.nameRequired)
-    .max(30, strings.categories.nameTooLong),
+  name: z.string().trim().min(1, 'categories.nameRequired').max(30, 'categories.nameTooLong'),
   icon: z.string().refine((v) => v in CATEGORY_ICONS),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
 });
@@ -45,6 +42,7 @@ export function CategoryFormDialog({
   onOpenChange: (o: boolean) => void;
   category?: Category;
 }) {
+  const { t } = useTranslation();
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -58,9 +56,10 @@ export function CategoryFormDialog({
   const color = useWatch({ control, name: 'color' });
 
   const onSubmit = handleSubmit(async (values) => {
-    if (category) await updateCategory(category.id, values);
-    else await addCategory(values);
-    toast.success(strings.categories.saved);
+    const name = nameToStore(category, values.name, t);
+    if (category) await updateCategory(category.id, { ...values, name });
+    else await addCategory({ ...values, name });
+    toast.success(t('categories.saved'));
     onOpenChange(false);
   });
 
@@ -68,19 +67,17 @@ export function CategoryFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{category ? strings.categories.edit : strings.categories.add}</DialogTitle>
-          <DialogDescription className="sr-only">
-            {strings.settings.categoriesDesc}
-          </DialogDescription>
+          <DialogTitle>{category ? t('categories.edit') : t('categories.add')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('settings.categoriesDesc')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={(e) => void onSubmit(e)} className="space-y-4" noValidate>
           <div className="flex items-end gap-3">
             <CategoryIcon icon={icon} color={color} size="lg" />
             <div className="flex-1 space-y-2">
-              <Label htmlFor="cat-name">{strings.categories.name}</Label>
+              <Label htmlFor="cat-name">{t('categories.name')}</Label>
               <Input
                 id="cat-name"
-                placeholder={strings.categories.namePlaceholder}
+                placeholder={t('categories.namePlaceholder')}
                 aria-invalid={!!formState.errors.name}
                 aria-describedby={formState.errors.name ? 'cat-name-err' : undefined}
                 {...register('name')}
@@ -89,19 +86,19 @@ export function CategoryFormDialog({
           </div>
           {formState.errors.name && (
             <p id="cat-name-err" className="-mt-2 text-sm text-destructive">
-              {formState.errors.name.message}
+              {t(formState.errors.name.message ?? '')}
             </p>
           )}
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">{strings.categories.icon}</legend>
+            <legend className="text-sm font-medium">{t('categories.icon')}</legend>
             <Controller
               control={control}
               name="icon"
               render={({ field }) => (
                 <div
                   role="radiogroup"
-                  aria-label={strings.categories.icon}
+                  aria-label={t('categories.icon')}
                   className="grid max-h-44 grid-cols-6 gap-1 overflow-y-auto"
                 >
                   {ICON_NAMES.map((name) => {
@@ -130,14 +127,14 @@ export function CategoryFormDialog({
           </fieldset>
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">{strings.categories.color}</legend>
+            <legend className="text-sm font-medium">{t('categories.color')}</legend>
             <Controller
               control={control}
               name="color"
               render={({ field }) => (
                 <div
                   role="radiogroup"
-                  aria-label={strings.categories.color}
+                  aria-label={t('categories.color')}
                   className="grid grid-cols-6 gap-2"
                 >
                   {CATEGORY_COLORS.map((c) => {
@@ -167,10 +164,10 @@ export function CategoryFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {strings.common.cancel}
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={formState.isSubmitting}>
-              {strings.common.save}
+              {t('common.save')}
             </Button>
           </DialogFooter>
         </form>

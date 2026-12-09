@@ -2,11 +2,12 @@
 
 A mobile-first, offline-first PWA that answers one question at a glance: **"Where did my money go this month?"**
 
-- Record an expense in seconds: amount on a custom keypad, then one tap on a category.
+- Record an expense in seconds: amount on a custom keypad, then one tap on a category. An optional item name suggests earlier names and their category.
 - Monthly dashboard: total with change vs last month, category donut and ranked list, cumulative spending pace, highlights and recent items.
-- Transactions list grouped by day with filters, edit, swipe or menu delete with Undo.
-- Categories, recurring expenses, JSON backup, CSV import and export.
-- Thai UI, THB only, dates in `th-TH` (Buddhist Era). Everything stays on the device (IndexedDB). No account, no server.
+- Transactions list grouped by day with search (item name or category), category and "bills only" filters, edit, swipe or menu delete with Undo.
+- Bills tab for subscriptions and regular bills: monthly or yearly, optional end date, pause and resume, a due date list and a fixed cost summary. Bills are recorded as expenses automatically on their due date.
+- Categories, JSON backup, CSV import and export.
+- 10 languages (Thai, English, Spanish, French, Portuguese, Indonesian, German, Chinese, Japanese, Korean) and 20 display currencies, both following the device by default. Everything stays on the device (IndexedDB). No account, no server.
 
 ## Setup
 
@@ -34,7 +35,7 @@ npx playwright install chromium
 | `npm run lint`      | ESLint, Prettier check and a repo scan that fails on em dash characters            |
 | `npm run format`    | Prettier write                                                                     |
 | `npm test`          | Vitest unit tests (`tests/unit`)                                                   |
-| `npm run test:e2e`  | Playwright smoke test (`tests/e2e`), builds and serves the app automatically       |
+| `npm run test:e2e`  | Playwright end to end tests (`tests/e2e`), builds and serves the app automatically |
 
 ## Architecture
 
@@ -46,52 +47,74 @@ src/
     quick-add/    bottom sheet, keypad, category grid, date chips, amount input logic
     dashboard/    total card, category breakdown, pace chart, highlights, recent
     transactions/ row (swipe and menu delete), category filter, delete with undo
-    settings/     page header, category and recurring dialogs
+    settings/     page header, category dialogs, language and currency pickers
+    subscriptions/ bill form sheet
   db/
-    db.ts         Dexie instance and schema v1, seeds default categories on create
-    seed.ts       default categories and the 3 month sample data generator
-    repo.ts       CRUD helpers, backup import/export, CSV import, clear all
-    recurring.ts  pure planner + idempotent DB runner
+    db.ts         Dexie instance, schema v1 and v2 with the one v2 upgrade
+    migrate.ts    pure v1 to v2 mapping, shared by the upgrade and v1 backup import
+    seed.ts       default categories, sample expenses and sample bills
+    repo.ts       CRUD helpers, bills, backup import/export, CSV import, clear all
+    subscriptions.ts  forward-only bill generator (one Dexie transaction)
+  i18n/           i18next setup, lazy language bundles, locale switching
+  locales/        <code>.json per language, grouped by screen; en.json is the source
   lib/
-    money.ts      satang <-> THB parsing and formatting
-    dates.ts      month helpers and Thai date formatting
+    locale.ts     supported languages and currencies, device resolution (pure)
+    settings.ts   language and currency settings in localStorage, small store
+    money.ts      Intl currency formatting, parsing, compact notation
+    dates.ts      date arithmetic (date-fns) and Intl formatting
+    subscriptions.ts  pure cycle math, due dates and totals for bills
+    categories.ts display names of default categories, CSV matching keys
+    titles.ts     item name suggestions
     aggregate.ts  pure aggregation functions used by the dashboard and list
     csv.ts        CSV parse and serialize
-    strings.ts    all Thai UI copy
-  hooks/          live query hooks, theme, month URL param, recurring runner
+  hooks/          live query hooks, locale, theme, month URL param, bill runner
 tests/
-  unit/           money, dates, aggregate, recurring, csv, repo, keypad input
-  e2e/            smoke.spec.ts
+  unit/           locale, locale files, money, dates, aggregate, subscriptions, migration, csv, repo, keypad, titles, categories
+  e2e/            smoke.spec.ts (Thai), locale-subscriptions.spec.ts (German, Japanese, bills)
 ```
 
 Key ideas:
 
 - **Dexie live queries are the source of truth.** Components read with `useLiveQuery` and write through `src/db/repo.ts`. There is no global state library; any write re-renders every view that depends on it.
-- **Pure logic is separated from I/O.** Aggregations (`lib/aggregate.ts`), CSV (`lib/csv.ts`), money and dates, and the recurring planner (`planRecurring`) are pure and unit tested. The repo layer is the only place that touches IndexedDB, which keeps the door open for a sync backend later.
-- **URL holds view state.** The selected month (`?month=YYYY-MM`) and transaction filters (`?cat=`, `?q=`) live in the URL, so dashboard rows can deep link into a filtered list and state survives reloads.
-- **Recurring runner** runs on app start, on window focus and when the page becomes visible. It runs inside one Dexie read-write transaction and a module level in-flight guard, so concurrent calls cannot create duplicates.
+- **Pure logic is separated from I/O.** Aggregations (`lib/aggregate.ts`), CSV (`lib/csv.ts`), money and dates, locale resolution (`lib/locale.ts`) and bill date math (`lib/subscriptions.ts`) are pure and unit tested. The repo layer is the only place that touches IndexedDB, which keeps the door open for a sync backend later.
+- **URL holds view state.** The selected month (`?month=YYYY-MM`) and transaction filters (`?cat=`, `?q=`, `?rec=1`) live in the URL, so dashboard rows can deep link into a filtered list and state survives reloads.
+- **Bill generator** runs on app start, on window focus and when the page becomes visible. For each active bill it records every billing date after `generatedThrough` up to today (or the end date), then moves `generatedThrough` forward, inside one Dexie transaction. Because it only moves forward, running it twice never duplicates and a deleted transaction is never re-created. Pausing skips a bill; resuming does not back-fill.
+- **Languages and currencies** are resolved from `navigator.languages` when set to Auto (see `lib/locale.ts`). The choice is stored in localStorage and read synchronously before the first render, and the language bundle is loaded before React mounts, so there is no flash of another language. Non-English bundles are separate chunks that the service worker precaches, so switching works offline. Dates, numbers, relative times and lists are formatted with Intl.
 - **PWA**: `vite-plugin-pwa` with `registerType: 'autoUpdate'` precaches the app shell and every route chunk, so the app works fully offline after the first load and can be installed (manifest with SVG, 192 and 512 px icons).
 - **Performance**: the chart library and settings pages are loaded on demand; the main chunk is React, React Router and Dexie.
 
 ## Data model
 
-All money is stored as **integer satang** (1 THB = 100 satang). Dates are `YYYY-MM-DD` strings, months are `YYYY-MM`, timestamps are ISO strings.
+All money is stored as **integer hundredths** of the display currency (value x 100), whatever the currency. Changing the currency only changes how amounts are shown; nothing is converted. Currencies without minor units (JPY, KRW, VND, IDR) are shown rounded to whole units. Dates are `YYYY-MM-DD` strings, months are `YYYY-MM`, timestamps are ISO strings.
 
-| Table            | Indexes                                                       | Notes                                                                                                                                                                                          |
-| ---------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `categories`     | `id, order, archived`                                         | `name`, `icon` (lucide name), `color` (hex), `order`, `archived`, `createdAt`. Archived categories are hidden from pickers but keep their history. At least one active category always exists. |
-| `transactions`   | `id, date, categoryId, type, recurringId, [recurringId+date]` | `type` is `'expense'` (income is reserved), `amount` in satang, `source` is `'manual'`, `'recurring'` or `'import'`, optional `note` and `recurringId`.                                        |
-| `recurringRules` | `id, active`                                                  | `amount`, `categoryId`, `note`, `dayOfMonth` (1 to 31, clamped to the last day of short months), `startMonth`, `active`.                                                                       |
-| `budgets`        | `id, month, categoryId, [month+categoryId]`                   | Reserved for Phase 2 budgeting. No UI in v1.                                                                                                                                                   |
-| `meta`           | `key`                                                         | `seeded`, `saveOnCategoryTap`, `recurringDone` (handled rule+month keys), `lastRecurringRun`.                                                                                                  |
+| Table            | Indexes                                                       | Notes                                                                                                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `categories`     | `id, order, archived`                                         | optional `name`, optional `systemKey` (built-in defaults), `icon` (lucide name), `color` (hex), `order`, `archived`, `createdAt`. A default without `name` shows its name in the active language. At least one active category always exists. |
+| `transactions`   | `id, date, categoryId, type, recurringId, [recurringId+date]` | `type` is `'expense'` (income is reserved), `amount` in satang, `source` is `'manual'`, `'recurring'` or `'import'`, optional `title` and `recurringId`.                                                                                      |
+| `recurringRules` | `id, status`                                                  | Bills: `title`, `amount`, `categoryId`, `cycle` (`monthly` or `yearly`), `startDate` (first billing date; day and month repeat from it), optional `endDate`, `status` (`active` or `paused`), `generatedThrough`, `createdAt`, `updatedAt`.   |
+| `budgets`        | `id, month, categoryId, [month+categoryId]`                   | Reserved for Phase 2 budgeting. No UI in v1.                                                                                                                                                                                                  |
+| `meta`           | `key`                                                         | `seeded`, `saveOnCategoryTap`.                                                                                                                                                                                                                |
 
-Backup files (`my-expense-backup-YYYY-MM-DD.json`) contain `{ app, schemaVersion, exportedAt, data: { categories, transactions, recurringRules, budgets, meta } }`. Importing replaces all data after a confirm dialog.
+The database is at schema version 2. The single v2 upgrade turns notes into titles, gives untouched Thai default categories a `systemKey`, converts v1 recurring rules to bills and sets the currency to THB for existing installs (see DECISIONS.md).
 
-CSV files use the columns `date,amount,category,note`, with `amount` as a plain THB decimal (for example `1234.50`). Import shows a preview of the first 10 rows and a count, creates unknown categories automatically and marks rows `source: 'import'`.
+Backup files (`my-expense-backup-YYYY-MM-DD.json`) contain `{ app, schemaVersion, exportedAt, currency, data: { categories, transactions, recurringRules, budgets, meta } }`. Importing replaces all data after a confirm dialog and applies the backup's currency. v1 backups are still accepted and go through the same mapping as the upgrade.
+
+CSV files use the columns `date,amount,title,category` and stay language independent: English headers, `amount` as a plain dot decimal (for example `1234.50`) and no currency symbols. Import also accepts the old `note` header. Categories match case-insensitively by displayed name, English default name or system key. Import shows a preview of the first 10 rows and a count, creates unknown categories automatically and marks rows `source: 'import'`.
+
+## Adding a language
+
+1. Copy `src/locales/en.json` to `src/locales/<code>.json` (for example `it.json`) and translate every value. Keep the keys and the `{{placeholders}}` exactly as they are. Add the plural forms the language needs (`_one`, `_few`, `_many`, `_other` and so on, as `Intl.PluralRules` reports them).
+2. Register it in `src/lib/locale.ts`: add the code to `LANGUAGES`, its own name to `LANGUAGE_NAMES`, a default currency to `LANGUAGE_DEFAULT_CURRENCY` and a regional Intl locale to `LANGUAGE_DEFAULT_LOCALE`. Add any new region to `REGION_CURRENCY` if needed.
+3. Run `npm test`. The locale files test fails if a key or placeholder is missing, a value is empty or an em dash slipped in.
+
+The bundle is picked up automatically as a lazy chunk and precached for offline use. Right-to-left languages would also need layout work, which the app does not have yet.
 
 ## Testing
 
-- Unit tests run in jsdom with `fake-indexeddb`, so repository and recurring tests use a real Dexie database.
-- The Playwright smoke test opens the app, loads sample data, adds an expense via quick add, checks that the dashboard total updates, then undoes it and checks that the total returns.
+- Unit tests run in jsdom with `fake-indexeddb`, so repository, migration and bill generator tests use a real Dexie database. The migration test builds a realistic v1 database and opens it with the v2 schema.
+- `smoke.spec.ts` (Thai device) loads sample data, adds an expense via quick add, checks that the dashboard total updates, then undoes it.
+- `locale-subscriptions.spec.ts` (German device, 375 px wide) checks German and EUR from the device, adds an expense with an item name, switches to Japanese and JPY in Settings, checks the tab labels and that no page scrolls sideways, reloads to check the choice persisted, creates a bill and sees it in the due list and summary, pauses it, and switches both settings back to Auto.
+
+All translations were written by an AI assistant and need review by native speakers.
 
 See [DECISIONS.md](./DECISIONS.md) for choices made where the spec was silent.

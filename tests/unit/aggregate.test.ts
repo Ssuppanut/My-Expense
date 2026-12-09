@@ -26,7 +26,7 @@ const car = cat('car', 'เดินทาง');
 const cats = [food, car];
 
 let seq = 0;
-const tx = (date: string, amount: number, categoryId = 'food', note?: string): Transaction => {
+const tx = (date: string, amount: number, categoryId = 'food', title?: string): Transaction => {
   seq += 1;
   return {
     id: `t${seq}`,
@@ -34,7 +34,7 @@ const tx = (date: string, amount: number, categoryId = 'food', note?: string): T
     amount,
     categoryId,
     date,
-    note,
+    title,
     source: 'manual',
     createdAt: `2026-01-01T00:00:${String(seq).padStart(2, '0')}.000Z`,
     updatedAt: '2026-01-01T00:00:00.000Z',
@@ -135,9 +135,17 @@ describe('highlights, recent and grouping', () => {
       ['2026-12-01', 20000, 2],
     ]);
   });
-  it('filters by categories and note search', () => {
+  it('filters by categories and title search', () => {
     expect(filterTransactions(data, { categoryIds: ['car'] })).toHaveLength(2);
     expect(filterTransactions(data, { search: 'แท็ก' })).toHaveLength(1);
     expect(filterTransactions(data, {})).toHaveLength(data.length);
+    // Category names match too, case-insensitively.
+    const names = new Map([['car', 'Transport']]);
+    expect(filterTransactions(data, { search: 'TRANS', categoryNames: names })).toHaveLength(2);
+    expect(filterTransactions(data, { search: 'TRANS' })).toHaveLength(0);
+  });
+  it('filters to subscription transactions only', () => {
+    const rec = { ...data[0]!, id: 'rec', source: 'recurring' as const };
+    expect(filterTransactions([...data, rec], { recurringOnly: true })).toEqual([rec]);
   });
 });

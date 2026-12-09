@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Card, CardTitle } from '@/components/ui/card';
 import type { CategoryTotal } from '@/lib/aggregate';
-import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { formatMoney } from '@/lib/money';
+import { useTranslation } from 'react-i18next';
 
 const DonutChart = lazy(() => import('./charts').then((m) => ({ default: m.DonutChart })));
 
@@ -17,16 +17,17 @@ export function CategoryBreakdown({
   total: number;
   month: string;
 }) {
+  const { t } = useTranslation();
   return (
     <Card aria-labelledby="by-cat-title" className="space-y-4">
-      <CardTitle id="by-cat-title">{strings.dashboard.byCategory}</CardTitle>
+      <CardTitle id="by-cat-title">{t('dashboard.byCategory')}</CardTitle>
       <figure>
         <Suspense
           fallback={<div className="mx-auto size-44 rounded-full border-[14px] border-muted" />}
         >
           <DonutChart data={data} total={total} />
         </Suspense>
-        <figcaption className="sr-only">{strings.dashboard.byCategoryChart}</figcaption>
+        <figcaption className="sr-only">{t('dashboard.byCategoryChart')}</figcaption>
       </figure>
       <ol className="-mx-2 space-y-0.5">
         {data.map((d) => (
@@ -43,7 +44,7 @@ export function CategoryBreakdown({
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-medium">{d.category?.name ?? '?'}</span>
                   <span className="shrink-0 font-semibold tabular">
-                    {formatTHB(d.amount, { hideZeroDecimals: true })}
+                    {formatMoney(d.amount, { hideZeroDecimals: true })}
                   </span>
                 </span>
                 <span className="mt-1 flex items-center gap-2">

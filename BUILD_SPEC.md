@@ -17,8 +17,9 @@ A mobile-first web app that answers one question at a glance: **"Where did my mo
 
 - Single user, data stored locally on the device (no backend, no auth).
 - Installable PWA, works fully offline.
-- Currency: THB only. UI language: Thai. All UI strings live in one file (`src/lib/strings.ts`) so they can be swapped later.
-- Dates display with `th-TH` locale (Buddhist Era year), stored as ISO strings.
+- Language and currency are no longer fixed (changed in v1.1). The UI ships in 10 languages (th, en, es, fr, pt, id, de, zh, ja, ko) and 20 display currencies. Both default to the device (Auto) and can be changed in Settings. UI strings live in `src/locales/<code>.json`, one file per language, with English as the source and fallback.
+- Dates are stored as ISO strings and displayed with Intl in the active locale. Thai keeps Buddhist Era years.
+- Amounts are stored as integer hundredths of the display currency. Changing the currency changes only how amounts are shown; nothing is converted.
 - **No em dash characters anywhere** (code, comments, UI copy, docs). Use a hyphen, colon or comma instead.
 
 ## 3. Tech stack

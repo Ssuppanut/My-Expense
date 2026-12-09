@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Repeat } from 'lucide-react';
+import { ChevronDown, Repeat } from 'lucide-react';
+import { CategoryIcon } from '@/components/CategoryIcon';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,15 +12,24 @@ import {
   restoreTransaction,
   updateTransaction,
 } from '@/db/repo';
-import { useCategories, useCategoryUsage, useSaveOnCategoryTap } from '@/hooks/useData';
+import {
+  useCategories,
+  useCategoryUsage,
+  useRecentTransactions,
+  useSaveOnCategoryTap,
+} from '@/hooks/useData';
+import { titleSuggestions } from '@/lib/titles';
 import { todayISO } from '@/lib/dates';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/hooks/useLocale';
+import { currencyAffix } from '@/lib/money';
+import { currencyDecimals } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import {
-  amountToSatang,
+  amountToHundredths,
   applyKey,
   displayAmount,
-  satangToAmountInput,
+  hundredthsToAmountInput,
   type KeypadKey,
 } from './amount-input';
 import { Keypad } from './Keypad';
@@ -44,15 +54,24 @@ export function QuickAddSheet({
   onOpenChange: (o: boolean) => void;
   editing?: Transaction;
 }) {
+  const { t } = useTranslation();
   const categories = useCategories();
   const usage = useCategoryUsage();
   const saveOnTap = useSaveOnCategoryTap();
 
-  const [amount, setAmount] = useState(editing ? satangToAmountInput(editing.amount) : '');
+  const [amount, setAmount] = useState(editing ? hundredthsToAmountInput(editing.amount) : '');
   const [categoryId, setCategoryId] = useState<string | undefined>(editing?.categoryId);
   const [date, setDate] = useState(editing?.date ?? todayISO());
-  const [note, setNote] = useState(editing?.note ?? '');
+  const [title, setTitle] = useState(editing?.title ?? '');
   const [showAll, setShowAll] = useState(false);
+  // When editing, the category shows as a chip; tapping it opens the grid.
+  const [pickCategory, setPickCategory] = useState(!editing);
+  const [titleFocused, setTitleFocused] = useState(false);
+  const recent = useRecentTransactions();
+  const suggestions = useMemo(
+    () => (recent && titleFocused ? titleSuggestions(recent, title) : []),
+    [recent, title, titleFocused],
+  );
   const [saving, setSaving] = useState(false);
 
   // Freeze usage for the sheet session so tiles do not jump around while open.
@@ -71,7 +90,10 @@ export function QuickAddSheet({
     return list;
   }, [ranked, showAll, categories, categoryId]);
 
-  const satang = amountToSatang(amount);
+  const satang = amountToHundredths(amount);
+  const { currency } = useLocale();
+  const decimals = currencyDecimals(currency);
+  const affix = currencyAffix();
   const canSave = satang > 0 && !!categoryId && !saving;
 
   const save = useCallback(
@@ -81,38 +103,42 @@ export function QuickAddSheet({
       try {
         if (editing) {
           const before = editing;
-          await updateTransaction(editing.id, { amount: satang, categoryId: catId, date, note });
+          await updateTransaction(editing.id, { amount: satang, categoryId: catId, date, title });
           onOpenChange(false);
-          toast.success(strings.quickAdd.updated, {
+          toast.success(t('quickAdd.updated'), {
             duration: 5000,
-            action: { label: strings.common.undo, onClick: () => void restoreTransaction(before) },
+            action: { label: t('common.undo'), onClick: () => void restoreTransaction(before) },
           });
         } else {
-          const tx = await addTransaction({ amount: satang, categoryId: catId, date, note });
+          const tx = await addTransaction({ amount: satang, categoryId: catId, date, title });
           onOpenChange(false);
-          toast.success(strings.quickAdd.saved, {
+          toast.success(t('quickAdd.saved'), {
             duration: 5000,
-            action: { label: strings.common.undo, onClick: () => void deleteTransaction(tx.id) },
+            action: { label: t('common.undo'), onClick: () => void deleteTransaction(tx.id) },
           });
         }
       } catch (e) {
         console.error(e);
-        toast.error(strings.quickAdd.saveFailed);
+        toast.error(t('quickAdd.saveFailed'));
         setSaving(false);
       }
     },
-    [categoryId, satang, saving, editing, date, note, onOpenChange],
+    [categoryId, satang, saving, editing, date, title, onOpenChange, t],
   );
 
-  const onKey = useCallback((k: KeypadKey) => setAmount((v) => applyKey(v, k)), []);
+  const onKey = useCallback(
+    (k: KeypadKey) => setAmount((v) => applyKey(v, k, decimals)),
+    [decimals],
+  );
 
-  // Physical keyboard support while the note field is not focused.
+  // Physical keyboard support while the title field is not focused.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
-      if (/^[0-9.]$/.test(e.key)) onKey(e.key as KeypadKey);
+      if (/^[0-9]$/.test(e.key)) onKey(e.key as KeypadKey);
+      else if (e.key === '.' || e.key === ',') onKey('.');
       else if (e.key === 'Backspace') onKey('back');
       else if (e.key === 'Enter' && canSave) void save();
       else return;
@@ -124,44 +150,103 @@ export function QuickAddSheet({
 
   const onSelectCategory = (c: Category) => {
     setCategoryId(c.id);
+    if (editing) setPickCategory(false);
     if (!editing && saveOnTap && satang > 0) void save(c.id);
   };
+
+  const selectedCategory = categories?.find((c) => c.id === categoryId);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
       <DrawerContent aria-describedby="quick-add-desc">
         <div className="flex min-h-0 flex-col gap-2.5 px-4 pt-2 pb-3">
           <div className="flex items-center justify-between gap-2">
-            <DrawerTitle>
-              {editing ? strings.quickAdd.titleEdit : strings.quickAdd.titleNew}
-            </DrawerTitle>
+            <DrawerTitle>{editing ? t('quickAdd.titleEdit') : t('quickAdd.titleNew')}</DrawerTitle>
             {editing?.source === 'recurring' && (
               <Repeat
                 className="size-4 text-muted-foreground"
-                aria-label={strings.transactions.recurring}
+                aria-label={t('transactions.recurring')}
               />
             )}
           </div>
           <DrawerDescription id="quick-add-desc" className="sr-only">
-            {strings.quickAdd.description}
+            {t('quickAdd.description')}
           </DrawerDescription>
 
           <output
             aria-live="polite"
-            aria-label={strings.quickAdd.amount}
+            aria-label={t('quickAdd.amount')}
             data-testid="amount-display"
             className={cn(
-              'block shrink-0 truncate text-center text-4xl font-bold tabular',
+              'block shrink-0 truncate text-center font-bold tabular',
+              amount.length > 9 ? 'text-3xl' : 'text-4xl',
               amount === '' && 'text-muted-foreground',
             )}
           >
-            ฿{displayAmount(amount)}
+            {affix.before
+              ? `${affix.symbol}${displayAmount(amount)}`
+              : `${displayAmount(amount)} ${affix.symbol}`}
           </output>
 
           <DateChips value={date} onChange={setDate} />
 
+          <div className="shrink-0">
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onFocus={() => setTitleFocused(true)}
+              onBlur={() => setTitleFocused(false)}
+              placeholder={t('quickAdd.titlePlaceholder')}
+              aria-label={t('quickAdd.titleLabel')}
+              maxLength={200}
+              enterKeyHint="done"
+              autoComplete="off"
+            />
+            {suggestions.length > 0 && (
+              <ul
+                aria-label={t('quickAdd.suggestions')}
+                className="mt-1.5 flex gap-1.5 overflow-x-auto pb-1"
+              >
+                {suggestions.map((sg) => (
+                  <li key={sg.title} className="shrink-0">
+                    <button
+                      type="button"
+                      // Keep focus in the field so the list does not vanish before the click.
+                      onPointerDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setTitle(sg.title);
+                        if (categories?.some((c) => c.id === sg.categoryId && !c.archived)) {
+                          setCategoryId(sg.categoryId);
+                        }
+                        setTitleFocused(false);
+                      }}
+                      className="max-w-56 truncate rounded-full border px-3 py-1.5 text-sm hover:bg-accent"
+                    >
+                      {sg.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <div className="-mx-1 min-h-0 shrink overflow-y-auto px-1">
-            {ranked ? (
+            {!pickCategory && selectedCategory ? (
+              <button
+                type="button"
+                onClick={() => setPickCategory(true)}
+                aria-label={t('quickAdd.changeCategory', { name: selectedCategory.name })}
+                className="inline-flex max-w-full items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-medium hover:bg-accent"
+              >
+                <CategoryIcon
+                  icon={selectedCategory.icon}
+                  color={selectedCategory.color}
+                  size="sm"
+                />
+                <span className="truncate">{selectedCategory.name}</span>
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+            ) : ranked ? (
               <>
                 <CategoryGrid
                   categories={visible}
@@ -174,29 +259,19 @@ export function QuickAddSheet({
                     onClick={() => setShowAll((s) => !s)}
                     className="h-9 w-full text-sm text-muted-foreground underline-offset-4 hover:underline"
                   >
-                    {showAll ? strings.common.close : strings.common.seeAll}
+                    {showAll ? t('common.close') : t('common.seeAll')}
                   </button>
                 )}
               </>
             ) : (
               <div className="h-36" aria-hidden />
             )}
-
-            <Input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder={strings.quickAdd.notePlaceholder}
-              aria-label={strings.quickAdd.note}
-              maxLength={200}
-              enterKeyHint="done"
-              className="mt-2.5"
-            />
           </div>
 
-          <Keypad onKey={onKey} />
+          <Keypad onKey={onKey} decimals={decimals} />
 
           <Button size="lg" disabled={!canSave} onClick={() => void save()}>
-            {strings.common.save}
+            {t('common.save')}
           </Button>
         </div>
       </DrawerContent>

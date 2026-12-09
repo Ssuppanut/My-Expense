@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ChevronLeft } from 'lucide-react';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 export function PageHeader({
   title,
@@ -11,12 +11,13 @@ export function PageHeader({
   backTo?: string;
   action?: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <header className="mb-4 flex min-h-11 items-center gap-1">
       {backTo && (
         <Link
           to={backTo}
-          aria-label={strings.common.back}
+          aria-label={t('common.back')}
           className="-ml-2 inline-flex size-11 items-center justify-center rounded-lg hover:bg-accent"
         >
           <ChevronLeft className="size-6" aria-hidden />

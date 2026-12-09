@@ -19,12 +19,12 @@ import {
   moveAndDeleteCategory,
   updateCategory,
 } from '@/db/repo';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
-function errorMessage(e: unknown): string {
+function errorKey(e: unknown): string {
   return e instanceof Error && e.message === 'LAST_ACTIVE_CATEGORY'
-    ? strings.categories.lastActive
-    : strings.common.error;
+    ? 'categories.lastActive'
+    : 'common.error';
 }
 
 export function DeleteCategoryDialog({
@@ -36,6 +36,7 @@ export function DeleteCategoryDialog({
   categories: Category[];
   onOpenChange: (o: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const usage = useLiveQuery(() => categoryUsageCount(category.id), [category.id]);
   const targets = categories.filter((c) => c.id !== category.id && !c.archived);
   const [target, setTarget] = useState(targets[0]?.id ?? '');
@@ -48,7 +49,7 @@ export function DeleteCategoryDialog({
       toast.success(msg);
       onOpenChange(false);
     } catch (e) {
-      toast.error(errorMessage(e));
+      toast.error(t(errorKey(e)));
       setBusy(false);
     }
   };
@@ -57,19 +58,19 @@ export function DeleteCategoryDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{strings.categories.deleteTitle(category.name)}</DialogTitle>
+          <DialogTitle>{t('categories.deleteTitle', { name: category.name })}</DialogTitle>
           <DialogDescription>
             {usage === undefined
-              ? strings.common.loading
+              ? t('common.loading')
               : usage === 0
-                ? strings.categories.deleteUnused
-                : strings.categories.deleteUsed(usage)}
+                ? t('categories.deleteUnused')
+                : t('categories.deleteUsed', { count: usage })}
           </DialogDescription>
         </DialogHeader>
 
         {usage !== undefined && usage > 0 && targets.length > 0 && (
           <div className="space-y-2">
-            <Label htmlFor="move-target">{strings.categories.moveTo}</Label>
+            <Label htmlFor="move-target">{t('categories.moveTo')}</Label>
             <NativeSelect
               id="move-target"
               value={target}
@@ -86,17 +87,15 @@ export function DeleteCategoryDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {strings.common.cancel}
+            {t('common.cancel')}
           </Button>
           {usage === 0 && (
             <Button
               variant="destructive"
               disabled={busy}
-              onClick={() =>
-                void run(() => deleteCategory(category.id), strings.categories.deleted)
-              }
+              onClick={() => void run(() => deleteCategory(category.id), t('categories.deleted'))}
             >
-              {strings.common.delete}
+              {t('common.delete')}
             </Button>
           )}
           {usage !== undefined && usage > 0 && (
@@ -108,11 +107,11 @@ export function DeleteCategoryDialog({
                   onClick={() =>
                     void run(
                       () => updateCategory(category.id, { archived: true }),
-                      strings.categories.archivedToast,
+                      t('categories.archivedToast'),
                     )
                   }
                 >
-                  {strings.categories.archive}
+                  {t('categories.archive')}
                 </Button>
               )}
               <Button
@@ -121,11 +120,11 @@ export function DeleteCategoryDialog({
                 onClick={() =>
                   void run(
                     () => moveAndDeleteCategory(category.id, target),
-                    strings.categories.deleted,
+                    t('categories.deleted'),
                   )
                 }
               >
-                {strings.categories.moveAndDelete}
+                {t('categories.moveAndDelete')}
               </Button>
             </>
           )}

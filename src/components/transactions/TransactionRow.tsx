@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { MoreVertical, Pencil, Repeat, Trash2, Upload } from 'lucide-react';
 import { CategoryIcon } from '@/components/CategoryIcon';
+import { CategoryChip } from '@/components/CategoryChip';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,8 +9,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { Category, Transaction } from '@/db/types';
-import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { formatMoney } from '@/lib/money';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { deleteWithUndo } from './actions';
 
@@ -25,10 +26,11 @@ export function TransactionRow({
   tx: Transaction;
   category?: Category;
   onEdit: (tx: Transaction) => void;
-  /** Extra line under the name, for example the date on the dashboard. */
+  /** Shown next to the category chip, for example the date on the dashboard. */
   subtitle?: string;
   swipeable?: boolean;
 }) {
+  const { t } = useTranslation();
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; active: boolean; moved: boolean } | null>(null);
@@ -76,7 +78,9 @@ export function TransactionRow({
   };
 
   const name = category?.name ?? '?';
-  const label = `${name} ${formatTHB(tx.amount)}${tx.note ? ` ${tx.note}` : ''}`;
+  const heading = tx.title || name;
+  const amount = formatMoney(tx.amount);
+  const label = t('transactions.rowLabel', { title: heading, category: name, amount });
 
   return (
     <li className="relative overflow-hidden">
@@ -104,47 +108,44 @@ export function TransactionRow({
         <button
           type="button"
           onClick={() => onEdit(tx)}
-          aria-label={`${strings.common.edit} ${label}`}
+          aria-label={t('common.editItem', { name: label })}
           className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pr-1 pl-4 text-left hover:bg-accent/50"
         >
           <CategoryIcon icon={category?.icon ?? 'ellipsis'} color={category?.color ?? '#64748B'} />
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5">
-              <span className="truncate font-medium">{name}</span>
+            <span className="block truncate font-medium">{heading}</span>
+            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <CategoryChip category={category && { name, color: category.color }} />
+              {subtitle && <span className="shrink-0">{subtitle}</span>}
               {tx.source === 'recurring' && (
                 <Repeat
                   className="size-3.5 shrink-0 text-muted-foreground"
-                  aria-label={strings.transactions.recurring}
+                  aria-label={t('transactions.recurring')}
                 />
               )}
               {tx.source === 'import' && (
                 <Upload
                   className="size-3.5 shrink-0 text-muted-foreground"
-                  aria-label={strings.transactions.imported}
+                  aria-label={t('transactions.imported')}
                 />
               )}
             </span>
-            {(tx.note || subtitle) && (
-              <span className="block truncate text-sm text-muted-foreground">
-                {[subtitle, tx.note].filter(Boolean).join(' · ')}
-              </span>
-            )}
           </span>
-          <span className="shrink-0 font-semibold tabular">{formatTHB(tx.amount)}</span>
+          <span className="shrink-0 font-semibold tabular">{amount}</span>
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label={`${strings.common.options} ${label}`}
+            aria-label={t('common.optionsFor', { name: label })}
             className="mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
           >
             <MoreVertical className="size-5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => onEdit(tx)}>
-              <Pencil /> {strings.common.edit}
+              <Pencil /> {t('common.edit')}
             </DropdownMenuItem>
             <DropdownMenuItem destructive onSelect={() => void deleteWithUndo(tx.id)}>
-              <Trash2 /> {strings.common.delete}
+              <Trash2 /> {t('common.delete')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

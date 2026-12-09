@@ -174,15 +174,24 @@ export function groupByDay(txs: Transaction[]): DayGroup[] {
 
 export interface TransactionFilter {
   categoryIds?: string[];
+  /** matches the item title or the category name */
   search?: string;
+  /** displayed category names by id, for the search */
+  categoryNames?: Map<string, string>;
+  /** only transactions created by subscriptions */
+  recurringOnly?: boolean;
 }
 
 export function filterTransactions(txs: Transaction[], f: TransactionFilter): Transaction[] {
-  const q = f.search?.trim().toLocaleLowerCase('th');
+  const q = f.search?.trim().toLocaleLowerCase();
   const cats = f.categoryIds && f.categoryIds.length > 0 ? new Set(f.categoryIds) : null;
+  const matches = (t: Transaction) =>
+    (t.title ?? '').toLocaleLowerCase().includes(q!) ||
+    (f.categoryNames?.get(t.categoryId) ?? '').toLocaleLowerCase().includes(q!);
   return txs.filter(
     (t) =>
       (!cats || cats.has(t.categoryId)) &&
-      (!q || (t.note ?? '').toLocaleLowerCase('th').includes(q)),
+      (!f.recurringOnly || t.source === 'recurring') &&
+      (!q || matches(t)),
   );
 }

@@ -1,9 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 export function LoadingState({ className }: { className?: string }) {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
@@ -13,7 +14,7 @@ export function LoadingState({ className }: { className?: string }) {
       )}
     >
       <Loader2 className="size-5 animate-spin" aria-hidden />
-      <span>{strings.common.loading}</span>
+      <span>{t('common.loading')}</span>
     </div>
   );
 }

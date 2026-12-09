@@ -1,14 +1,19 @@
-/** CSV parse and serialize for transactions. Columns: date,amount,category,note */
+/**
+ * CSV parse and serialize for transactions. Columns: date,amount,title,category.
+ * Language independent: English headers, dot decimal amounts, no currency symbols.
+ */
 import type { Category, Transaction } from '@/db/types';
-import { parseTHB, satangToDecimal } from './money';
+import { parseAmount, amountToDecimal } from './money';
+import { categoryLabel, categoryLookupKeys } from './categories';
+import { isValidISODate } from './dates';
 
-export const CSV_HEADER = ['date', 'amount', 'category', 'note'] as const;
+export const CSV_HEADER = ['date', 'amount', 'title', 'category'] as const;
 
 function escapeCell(v: string): string {
   return /[",\r\n]/.test(v) || /^\s|\s$/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
-/** RFC 4180 style serialization. Amounts are plain THB decimals, for example 1234.50. */
+/** RFC 4180 style serialization. Amounts are plain dot decimals, for example 1234.50. */
 export function serializeTransactionsCSV(
   txs: Transaction[],
   categories: Map<string, Category> | Category[],
@@ -21,12 +26,16 @@ export function serializeTransactionsCSV(
   const lines = [CSV_HEADER.join(',')];
   for (const t of sorted) {
     lines.push(
-      [t.date, satangToDecimal(t.amount), map.get(t.categoryId)?.name ?? '', t.note ?? '']
+      [t.date, amountToDecimal(t.amount), t.title ?? '', categoryOrEmpty(map.get(t.categoryId))]
         .map(escapeCell)
         .join(','),
     );
   }
   return lines.join('\r\n') + '\r\n';
+}
+
+function categoryOrEmpty(c: Category | undefined): string {
+  return c ? categoryLabel(c) : '';
 }
 
 /** Parse CSV text into rows of cells. Handles quotes, escaped quotes, CRLF and a BOM. */
@@ -69,7 +78,7 @@ export interface CsvRow {
   date: string;
   amount: number;
   category: string;
-  note?: string;
+  title?: string;
 }
 
 export interface CsvParseResult {
@@ -79,14 +88,7 @@ export interface CsvParseResult {
   newCategories: string[];
 }
 
-const normalize = (s: string) => s.trim().toLocaleLowerCase('th');
-
-function isValidISODate(s: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const [y, m, d] = s.split('-').map(Number);
-  const dt = new Date(y!, m! - 1, d!);
-  return dt.getFullYear() === y && dt.getMonth() === m! - 1 && dt.getDate() === d;
-}
+const normalize = (s: string) => s.trim().toLocaleLowerCase();
 
 /** Parse and validate a transactions CSV against existing categories. */
 export function parseTransactionsCSV(text: string, categories: Category[]): CsvParseResult {
@@ -101,19 +103,20 @@ export function parseTransactionsCSV(text: string, categories: Category[]): CsvP
         date: header.indexOf('date'),
         amount: header.indexOf('amount'),
         category: header.indexOf('category'),
-        note: header.indexOf('note'),
+        // v1 files call the item name "note".
+        title: header.includes('title') ? header.indexOf('title') : header.indexOf('note'),
       }
-    : { date: 0, amount: 1, category: 2, note: 3 };
+    : { date: 0, amount: 1, title: 2, category: 3 };
 
-  const known = new Set(categories.map((c) => normalize(c.name)));
+  const known = new Set(categories.flatMap(categoryLookupKeys));
   const seenNew = new Set<string>();
 
   table.slice(hasHeader ? 1 : 0).forEach((cells, i) => {
     const line = i + (hasHeader ? 2 : 1);
     const date = (cells[idx.date] ?? '').trim();
-    const amount = parseTHB(cells[idx.amount] ?? '');
+    const amount = parseAmount(cells[idx.amount] ?? '');
     const category = (idx.category >= 0 ? (cells[idx.category] ?? '') : '').trim();
-    const note = idx.note >= 0 ? (cells[idx.note] ?? '').trim() : '';
+    const title = idx.title >= 0 ? (cells[idx.title] ?? '').trim() : '';
     if (!isValidISODate(date)) return result.errors.push({ line, reason: 'date' });
     if (amount === null || amount <= 0) return result.errors.push({ line, reason: 'amount' });
     if (!category) return result.errors.push({ line, reason: 'category' });
@@ -122,7 +125,7 @@ export function parseTransactionsCSV(text: string, categories: Category[]): CsvP
       seenNew.add(key);
       result.newCategories.push(category);
     }
-    result.rows.push({ line, date, amount, category, ...(note ? { note } : {}) });
+    result.rows.push({ line, date, amount, category, ...(title ? { title } : {}) });
   });
   return result;
 }
