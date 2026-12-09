@@ -1,0 +1,99 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { db } from '@/db/db';
+import * as repo from '@/db/repo';
+import { generateSampleData } from '@/db/seed';
+
+beforeEach(async () => {
+  db.close();
+  await db.delete();
+  await db.open();
+});
+
+describe('seed', () => {
+  it('creates the 8 default categories on first open', async () => {
+    const cats = await repo.listCategories();
+    expect(cats.map((c) => c.name)).toEqual([
+      'อาหาร',
+      'เดินทาง',
+      'บ้าน/ที่พัก',
+      'ช้อปปิ้ง',
+      'บิลและค่าบริการ',
+      'สุขภาพ',
+      'บันเทิง',
+      'อื่นๆ',
+    ]);
+  });
+
+  it('generates 3 months of sample data up to today', async () => {
+    const cats = await repo.listCategories();
+    const now = new Date(2026, 11, 9);
+    const tx = generateSampleData(cats, now);
+    const months = new Set(tx.map((t) => t.date.slice(0, 7)));
+    expect([...months].sort()).toEqual(['2026-10', '2026-11', '2026-12']);
+    expect(tx.every((t) => t.date <= '2026-12-09')).toBe(true);
+    expect(tx.every((t) => Number.isInteger(t.amount) && t.amount > 0)).toBe(true);
+  });
+});
+
+describe('transactions', () => {
+  it('adds, deletes and restores', async () => {
+    const [cat] = await repo.listCategories();
+    const tx = await repo.addTransaction({ amount: 5000, categoryId: cat!.id, date: '2026-12-01' });
+    expect(await repo.listTransactionsInMonth('2026-12')).toHaveLength(1);
+    const removed = await repo.deleteTransaction(tx.id);
+    expect(await db.transactions.count()).toBe(0);
+    await repo.restoreTransaction(removed!);
+    expect(await db.transactions.get(tx.id)).toEqual(tx);
+  });
+
+  it('rejects non positive amounts', async () => {
+    await expect(
+      repo.addTransaction({ amount: 0, categoryId: 'x', date: '2026-12-01' }),
+    ).rejects.toThrow('INVALID_AMOUNT');
+  });
+});
+
+describe('categories', () => {
+  it('blocks deleting a used category and supports move then delete', async () => {
+    const [a, b] = await repo.listCategories();
+    await repo.addTransaction({ amount: 100, categoryId: a!.id, date: '2026-12-01' });
+    await expect(repo.deleteCategory(a!.id)).rejects.toThrow('CATEGORY_IN_USE');
+    await repo.moveAndDeleteCategory(a!.id, b!.id);
+    const all = await db.transactions.toArray();
+    expect(all[0]!.categoryId).toBe(b!.id);
+    expect(await db.categories.get(a!.id)).toBeUndefined();
+  });
+
+  it('keeps at least one active category', async () => {
+    const cats = await repo.listCategories();
+    for (const c of cats.slice(1)) await repo.deleteCategory(c.id);
+    await expect(repo.deleteCategory(cats[0]!.id)).rejects.toThrow('LAST_ACTIVE_CATEGORY');
+    await expect(repo.updateCategory(cats[0]!.id, { archived: true })).rejects.toThrow(
+      'LAST_ACTIVE_CATEGORY',
+    );
+  });
+
+  it('reorders', async () => {
+    const cats = await repo.listCategories();
+    const ids = cats.map((c) => c.id).reverse();
+    await repo.reorderCategories(ids);
+    expect((await repo.listCategories()).map((c) => c.id)).toEqual(ids);
+  });
+});
+
+describe('backup', () => {
+  it('exports and imports (replace all)', async () => {
+    const [cat] = await repo.listCategories();
+    await repo.addTransaction({ amount: 1234, categoryId: cat!.id, date: '2026-12-01' });
+    const backup = JSON.parse(JSON.stringify(await repo.exportBackup()));
+    await repo.clearAllData();
+    expect(await db.transactions.count()).toBe(0);
+    await repo.importBackup(backup);
+    expect(await db.transactions.count()).toBe(1);
+    expect((await repo.listCategories())[0]!.id).toBe(cat!.id);
+  });
+
+  it('rejects invalid backups', async () => {
+    await expect(repo.importBackup({ foo: 1 })).rejects.toThrow('INVALID_BACKUP');
+  });
+});
