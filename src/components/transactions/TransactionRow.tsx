@@ -2,12 +2,7 @@ import { useRef, useState } from 'react';
 import { MoreVertical, Pencil, Repeat, Trash2, Upload } from 'lucide-react';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { CategoryChip } from '@/components/CategoryChip';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { ResponsiveMenu } from '@/components/ui/responsive-menu';
 import type { Category, Transaction } from '@/db/types';
 import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
@@ -133,22 +128,28 @@ export function TransactionRow({
           </span>
           <span className="shrink-0 font-semibold tabular">{amount}</span>
         </button>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={t('common.optionsFor', { name: label })}
-            className="mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
-          >
-            <MoreVertical className="size-5" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => onEdit(tx)}>
-              <Pencil /> {t('common.edit')}
-            </DropdownMenuItem>
-            <DropdownMenuItem destructive onSelect={() => void deleteWithUndo(tx.id)}>
-              <Trash2 /> {t('common.delete')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ResponsiveMenu
+          title={heading}
+          trigger={
+            <button
+              type="button"
+              aria-label={t('common.optionsFor', { name: label })}
+              className="mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
+            >
+              <MoreVertical className="size-5" />
+            </button>
+          }
+          actions={[
+            { key: 'edit', label: t('common.edit'), icon: Pencil, onSelect: () => onEdit(tx) },
+            {
+              key: 'delete',
+              label: t('common.delete'),
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => void deleteWithUndo(tx.id),
+            },
+          ]}
+        />
       </div>
     </li>
   );

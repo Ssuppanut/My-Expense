@@ -8,6 +8,7 @@ import {
   daysInMonth,
   todayISO,
 } from '@/lib/dates';
+import { initialGeneratedThrough } from '@/lib/subscriptions';
 
 export interface DefaultCategoryDef {
   systemKey: SystemKey;
@@ -155,7 +156,8 @@ export type SampleBillKey = 'streaming' | 'phone' | 'gym' | 'insurance';
 
 /**
  * Four sample subscriptions relative to `now`: a monthly bill due in 3 days, a monthly bill
- * with an end date, a paused one and a yearly one. Nothing is back-filled.
+ * with an end date, a paused one and a yearly one. Like any new bill, they record charges from
+ * their start date (generatedThrough is the day before), so past months hold bill charges.
  */
 export function generateSampleRules(
   categories: Category[],
@@ -229,8 +231,7 @@ export function generateSampleRules(
         ? { endDate: clampedDate(s.endDate.slice(0, 7), Number(s.endDate.slice(8, 10))) }
         : {}),
       status: s.status ?? 'active',
-      // Sample expenses already cover the past, so bills start recording from tomorrow.
-      generatedThrough: today,
+      generatedThrough: initialGeneratedThrough(s.startDate),
       createdAt: stamp,
       updatedAt: stamp,
     });

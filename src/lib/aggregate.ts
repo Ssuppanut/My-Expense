@@ -182,10 +182,12 @@ export interface TransactionFilter {
   recurringOnly?: boolean;
 }
 
-export function filterTransactions(txs: Transaction[], f: TransactionFilter): Transaction[] {
+export function filterTransactions<
+  T extends Pick<Transaction, 'categoryId'> & Partial<Pick<Transaction, 'title' | 'source'>>,
+>(txs: T[], f: TransactionFilter): T[] {
   const q = f.search?.trim().toLocaleLowerCase();
   const cats = f.categoryIds && f.categoryIds.length > 0 ? new Set(f.categoryIds) : null;
-  const matches = (t: Transaction) =>
+  const matches = (t: T) =>
     (t.title ?? '').toLocaleLowerCase().includes(q!) ||
     (f.categoryNames?.get(t.categoryId) ?? '').toLocaleLowerCase().includes(q!);
   return txs.filter(

@@ -31,7 +31,8 @@
     "deleteItem": "Hapus {{name}}",
     "notFound": "Halaman tidak ditemukan",
     "goHome": "Kembali ke ringkasan",
-    "archived": "Diarsipkan"
+    "archived": "Diarsipkan",
+    "done": "Selesai"
   },
   "month": {
     "prev": "Bulan sebelumnya",
@@ -105,7 +106,16 @@
     "count_other": "{{count}} catatan",
     "summary": "{{count}} · total {{total}}",
     "rowLabel": "{{title}}, {{category}}, {{amount}}",
-    "searchLabel": "Cari berdasarkan nama item atau kategori"
+    "searchLabel": "Cari berdasarkan nama item atau kategori",
+    "upcomingTitle": "Akan datang bulan ini",
+    "upcomingNote": "Belum dicatat dan tidak dihitung dalam total.",
+    "billsEmptyTitle": "Tidak ada tagihan bulan ini",
+    "billsEmptyDesc": "Tagihan dicatat otomatis pada tanggal jatuh tempo. Tambah dan kelola di tab Tagihan.",
+    "openBills": "Buka Tagihan",
+    "clearMonth": "Hapus bulan ini",
+    "clearMonthTitle": "Hapus semua data {{month}}?",
+    "clearMonthDesc_other": "{{count}} catatan dengan total {{total}} akan dihapus. Tagihan (langganan) dan kategori tetap disimpan.",
+    "monthCleared_other": "{{count}} catatan dihapus"
   },
   "settings": {
     "title": "Setelan",
@@ -262,17 +272,25 @@
     "startHint": "Tagihan berulang pada tanggal ini setiap bulan (dan bulan ini untuk tagihan tahunan).",
     "endDate": "Tanggal berakhir (opsional)",
     "clearEndDate": "Hapus tanggal berakhir",
-    "backfill": "Catat tagihan lampau sejak tanggal mulai",
-    "backfillHint": "Jika nonaktif, hanya tagihan mulai hari ini yang dicatat.",
     "amountInvalid": "Masukkan jumlah di atas 0 dan maksimal 999.999.999",
     "categoryRequired": "Pilih kategori",
     "dateInvalid": "Masukkan tanggal yang valid",
-    "endBeforeStart": "Tanggal berakhir harus sama dengan atau setelah tanggal tagihan pertama"
+    "endBeforeStart": "Tanggal berakhir harus sama dengan atau setelah tanggal tagihan pertama",
+    "startRecordHint": "Tagihan dicatat mulai tanggal ini. Untuk mulai dari tagihan berikutnya, pilih tanggal tagihan berikutnya.",
+    "fillPast": "Lengkapi tagihan sebelumnya",
+    "fillTitle": "Lengkapi tagihan sebelumnya?",
+    "fillDesc_other": "Ini akan mencatat {{count}} tagihan yang belum ada, dari tanggal tagihan pertama sampai hari ini. Tagihan yang sengaja dihapus juga bisa dibuat ulang.",
+    "fillConfirm": "Lengkapi",
+    "fillNone": "Tidak ada tagihan sebelumnya yang terlewat"
   },
   "sampleBills": {
     "streaming": "Streaming video",
     "phone": "Paket ponsel",
     "gym": "Keanggotaan gym",
     "insurance": "Asuransi kesehatan"
+  },
+  "calendar": {
+    "label": "Kalender",
+    "chooseMonthYear": "Pilih bulan dan tahun"
   }
 }

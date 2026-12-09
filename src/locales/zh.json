@@ -31,7 +31,8 @@
     "deleteItem": "删除 {{name}}",
     "notFound": "找不到该页面",
     "goHome": "返回汇总",
-    "archived": "已归档"
+    "archived": "已归档",
+    "done": "完成"
   },
   "month": {
     "prev": "上个月",
@@ -105,7 +106,16 @@
     "count_other": "{{count}} 笔",
     "summary": "{{count}} · 合计 {{total}}",
     "rowLabel": "{{title}}，{{category}}，{{amount}}",
-    "searchLabel": "按项目名称或类别搜索"
+    "searchLabel": "按项目名称或类别搜索",
+    "upcomingTitle": "本月即将到期",
+    "upcomingNote": "尚未记录，不计入合计。",
+    "billsEmptyTitle": "本月没有账单",
+    "billsEmptyDesc": "账单会在付款日自动记录。可在“账单”标签中添加和管理。",
+    "openBills": "打开账单",
+    "clearMonth": "清除本月数据",
+    "clearMonthTitle": "要删除{{month}}的全部数据吗？",
+    "clearMonthDesc_other": "将删除 {{count}} 笔记录，合计 {{total}}。账单（订阅）和分类会保留。",
+    "monthCleared_other": "已删除 {{count}} 笔记录"
   },
   "settings": {
     "title": "设置",
@@ -262,17 +272,25 @@
     "startHint": "账单会在每月的这一天重复（年付账单还会在同一月份）。",
     "endDate": "结束日期（可选）",
     "clearEndDate": "清除结束日期",
-    "backfill": "从开始日期补记过去的账单",
-    "backfillHint": "关闭时，只记录从今天起的账单。",
     "amountInvalid": "请输入大于 0 且不超过 999,999,999 的金额",
     "categoryRequired": "请选择类别",
     "dateInvalid": "请输入有效日期",
-    "endBeforeStart": "结束日期不能早于首次付款日"
+    "endBeforeStart": "结束日期不能早于首次付款日",
+    "startRecordHint": "从此日期开始记录扣款。如需从下一期开始，请选择下一个扣款日。",
+    "fillPast": "补全过往扣款",
+    "fillTitle": "要补全过往扣款吗？",
+    "fillDesc_other": "将记录从首个扣款日到今天缺少的 {{count}} 笔扣款。已被您特意删除的扣款也可能被重新创建。",
+    "fillConfirm": "补全",
+    "fillNone": "没有缺少的过往扣款"
   },
   "sampleBills": {
     "streaming": "视频会员",
     "phone": "手机话费",
     "gym": "健身房会员",
     "insurance": "健康保险"
+  },
+  "calendar": {
+    "label": "日历",
+    "chooseMonthYear": "选择月份和年份"
   }
 }

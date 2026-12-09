@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
-import { useSearchParams } from 'react-router';
-import { ReceiptText, Repeat, Search, SearchX } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { toast } from 'sonner';
+import { CalendarClock, ReceiptText, Repeat, Search, SearchX, Trash2 } from 'lucide-react';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { CategoryFilter } from '@/components/transactions/CategoryFilter';
 import { TransactionRow } from '@/components/transactions/TransactionRow';
@@ -8,13 +10,84 @@ import { useQuickAdd } from '@/components/quick-add/context';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { CategoryIcon } from '@/components/CategoryIcon';
+import { deleteMonth, listRecurringRules, restoreTransactions } from '@/db/repo';
+import type { NamedCategory } from '@/lib/categories';
+import { upcomingInMonth, type UpcomingOccurrence } from '@/lib/subscriptions';
 import { useCategories, useMonthTransactions } from '@/hooks/useData';
 import { useMonthParam } from '@/hooks/useMonthParam';
 import { filterTransactions, groupByDay } from '@/lib/aggregate';
-import { formatDay } from '@/lib/dates';
+import {
+  daysBetween,
+  formatDay,
+  formatDayShort,
+  formatMonth,
+  formatRelativeDays,
+  todayISO,
+} from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+
+function UpcomingSection({
+  items,
+  categories,
+  today,
+}: {
+  items: UpcomingOccurrence[];
+  categories: Map<string, NamedCategory>;
+  today: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="upcoming-title" className="space-y-1" data-testid="upcoming">
+      <div className="px-1 py-2">
+        <h2 id="upcoming-title" className="text-sm font-medium text-muted-foreground">
+          {t('transactions.upcomingTitle')}
+        </h2>
+        <p className="text-xs text-muted-foreground">{t('transactions.upcomingNote')}</p>
+      </div>
+      <ul className="space-y-1 rounded-xl bg-card/60 py-1">
+        {items.map(({ rule, date }) => {
+          const category = categories.get(rule.categoryId);
+          const title = rule.title || category?.name || '?';
+          const when = t('subscriptions.dueOn', {
+            date: formatDayShort(date),
+            relative: formatRelativeDays(daysBetween(today, date)),
+          });
+          return (
+            <li key={`${rule.id}-${date}`}>
+              <Link
+                to="/subscriptions"
+                className="flex min-h-14 items-center gap-3 px-4 py-2 text-muted-foreground hover:bg-accent/50"
+              >
+                <CategoryIcon
+                  icon={category?.icon ?? 'ellipsis'}
+                  color={category?.color ?? '#64748B'}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{title}</span>
+                  <span className="block truncate text-xs">{when}</span>
+                </span>
+                <span className="shrink-0 tabular">{formatMoney(rule.amount)}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 export function TransactionsPage() {
   const { t } = useTranslation();
@@ -23,6 +96,9 @@ export function TransactionsPage() {
   const { open } = useQuickAdd();
   const categories = useCategories();
   const txs = useMonthTransactions(month);
+  const rules = useLiveQuery(() => listRecurringRules(), []);
+  const today = todayISO();
+  const [clearOpen, setClearOpen] = useState(false);
 
   const selectedCats = useMemo(() => params.get('cat')?.split(',').filter(Boolean) ?? [], [params]);
   const search = params.get('q') ?? '';
@@ -58,6 +134,25 @@ export function TransactionsPage() {
   );
   const groups = useMemo(() => (filtered ? groupByDay(filtered) : []), [filtered]);
   const hasFilters = selectedCats.length > 0 || search !== '' || recurringOnly;
+  const upcoming = useMemo(() => {
+    if (!recurringOnly || !rules || !categories) return [];
+    const items = upcomingInMonth(rules, month, today);
+    // Respect the category filter and the search, like the recorded rows.
+    return filterTransactions(
+      items.map((u) => ({ ...u, categoryId: u.rule.categoryId, title: u.rule.title })),
+      { categoryIds: selectedCats, search, categoryNames },
+    );
+  }, [recurringOnly, rules, categories, month, today, selectedCats, search, categoryNames]);
+  const monthTotal = (txs ?? []).reduce((s, tx) => s + (tx.type === 'expense' ? tx.amount : 0), 0);
+
+  const clearMonth = async () => {
+    const removed = await deleteMonth(month);
+    setClearOpen(false);
+    toast(t('transactions.monthCleared', { count: removed.length }), {
+      duration: 10_000,
+      action: { label: t('common.undo'), onClick: () => void restoreTransactions(removed) },
+    });
+  };
 
   return (
     <div className="space-y-3">
@@ -105,10 +200,20 @@ export function TransactionsPage() {
         </button>
       </div>
 
-      {!filtered || !categories ? (
+      {!filtered || !categories || !txs ? (
         <LoadingState />
-      ) : groups.length === 0 ? (
-        hasFilters ? (
+      ) : groups.length === 0 && upcoming.length === 0 ? (
+        recurringOnly && selectedCats.length === 0 && search === '' ? (
+          <EmptyState
+            icon={CalendarClock}
+            title={t('transactions.billsEmptyTitle')}
+            description={t('transactions.billsEmptyDesc')}
+          >
+            <Button asChild variant="outline">
+              <Link to="/subscriptions">{t('transactions.openBills')}</Link>
+            </Button>
+          </EmptyState>
+        ) : hasFilters ? (
           <EmptyState icon={SearchX} title={t('transactions.emptyFiltered')}>
             <Button
               variant="outline"
@@ -139,14 +244,16 @@ export function TransactionsPage() {
         )
       ) : (
         <>
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {t('transactions.summary', {
-              count: t('transactions.count', { count: filtered.length }),
-              total: formatMoney(
-                filtered.reduce((s, tx) => s + (tx.type === 'expense' ? tx.amount : 0), 0),
-              ),
-            })}
-          </p>
+          {groups.length > 0 && (
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {t('transactions.summary', {
+                count: t('transactions.count', { count: filtered.length }),
+                total: formatMoney(
+                  filtered.reduce((s, tx) => s + (tx.type === 'expense' ? tx.amount : 0), 0),
+                ),
+              })}
+            </p>
+          )}
           <div className="space-y-2">
             {groups.map((g) => (
               <section key={g.date} aria-label={formatDay(g.date)}>
@@ -167,8 +274,47 @@ export function TransactionsPage() {
               </section>
             ))}
           </div>
+          {upcoming.length > 0 && (
+            <UpcomingSection items={upcoming} categories={catMap} today={today} />
+          )}
         </>
       )}
+
+      {txs && (
+        <div className="flex justify-center pt-2">
+          <Button
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            disabled={txs.length === 0}
+            onClick={() => setClearOpen(true)}
+          >
+            <Trash2 aria-hidden />
+            {t('transactions.clearMonth')}
+          </Button>
+        </div>
+      )}
+
+      <AlertDialog open={clearOpen} onOpenChange={setClearOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t('transactions.clearMonthTitle', { month: formatMonth(month) })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('transactions.clearMonthDesc', {
+                count: txs?.length ?? 0,
+                total: formatMoney(monthTotal),
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction destructive onClick={() => void clearMonth()}>
+              {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

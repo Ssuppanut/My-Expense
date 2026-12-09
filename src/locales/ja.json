@@ -31,7 +31,8 @@
     "deleteItem": "{{name}} を削除",
     "notFound": "ページが見つかりません",
     "goHome": "まとめに戻る",
-    "archived": "アーカイブ済み"
+    "archived": "アーカイブ済み",
+    "done": "完了"
   },
   "month": {
     "prev": "前の月",
@@ -105,7 +106,16 @@
     "count_other": "{{count}} 件",
     "summary": "{{count}} · 合計 {{total}}",
     "rowLabel": "{{title}}、{{category}}、{{amount}}",
-    "searchLabel": "項目名またはカテゴリで検索"
+    "searchLabel": "項目名またはカテゴリで検索",
+    "upcomingTitle": "今月の今後の支払い",
+    "upcomingNote": "まだ記録されておらず、合計には含まれません。",
+    "billsEmptyTitle": "今月の定期払いはありません",
+    "billsEmptyDesc": "定期払いは支払日に自動で記録されます。定期払いタブで追加・管理できます。",
+    "openBills": "定期払いを開く",
+    "clearMonth": "今月のデータを消去",
+    "clearMonthTitle": "{{month}}のデータをすべて削除しますか？",
+    "clearMonthDesc_other": "{{count}} 件、合計 {{total}} が削除されます。定期払い（サブスクリプション）とカテゴリは残ります。",
+    "monthCleared_other": "{{count}} 件を削除しました"
   },
   "settings": {
     "title": "設定",
@@ -262,17 +272,25 @@
     "startHint": "毎月この日に繰り返します（年払いは同じ月にも）。",
     "endDate": "終了日（任意）",
     "clearEndDate": "終了日をクリア",
-    "backfill": "開始日からの過去分を記録する",
-    "backfillHint": "オフの場合は、今日以降の分だけ記録されます。",
     "amountInvalid": "0より大きく999,999,999以下の金額を入力してください",
     "categoryRequired": "カテゴリを選んでください",
     "dateInvalid": "正しい日付を入力してください",
-    "endBeforeStart": "終了日は初回の支払日以降にしてください"
+    "endBeforeStart": "終了日は初回の支払日以降にしてください",
+    "startRecordHint": "この日から支払いが記録されます。次回の支払いから始める場合は、次の支払日を選んでください。",
+    "fillPast": "過去の支払いを補完",
+    "fillTitle": "過去の支払いを補完しますか？",
+    "fillDesc_other": "初回の支払日から今日までの記録されていない支払い {{count}} 件を記録します。意図的に削除した支払いが再作成される場合もあります。",
+    "fillConfirm": "補完する",
+    "fillNone": "記録漏れの過去の支払いはありません"
   },
   "sampleBills": {
     "streaming": "動画配信",
     "phone": "携帯料金",
     "gym": "ジム会費",
     "insurance": "医療保険"
+  },
+  "calendar": {
+    "label": "カレンダー",
+    "chooseMonthYear": "年と月を選択"
   }
 }

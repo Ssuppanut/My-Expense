@@ -43,9 +43,15 @@ describe('seed', () => {
     expect(rules.filter((r) => r.cycle === 'yearly')).toHaveLength(1);
     expect(rules.filter((r) => r.status === 'paused')).toHaveLength(1);
     expect(rules.filter((r) => r.endDate)).toHaveLength(1);
-    expect(rules.every((r) => r.title.length > 0 && r.generatedThrough === '2026-12-09')).toBe(
-      true,
-    );
+    expect(rules.every((r) => r.title.length > 0)).toBe(true);
+    // Active sample bills record their past charges; the paused one does not.
+    const active = rules.filter((r) => r.status === 'active');
+    expect(active.every((r) => r.generatedThrough === '2026-12-09')).toBe(true);
+    const charges = await db.transactions.filter((t) => t.source === 'recurring').toArray();
+    expect(charges.length).toBeGreaterThan(6);
+    expect(charges.some((t) => t.date.startsWith('2026-11'))).toBe(true);
+    const paused = rules.find((r) => r.status === 'paused')!;
+    expect(charges.some((t) => t.recurringId === paused.id)).toBe(false);
     const titled = await db.transactions.filter((t) => !!t.title).count();
     expect(titled).toBeGreaterThan(0);
   });
@@ -55,6 +61,41 @@ describe('seed', () => {
     expect(scaleSampleAmount(419, 0.03, 2)).toBe(1257);
     expect(scaleSampleAmount(419, 4.3, 0)).toBe(180000);
     expect(scaleSampleAmount(419, 750, 0)).toBe(31430000);
+  });
+});
+
+describe('delete a month', () => {
+  it('deletes only that month, first and last day inclusive, and undo restores the same ids', async () => {
+    const [cat] = await repo.listCategories();
+    const add = (date: string, extra = {}) =>
+      repo.addTransaction({ amount: 1000, categoryId: cat!.id, date, ...extra });
+    await add('2026-10-31');
+    const first = await add('2026-11-01');
+    await add('2026-11-15', { source: 'recurring', recurringId: 'r1' });
+    const last = await add('2026-11-30');
+    await add('2026-12-01');
+    const rule = await repo.createRecurringRule({
+      title: 'Rent',
+      amount: 1000,
+      categoryId: cat!.id,
+      cycle: 'monthly',
+      startDate: '2026-11-15',
+    });
+    const before = await db.transactions.toArray();
+
+    const removed = await repo.deleteMonth('2026-11');
+    expect(removed.map((t) => t.date).sort()).toEqual(['2026-11-01', '2026-11-15', '2026-11-30']);
+    expect((await db.transactions.toArray()).map((t) => t.date).sort()).toEqual([
+      '2026-10-31',
+      '2026-12-01',
+    ]);
+    expect(await db.recurringRules.get(rule.id)).toEqual(rule);
+
+    await repo.restoreTransactions(removed);
+    const after = await db.transactions.toArray();
+    expect(after.map((t) => t.id).sort()).toEqual(before.map((t) => t.id).sort());
+    expect(await db.transactions.get(first.id)).toEqual(first);
+    expect(await db.transactions.get(last.id)).toEqual(last);
   });
 });
 

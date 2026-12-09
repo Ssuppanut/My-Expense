@@ -31,7 +31,8 @@
     "deleteItem": "Eliminar {{name}}",
     "notFound": "No se encontró la página",
     "goHome": "Volver al resumen",
-    "archived": "Archivada"
+    "archived": "Archivada",
+    "done": "Listo"
   },
   "month": {
     "prev": "Mes anterior",
@@ -109,7 +110,20 @@
     "count_other": "{{count}} gastos",
     "summary": "{{count}} · total {{total}}",
     "rowLabel": "{{title}}, {{category}}, {{amount}}",
-    "searchLabel": "Buscar por nombre del gasto o categoría"
+    "searchLabel": "Buscar por nombre del gasto o categoría",
+    "upcomingTitle": "Próximos este mes",
+    "upcomingNote": "Aún no se registran y no cuentan en los totales.",
+    "billsEmptyTitle": "No hay facturas este mes",
+    "billsEmptyDesc": "Las facturas se registran automáticamente en su fecha de pago. Agrégalas y adminístralas en la pestaña Facturas.",
+    "openBills": "Abrir Facturas",
+    "clearMonth": "Borrar este mes",
+    "clearMonthTitle": "¿Eliminar todos los datos de {{month}}?",
+    "clearMonthDesc_one": "Se eliminará {{count}} gasto por un total de {{total}}. Las facturas (suscripciones) y las categorías se conservan.",
+    "clearMonthDesc_many": "Se eliminarán {{count}} gastos por un total de {{total}}. Las facturas (suscripciones) y las categorías se conservan.",
+    "clearMonthDesc_other": "Se eliminarán {{count}} gastos por un total de {{total}}. Las facturas (suscripciones) y las categorías se conservan.",
+    "monthCleared_one": "Se eliminó {{count}} gasto",
+    "monthCleared_many": "Se eliminaron {{count}} gastos",
+    "monthCleared_other": "Se eliminaron {{count}} gastos"
   },
   "settings": {
     "title": "Ajustes",
@@ -280,17 +294,27 @@
     "startHint": "La factura se repite este día de cada mes (y este mes, si es anual).",
     "endDate": "Fecha de fin (opcional)",
     "clearEndDate": "Quitar fecha de fin",
-    "backfill": "Registrar pagos pasados desde la fecha de inicio",
-    "backfillHint": "Si está desactivado, solo se registran los pagos desde hoy.",
     "amountInvalid": "Ingresa un monto mayor que 0 y hasta 999,999,999",
     "categoryRequired": "Elige una categoría",
     "dateInvalid": "Ingresa una fecha válida",
-    "endBeforeStart": "La fecha de fin debe ser igual o posterior a la primera fecha de pago"
+    "endBeforeStart": "La fecha de fin debe ser igual o posterior a la primera fecha de pago",
+    "startRecordHint": "Los cargos se registran desde esta fecha. Para empezar con la próxima factura, elige la próxima fecha de cobro.",
+    "fillPast": "Completar cargos anteriores",
+    "fillTitle": "¿Completar cargos anteriores?",
+    "fillDesc_one": "Se registrará {{count}} cargo que falta desde la primera fecha de cobro hasta hoy. También puede volver a crear un cargo que eliminaste a propósito.",
+    "fillDesc_many": "Se registrarán {{count}} cargos que faltan desde la primera fecha de cobro hasta hoy. También puede volver a crear un cargo que eliminaste a propósito.",
+    "fillDesc_other": "Se registrarán {{count}} cargos que faltan desde la primera fecha de cobro hasta hoy. También puede volver a crear un cargo que eliminaste a propósito.",
+    "fillConfirm": "Completar",
+    "fillNone": "No falta ningún cargo anterior"
   },
   "sampleBills": {
     "streaming": "Streaming de video",
     "phone": "Plan de celular",
     "gym": "Gimnasio",
     "insurance": "Seguro médico"
+  },
+  "calendar": {
+    "label": "Calendario",
+    "chooseMonthYear": "Elegir mes y año"
   }
 }
