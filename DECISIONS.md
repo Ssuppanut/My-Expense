@@ -90,3 +90,14 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 61. **Edit sheet.** The category shows as a chip with a chevron; tapping it opens the category grid, and picking a category closes the grid again. Save on category tap stays off when editing.
 62. **Search** matches the title and the displayed category name, case-insensitive, in any language.
 63. **CSV columns** are now `date,amount,title,category`. Import reads columns by header name, accepts `note` as the old name of `title`, and assumes the new column order only for files without a header.
+
+### Subscriptions tab
+
+64. **Tab labels** are short per language (Bills, บิลประจำ, Abos, 定期払い and so on). They are kept on one line and truncate with an ellipsis if a font is unusually wide.
+65. **"Next due" includes today.** A bill due today shows under Today even after the generator has recorded it, because that is when it is paid. "Still to come this month" counts only bills after today.
+66. **"Next 30 days"** is today plus the following 29 days. "Due this month" counts every billing date in the current calendar month, paid or not.
+67. **Ended** means the end date is before today, or no billing date is left up to the end date. "End today" sets the end date to today, so a bill due today is still recorded and the rule moves to Ended.
+68. **Rows** show the name (or the category name), the amount, the cycle badge and the due date with a relative countdown from `Intl.RelativeTimeFormat`. The visible switch pauses and resumes; the menu has Edit, Pause or Resume, End today and Delete. Ended rows have no switch. Tapping the row opens Edit. There is no swipe on this list, so it cannot conflict with the switch.
+69. **Delete** asks for confirmation and also offers Undo; transactions already recorded are kept.
+70. **The form** uses a text field with the currency symbol for the amount (so it works with any decimal separator), a select for the category, and native date inputs. The back-fill switch only appears when creating a bill whose start date is before today. After saving, the generator runs at once, so a bill due today, or back-filled bills, appear immediately.
+71. **"Bills only" filter** on the transactions list is kept in the URL as `rec=1`, like the other filters.

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { LayoutDashboard, List, Plus, Settings } from 'lucide-react';
+import { CalendarClock, LayoutDashboard, List, Plus, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { QuickAddProvider } from '@/components/quick-add/QuickAddProvider';
@@ -11,6 +11,7 @@ import { useLocale } from '@/hooks/useLocale';
 const TABS = [
   { to: '/', label: 'nav.dashboard', icon: LayoutDashboard, end: true },
   { to: '/transactions', label: 'nav.transactions', icon: List, end: false },
+  { to: '/subscriptions', label: 'nav.subscriptions', icon: CalendarClock, end: false },
   { to: '/settings', label: 'nav.settings', icon: Settings, end: false },
 ] as const;
 
@@ -72,7 +73,7 @@ export function Layout() {
                       >
                         <Icon className="size-5" aria-hidden />
                       </span>
-                      {t(label)}
+                      <span className="max-w-full truncate px-1 whitespace-nowrap">{t(label)}</span>
                     </>
                   )}
                 </NavLink>

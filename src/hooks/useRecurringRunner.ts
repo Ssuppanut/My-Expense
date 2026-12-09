@@ -10,7 +10,8 @@ export function useRecurringRunner(): void {
     const run = () => {
       runSubscriptions(db)
         .then((created) => {
-          if (created.length > 0) toast(i18n.t('recurring.generated', { count: created.length }));
+          if (created.length > 0)
+            toast(i18n.t('subscriptions.generated', { count: created.length }));
         })
         .catch((e: unknown) => console.error('recurring run failed', e));
     };

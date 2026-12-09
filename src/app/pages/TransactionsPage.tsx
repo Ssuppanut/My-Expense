@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { ReceiptText, Search, SearchX } from 'lucide-react';
+import { ReceiptText, Repeat, Search, SearchX } from 'lucide-react';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { CategoryFilter } from '@/components/transactions/CategoryFilter';
 import { TransactionRow } from '@/components/transactions/TransactionRow';
@@ -14,6 +14,7 @@ import { filterTransactions, groupByDay } from '@/lib/aggregate';
 import { formatDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 
 export function TransactionsPage() {
   const { t } = useTranslation();
@@ -25,6 +26,7 @@ export function TransactionsPage() {
 
   const selectedCats = useMemo(() => params.get('cat')?.split(',').filter(Boolean) ?? [], [params]);
   const search = params.get('q') ?? '';
+  const recurringOnly = params.get('rec') === '1';
 
   const setParam = (key: string, value: string) =>
     setParams(
@@ -45,12 +47,17 @@ export function TransactionsPage() {
   const filtered = useMemo(
     () =>
       txs
-        ? filterTransactions(txs, { categoryIds: selectedCats, search, categoryNames })
+        ? filterTransactions(txs, {
+            categoryIds: selectedCats,
+            search,
+            categoryNames,
+            recurringOnly,
+          })
         : undefined,
-    [txs, selectedCats, search, categoryNames],
+    [txs, selectedCats, search, categoryNames, recurringOnly],
   );
   const groups = useMemo(() => (filtered ? groupByDay(filtered) : []), [filtered]);
-  const hasFilters = selectedCats.length > 0 || search !== '';
+  const hasFilters = selectedCats.length > 0 || search !== '' || recurringOnly;
 
   return (
     <div className="space-y-3">
@@ -81,6 +88,21 @@ export function TransactionsPage() {
         )}
       </div>
 
+      <div>
+        <button
+          type="button"
+          aria-pressed={recurringOnly}
+          onClick={() => setParam('rec', recurringOnly ? '' : '1')}
+          className={cn(
+            'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm',
+            recurringOnly ? 'border-primary bg-secondary font-medium' : 'hover:bg-accent',
+          )}
+        >
+          <Repeat className="size-4" aria-hidden />
+          {t('transactions.recurringOnly')}
+        </button>
+      </div>
+
       {!filtered || !categories ? (
         <LoadingState />
       ) : groups.length === 0 ? (
@@ -94,6 +116,7 @@ export function TransactionsPage() {
                     const next = new URLSearchParams(prev);
                     next.delete('cat');
                     next.delete('q');
+                    next.delete('rec');
                     return next;
                   },
                   { replace: true },
