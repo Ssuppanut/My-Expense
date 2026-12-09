@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { Category, Transaction } from '@/db/types';
 import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { deleteWithUndo } from './actions';
 
@@ -29,6 +29,7 @@ export function TransactionRow({
   subtitle?: string;
   swipeable?: boolean;
 }) {
+  const { t } = useTranslation();
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; active: boolean; moved: boolean } | null>(null);
@@ -104,7 +105,7 @@ export function TransactionRow({
         <button
           type="button"
           onClick={() => onEdit(tx)}
-          aria-label={`${strings.common.edit} ${label}`}
+          aria-label={`${t('common.edit')} ${label}`}
           className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pr-1 pl-4 text-left hover:bg-accent/50"
         >
           <CategoryIcon icon={category?.icon ?? 'ellipsis'} color={category?.color ?? '#64748B'} />
@@ -114,13 +115,13 @@ export function TransactionRow({
               {tx.source === 'recurring' && (
                 <Repeat
                   className="size-3.5 shrink-0 text-muted-foreground"
-                  aria-label={strings.transactions.recurring}
+                  aria-label={t('transactions.recurring')}
                 />
               )}
               {tx.source === 'import' && (
                 <Upload
                   className="size-3.5 shrink-0 text-muted-foreground"
-                  aria-label={strings.transactions.imported}
+                  aria-label={t('transactions.imported')}
                 />
               )}
             </span>
@@ -134,17 +135,17 @@ export function TransactionRow({
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label={`${strings.common.options} ${label}`}
+            aria-label={`${t('common.options')} ${label}`}
             className="mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
           >
             <MoreVertical className="size-5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => onEdit(tx)}>
-              <Pencil /> {strings.common.edit}
+              <Pencil /> {t('common.edit')}
             </DropdownMenuItem>
             <DropdownMenuItem destructive onSelect={() => void deleteWithUndo(tx.id)}>
-              <Trash2 /> {strings.common.delete}
+              <Trash2 /> {t('common.delete')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

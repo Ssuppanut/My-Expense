@@ -2,7 +2,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import type { Category } from '@/db/types';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 export function CategoryFilter({
@@ -14,20 +14,21 @@ export function CategoryFilter({
   selected: string[];
   onChange: (ids: string[]) => void;
 }) {
+  const { t } = useTranslation();
   const label =
     selected.length === 0
-      ? strings.transactions.allCategories
+      ? t('transactions.allCategories')
       : selected.length === 1
         ? (categories.find((c) => c.id === selected[0])?.name ??
-          strings.transactions.categoriesSelected(1))
-        : strings.transactions.categoriesSelected(selected.length);
+          t('transactions.categoriesSelected', { count: 1 }))
+        : t('transactions.categoriesSelected', { count: selected.length });
   const toggle = (id: string) =>
     onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
 
   return (
     <Popover>
       <PopoverTrigger
-        aria-label={`${strings.transactions.filterCategory}: ${label}`}
+        aria-label={`${t('transactions.filterCategory')}: ${label}`}
         className={cn(
           'inline-flex h-11 max-w-[45%] shrink-0 items-center gap-1 rounded-lg border px-3 text-sm hover:bg-accent',
           selected.length > 0 && 'border-primary bg-secondary font-medium',
@@ -37,7 +38,7 @@ export function CategoryFilter({
         <ChevronDown className="size-4 shrink-0" aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="end" className="max-h-[60dvh] w-64 overflow-y-auto p-1">
-        <ul role="listbox" aria-multiselectable aria-label={strings.transactions.filterCategory}>
+        <ul role="listbox" aria-multiselectable aria-label={t('transactions.filterCategory')}>
           {categories.map((c) => {
             const on = selected.includes(c.id);
             return (
@@ -51,7 +52,7 @@ export function CategoryFilter({
                   <span className="flex-1 truncate">
                     {c.name}
                     {c.archived && (
-                      <span className="text-muted-foreground"> ({strings.common.archived})</span>
+                      <span className="text-muted-foreground"> ({t('common.archived')})</span>
                     )}
                   </span>
                   <Check className={cn('size-4', on ? 'opacity-100' : 'opacity-0')} aria-hidden />
@@ -66,7 +67,7 @@ export function CategoryFilter({
             onClick={() => onChange([])}
             className="mt-1 h-11 w-full rounded-md border-t text-sm text-muted-foreground hover:bg-accent"
           >
-            {strings.transactions.clearFilters}
+            {t('transactions.clearFilters')}
           </button>
         )}
       </PopoverContent>

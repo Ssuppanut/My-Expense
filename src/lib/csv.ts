@@ -1,6 +1,7 @@
 /** CSV parse and serialize for transactions. Columns: date,amount,category,note */
 import type { Category, Transaction } from '@/db/types';
 import { parseTHB, satangToDecimal } from './money';
+import { categoryLabel, categoryLookupKeys } from './categories';
 
 export const CSV_HEADER = ['date', 'amount', 'category', 'note'] as const;
 
@@ -21,12 +22,16 @@ export function serializeTransactionsCSV(
   const lines = [CSV_HEADER.join(',')];
   for (const t of sorted) {
     lines.push(
-      [t.date, satangToDecimal(t.amount), map.get(t.categoryId)?.name ?? '', t.note ?? '']
+      [t.date, satangToDecimal(t.amount), categoryOrEmpty(map.get(t.categoryId)), t.note ?? '']
         .map(escapeCell)
         .join(','),
     );
   }
   return lines.join('\r\n') + '\r\n';
+}
+
+function categoryOrEmpty(c: Category | undefined): string {
+  return c ? categoryLabel(c) : '';
 }
 
 /** Parse CSV text into rows of cells. Handles quotes, escaped quotes, CRLF and a BOM. */
@@ -79,7 +84,7 @@ export interface CsvParseResult {
   newCategories: string[];
 }
 
-const normalize = (s: string) => s.trim().toLocaleLowerCase('th');
+const normalize = (s: string) => s.trim().toLocaleLowerCase();
 
 function isValidISODate(s: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
@@ -105,7 +110,7 @@ export function parseTransactionsCSV(text: string, categories: Category[]): CsvP
       }
     : { date: 0, amount: 1, category: 2, note: 3 };
 
-  const known = new Set(categories.map((c) => normalize(c.name)));
+  const known = new Set(categories.flatMap(categoryLookupKeys));
   const seenNew = new Set<string>();
 
   table.slice(hasHeader ? 1 : 0).forEach((cells, i) => {

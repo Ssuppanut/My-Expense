@@ -21,20 +21,20 @@ import { runRecurring } from '@/db/recurring';
 import { db } from '@/db/db';
 import { currentMonth, isValidMonth } from '@/lib/dates';
 import { MAX_SATANG, parseTHB, satangToDecimal } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 const schema = z.object({
   amount: z.string().refine((v) => {
     const s = parseTHB(v);
     return s !== null && s > 0 && s <= MAX_SATANG;
-  }, strings.recurring.amountInvalid),
+  }, 'recurring.amountInvalid'),
   categoryId: z.string().min(1),
   note: z.string().max(200),
   dayOfMonth: z.coerce
     .number<string>()
     .int()
-    .min(1, strings.recurring.dayInvalid)
-    .max(31, strings.recurring.dayInvalid),
+    .min(1, 'recurring.dayInvalid')
+    .max(31, 'recurring.dayInvalid'),
   startMonth: z.string().refine(isValidMonth),
   active: z.boolean(),
 });
@@ -52,6 +52,7 @@ export function RecurringFormDialog({
   rule?: RecurringRule;
   categories: Category[];
 }) {
+  const { t } = useTranslation();
   const choices = categories.filter((c) => !c.archived || c.id === rule?.categoryId);
   const { register, handleSubmit, control, formState } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(schema),
@@ -77,7 +78,7 @@ export function RecurringFormDialog({
       active: v.active,
       ...(note ? { note } : {}),
     });
-    toast.success(strings.recurring.saved);
+    toast.success(t('recurring.saved'));
     onOpenChange(false);
     await runRecurring(db);
   });
@@ -86,12 +87,12 @@ export function RecurringFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{rule ? strings.recurring.edit : strings.recurring.add}</DialogTitle>
-          <DialogDescription>{strings.recurring.dayHint}</DialogDescription>
+          <DialogTitle>{rule ? t('recurring.edit') : t('recurring.add')}</DialogTitle>
+          <DialogDescription>{t('recurring.dayHint')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={(e) => void onSubmit(e)} className="space-y-4" noValidate>
           <div className="space-y-2">
-            <Label htmlFor="rr-amount">{strings.recurring.amount}</Label>
+            <Label htmlFor="rr-amount">{t('recurring.amount')}</Label>
             <Input
               id="rr-amount"
               inputMode="decimal"
@@ -104,12 +105,12 @@ export function RecurringFormDialog({
             />
             {err.amount && (
               <p id="rr-amount-err" className="text-sm text-destructive">
-                {err.amount.message}
+                {t(err.amount.message ?? '')}
               </p>
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="rr-cat">{strings.recurring.category}</Label>
+            <Label htmlFor="rr-cat">{t('recurring.category')}</Label>
             <NativeSelect id="rr-cat" {...register('categoryId')}>
               {choices.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -119,16 +120,12 @@ export function RecurringFormDialog({
             </NativeSelect>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="rr-note">{strings.recurring.note}</Label>
-            <Input
-              id="rr-note"
-              placeholder={strings.quickAdd.notePlaceholder}
-              {...register('note')}
-            />
+            <Label htmlFor="rr-note">{t('recurring.note')}</Label>
+            <Input id="rr-note" placeholder={t('quickAdd.notePlaceholder')} {...register('note')} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="rr-day">{strings.recurring.dayOfMonth}</Label>
+              <Label htmlFor="rr-day">{t('recurring.dayOfMonth')}</Label>
               <Input
                 id="rr-day"
                 type="number"
@@ -141,17 +138,17 @@ export function RecurringFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="rr-start">{strings.recurring.startMonth}</Label>
+              <Label htmlFor="rr-start">{t('recurring.startMonth')}</Label>
               <Input id="rr-start" type="month" {...register('startMonth')} />
             </div>
           </div>
           {err.dayOfMonth && (
             <p id="rr-day-err" className="-mt-2 text-sm text-destructive">
-              {err.dayOfMonth.message}
+              {t(err.dayOfMonth.message ?? '')}
             </p>
           )}
           <div className="flex items-center justify-between">
-            <Label htmlFor="rr-active">{strings.recurring.active}</Label>
+            <Label htmlFor="rr-active">{t('recurring.active')}</Label>
             <Controller
               control={control}
               name="active"
@@ -162,10 +159,10 @@ export function RecurringFormDialog({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {strings.common.cancel}
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={formState.isSubmitting}>
-              {strings.common.save}
+              {t('common.save')}
             </Button>
           </DialogFooter>
         </form>

@@ -1,8 +1,14 @@
 export type ID = string;
 
+export type SystemKey =
+  'food' | 'transport' | 'home' | 'shopping' | 'bills' | 'health' | 'entertainment' | 'other';
+
 export interface Category {
   id: ID;
-  name: string;
+  /** user-chosen name; when unset the name comes from `systemKey` in the active language */
+  name?: string;
+  /** set for the built-in default categories */
+  systemKey?: SystemKey;
   /** lucide icon name in kebab case, for example "shopping-bag" */
   icon: string;
   /** hex color */

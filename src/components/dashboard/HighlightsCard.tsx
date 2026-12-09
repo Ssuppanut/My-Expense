@@ -1,9 +1,9 @@
 import { Card, CardTitle } from '@/components/ui/card';
 import type { Category } from '@/db/types';
 import type { Highlights } from '@/lib/aggregate';
-import { formatDayShortTH } from '@/lib/dates';
+import { formatDayShort } from '@/lib/dates';
 import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -22,14 +22,15 @@ export function HighlightsCard({
   data: Highlights;
   categories: Map<string, Category>;
 }) {
+  const { t } = useTranslation();
   const big = data.biggest;
   const bigCat = big ? categories.get(big.categoryId) : undefined;
   return (
     <Card aria-labelledby="hl-title" className="space-y-3">
-      <CardTitle id="hl-title">{strings.dashboard.highlights}</CardTitle>
+      <CardTitle id="hl-title">{t('dashboard.highlights')}</CardTitle>
       <dl className="grid grid-cols-2 gap-2">
         <Stat
-          label={strings.dashboard.topCategory}
+          label={t('dashboard.topCategory')}
           value={data.topCategory?.category?.name ?? '-'}
           sub={
             data.topCategory
@@ -38,21 +39,21 @@ export function HighlightsCard({
           }
         />
         <Stat
-          label={strings.dashboard.biggestExpense}
+          label={t('dashboard.biggestExpense')}
           value={big ? formatTHB(big.amount, { hideZeroDecimals: true }) : '-'}
           sub={
             big
-              ? [bigCat?.name, big.note, formatDayShortTH(big.date)].filter(Boolean).join(' · ')
+              ? [bigCat?.name, big.note, formatDayShort(big.date)].filter(Boolean).join(' · ')
               : undefined
           }
         />
         <Stat
-          label={strings.dashboard.avgPerDay}
+          label={t('dashboard.avgPerDay')}
           value={formatTHB(data.averagePerDay, { hideZeroDecimals: true })}
         />
         <Stat
-          label={strings.dashboard.txCount}
-          value={`${data.count} ${strings.dashboard.txCountUnit}`}
+          label={t('dashboard.txCount')}
+          value={`${data.count} ${t('dashboard.txCountUnit')}`}
         />
       </dl>
     </Card>

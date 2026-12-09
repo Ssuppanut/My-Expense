@@ -12,16 +12,18 @@ beforeEach(async () => {
 describe('seed', () => {
   it('creates the 8 default categories on first open', async () => {
     const cats = await repo.listCategories();
-    expect(cats.map((c) => c.name)).toEqual([
-      'อาหาร',
-      'เดินทาง',
-      'บ้าน/ที่พัก',
-      'ช้อปปิ้ง',
-      'บิลและค่าบริการ',
-      'สุขภาพ',
-      'บันเทิง',
-      'อื่นๆ',
+    expect(cats.map((c) => c.systemKey)).toEqual([
+      'food',
+      'transport',
+      'home',
+      'shopping',
+      'bills',
+      'health',
+      'entertainment',
+      'other',
     ]);
+    // Defaults carry no stored name, so the name follows the language.
+    expect(cats.every((c) => c.name === undefined)).toBe(true);
   });
 
   it('generates 3 months of sample data up to today', async () => {

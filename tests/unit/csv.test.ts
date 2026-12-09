@@ -30,7 +30,7 @@ describe('serialize', () => {
       note: 'ข้าว, กาแฟ',
     });
     expect(serializeTransactionsCSV([t], cats)).toBe(
-      'date,amount,category,note\r\n2026-12-01,1234.50,อาหาร,"ข้าว, กาแฟ"\r\n',
+      'date,amount,category,note\r\n2026-12-01,1234.50,Food,"ข้าว, กาแฟ"\r\n',
     );
   });
 });
@@ -64,10 +64,10 @@ describe('round trip', () => {
   it('creates unknown categories automatically', async () => {
     const cats = await listCategories();
     const csv =
-      'date,amount,category,note\n2026-12-01,99,กาแฟ,\n2026-12-02,1.5,กาแฟ,ลาเต้\n2026-12-03,10,อาหาร,\n';
+      'date,amount,category,note\n2026-12-01,99,กาแฟ,\n2026-12-02,1.5,กาแฟ,ลาเต้\n2026-12-03,10,FOOD,\n2026-12-04,10,transport,\n';
     const parsed = parseTransactionsCSV(csv, cats);
     expect(parsed.newCategories).toEqual(['กาแฟ']);
-    expect(await importCsvRows(parsed.rows)).toBe(3);
+    expect(await importCsvRows(parsed.rows)).toBe(4);
     const after = await listCategories();
     expect(after).toHaveLength(cats.length + 1);
     const coffee = after.find((c) => c.name === 'กาแฟ')!;

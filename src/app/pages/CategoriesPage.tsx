@@ -29,7 +29,7 @@ import { LoadingState } from '@/components/ui/states';
 import { useCategories } from '@/hooks/useData';
 import { reorderCategories, updateCategory } from '@/db/repo';
 import type { Category } from '@/db/types';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 function RowActions({
@@ -41,12 +41,13 @@ function RowActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`${strings.common.edit} ${category.name}`}
+        aria-label={`${t('common.edit')} ${category.name}`}
         onClick={onEdit}
       >
         <Pencil />
@@ -54,7 +55,7 @@ function RowActions({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`${strings.common.delete} ${category.name}`}
+        aria-label={`${t('common.delete')} ${category.name}`}
         onClick={onDelete}
         className="text-destructive hover:text-destructive"
       >
@@ -73,6 +74,7 @@ function SortableRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const {
     attributes,
     listeners,
@@ -94,7 +96,7 @@ function SortableRow({
       <button
         ref={setActivatorNodeRef}
         type="button"
-        aria-label={strings.categories.dragHandle(category.name)}
+        aria-label={t('categories.dragHandle', { name: category.name })}
         className="inline-flex size-11 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground active:cursor-grabbing"
         {...attributes}
         {...listeners}
@@ -109,6 +111,7 @@ function SortableRow({
 }
 
 export function CategoriesPage() {
+  const { t } = useTranslation();
   const categories = useCategories();
   const [editing, setEditing] = useState<Category | undefined>();
   const [formOpen, setFormOpen] = useState(false);
@@ -125,7 +128,7 @@ export function CategoriesPage() {
   if (!categories) {
     return (
       <>
-        <PageHeader title={strings.categories.title} backTo="/settings" />
+        <PageHeader title={t('categories.title')} backTo="/settings" />
         <LoadingState />
       </>
     );
@@ -160,11 +163,11 @@ export function CategoriesPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={strings.categories.title}
+        title={t('categories.title')}
         backTo="/settings"
         action={
           <Button size="sm" onClick={() => openForm()}>
-            <Plus aria-hidden /> {strings.common.add}
+            <Plus aria-hidden /> {t('common.add')}
           </Button>
         }
       />
@@ -189,7 +192,7 @@ export function CategoriesPage() {
       {archived.length > 0 && (
         <section aria-labelledby="archived-title" className="space-y-2">
           <h2 id="archived-title" className="px-1 text-sm font-semibold text-muted-foreground">
-            {strings.categories.archivedSection}
+            {t('categories.archivedSection')}
           </h2>
           <Card className="p-0">
             <ul className="divide-y">
@@ -200,10 +203,10 @@ export function CategoriesPage() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`${strings.categories.unarchive} ${c.name}`}
+                    aria-label={`${t('categories.unarchive')} ${c.name}`}
                     onClick={() =>
                       void updateCategory(c.id, { archived: false }).then(() =>
-                        toast.success(strings.categories.saved),
+                        toast.success(t('categories.saved')),
                       )
                     }
                   >

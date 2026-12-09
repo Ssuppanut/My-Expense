@@ -24,12 +24,13 @@ import { deleteRecurringRule, listRecurringRules, saveRecurringRule } from '@/db
 import { runRecurring } from '@/db/recurring';
 import { db } from '@/db/db';
 import type { RecurringRule } from '@/db/types';
-import { formatMonthShortTH } from '@/lib/dates';
+import { formatMonthShort } from '@/lib/dates';
 import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 export function RecurringPage() {
+  const { t } = useTranslation();
   const rules = useLiveQuery(listRecurringRules, []);
   const categories = useCategories();
   const [editing, setEditing] = useState<RecurringRule | undefined>();
@@ -50,9 +51,9 @@ export function RecurringPage() {
 
   const remove = async (r: RecurringRule) => {
     await deleteRecurringRule(r.id);
-    toast(strings.recurring.deleted, {
+    toast(t('recurring.deleted'), {
       duration: 5000,
-      action: { label: strings.common.undo, onClick: () => void saveRecurringRule(r) },
+      action: { label: t('common.undo'), onClick: () => void saveRecurringRule(r) },
     });
   };
 
@@ -61,11 +62,11 @@ export function RecurringPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={strings.recurring.title}
+        title={t('recurring.title')}
         backTo="/settings"
         action={
           <Button size="sm" onClick={() => openForm()} disabled={!categories}>
-            <Plus aria-hidden /> {strings.common.add}
+            <Plus aria-hidden /> {t('common.add')}
           </Button>
         }
       />
@@ -74,10 +75,10 @@ export function RecurringPage() {
       ) : rules.length === 0 ? (
         <EmptyState
           icon={Repeat}
-          title={strings.recurring.emptyTitle}
-          description={strings.recurring.emptyDesc}
+          title={t('recurring.emptyTitle')}
+          description={t('recurring.emptyDesc')}
         >
-          <Button onClick={() => openForm()}>{strings.recurring.add}</Button>
+          <Button onClick={() => openForm()}>{t('recurring.add')}</Button>
         </EmptyState>
       ) : (
         <Card className="p-0">
@@ -96,7 +97,7 @@ export function RecurringPage() {
                   <button
                     type="button"
                     onClick={() => openForm(r)}
-                    aria-label={`${strings.common.edit} ${title}`}
+                    aria-label={`${t('common.edit')} ${title}`}
                     className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg text-left hover:bg-accent/50"
                   >
                     <CategoryIcon icon={c?.icon ?? 'ellipsis'} color={c?.color ?? '#64748B'} />
@@ -108,21 +109,21 @@ export function RecurringPage() {
                         </span>
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
-                        {strings.recurring.everyMonth(r.dayOfMonth)} · {strings.recurring.since}{' '}
-                        {formatMonthShortTH(r.startMonth)}
-                        {!r.active && ` · ${strings.recurring.paused}`}
+                        {t('recurring.everyMonth', { day: r.dayOfMonth })} · {t('recurring.since')}{' '}
+                        {formatMonthShort(r.startMonth)}
+                        {!r.active && ` · ${t('recurring.paused')}`}
                       </span>
                     </span>
                   </button>
                   <Switch
                     checked={r.active}
-                    aria-label={`${strings.recurring.active} ${title}`}
+                    aria-label={`${t('recurring.active')} ${title}`}
                     onCheckedChange={(v) => void toggle(r, v)}
                   />
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`${strings.common.delete} ${title}`}
+                    aria-label={`${t('common.delete')} ${title}`}
                     className="text-destructive hover:text-destructive"
                     onClick={() => setDeleting(r)}
                   >
@@ -148,13 +149,13 @@ export function RecurringPage() {
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(undefined)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{strings.recurring.deleteTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{strings.recurring.deleteDesc}</AlertDialogDescription>
+            <AlertDialogTitle>{t('recurring.deleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('recurring.deleteDesc')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{strings.common.cancel}</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction destructive onClick={() => deleting && void remove(deleting)}>
-              {strings.common.delete}
+              {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

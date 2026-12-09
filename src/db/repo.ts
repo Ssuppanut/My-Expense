@@ -1,9 +1,21 @@
 import { db, SCHEMA_VERSION } from './db';
 import { defaultCategories, generateSampleData } from './seed';
-import type { Budget, Category, ID, MetaEntry, RecurringRule, Transaction } from './types';
+import type {
+  Budget,
+  Category,
+  ID,
+  MetaEntry,
+  RecurringRule,
+  SystemKey,
+  Transaction,
+} from './types';
 import { newId } from '@/lib/id';
 import { monthRange } from '@/lib/dates';
 import { normalizeCategoryName, type CsvRow } from '@/lib/csv';
+import { categoryLookupKeys } from '@/lib/categories';
+import { i18n } from '@/i18n';
+import { getLocaleState } from '@/lib/settings';
+import { currencyDecimals, SAMPLE_FACTOR_FROM_THB } from '@/lib/locale';
 import { CATEGORY_COLORS_FOR_IMPORT } from './importColors';
 
 const nowISO = () => new Date().toISOString();
@@ -172,7 +184,12 @@ export async function isDatabaseEmpty(): Promise<boolean> {
 
 export async function loadSampleData(now: Date = new Date()): Promise<number> {
   const cats = await listCategories(false);
-  const tx = generateSampleData(cats, now);
+  const { currency } = getLocaleState();
+  const tx = generateSampleData(cats, now, 42, {
+    titles: i18n.t('sample', { returnObjects: true }) as Record<SystemKey, string[]>,
+    factor: SAMPLE_FACTOR_FROM_THB[currency],
+    decimals: currencyDecimals(currency),
+  });
   await db.transactions.bulkAdd(tx);
   return tx.length;
 }
@@ -265,7 +282,9 @@ export async function clearAllData(): Promise<void> {
 export async function importCsvRows(rows: CsvRow[]): Promise<number> {
   return db.transaction('rw', [db.categories, db.transactions], async () => {
     const cats = await db.categories.orderBy('order').toArray();
-    const byName = new Map(cats.map((c) => [normalizeCategoryName(c.name), c.id]));
+    const byName = new Map(
+      cats.flatMap((c) => categoryLookupKeys(c).map((k) => [k, c.id] as const)),
+    );
     let order = (cats[cats.length - 1]?.order ?? -1) + 1;
     const createdAt = nowISO();
     const txs: Transaction[] = [];

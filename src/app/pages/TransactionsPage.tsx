@@ -11,11 +11,12 @@ import { Input } from '@/components/ui/input';
 import { useCategories, useMonthTransactions } from '@/hooks/useData';
 import { useMonthParam } from '@/hooks/useMonthParam';
 import { filterTransactions, groupByDay } from '@/lib/aggregate';
-import { formatDayTH } from '@/lib/dates';
+import { formatDay } from '@/lib/dates';
 import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 export function TransactionsPage() {
+  const { t } = useTranslation();
   const [month, setMonth] = useMonthParam();
   const [params, setParams] = useSearchParams();
   const { open } = useQuickAdd();
@@ -46,7 +47,7 @@ export function TransactionsPage() {
 
   return (
     <div className="space-y-3">
-      <h1 className="sr-only">{strings.transactions.title}</h1>
+      <h1 className="sr-only">{t('transactions.title')}</h1>
       <MonthSwitcher month={month} onChange={setMonth} />
 
       <div className="flex gap-2">
@@ -59,8 +60,8 @@ export function TransactionsPage() {
             type="search"
             value={search}
             onChange={(e) => setParam('q', e.target.value)}
-            placeholder={strings.transactions.search}
-            aria-label={strings.transactions.search}
+            placeholder={t('transactions.search')}
+            aria-label={t('transactions.search')}
             className="pl-9"
           />
         </div>
@@ -77,7 +78,7 @@ export function TransactionsPage() {
         <LoadingState />
       ) : groups.length === 0 ? (
         hasFilters ? (
-          <EmptyState icon={SearchX} title={strings.transactions.emptyFiltered}>
+          <EmptyState icon={SearchX} title={t('transactions.emptyFiltered')}>
             <Button
               variant="outline"
               onClick={() =>
@@ -92,31 +93,31 @@ export function TransactionsPage() {
                 )
               }
             >
-              {strings.transactions.clearFilters}
+              {t('transactions.clearFilters')}
             </Button>
           </EmptyState>
         ) : (
           <EmptyState
             icon={ReceiptText}
-            title={strings.transactions.emptyTitle}
-            description={strings.transactions.emptyDesc}
+            title={t('transactions.emptyTitle')}
+            description={t('transactions.emptyDesc')}
           >
-            <Button onClick={() => open()}>{strings.dashboard.addFirst}</Button>
+            <Button onClick={() => open()}>{t('dashboard.addFirst')}</Button>
           </EmptyState>
         )
       ) : (
         <>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {strings.transactions.count(filtered.length)} · {strings.transactions.dayTotal}{' '}
+            {t('transactions.count', { count: filtered.length })} · {t('transactions.dayTotal')}{' '}
             <span className="tabular">
               {formatTHB(filtered.reduce((s, t) => s + (t.type === 'expense' ? t.amount : 0), 0))}
             </span>
           </p>
           <div className="overflow-clip rounded-xl border bg-card">
             {groups.map((g) => (
-              <section key={g.date} aria-label={formatDayTH(g.date)}>
+              <section key={g.date} aria-label={formatDay(g.date)}>
                 <h2 className="sticky top-0 z-10 flex items-center justify-between border-b bg-muted/95 px-4 py-2 text-sm backdrop-blur">
-                  <span className="font-medium">{formatDayTH(g.date)}</span>
+                  <span className="font-medium">{formatDay(g.date)}</span>
                   <span className="text-muted-foreground tabular">{formatTHB(g.total)}</span>
                 </h2>
                 <ul className="divide-y">

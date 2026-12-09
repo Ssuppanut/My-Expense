@@ -13,7 +13,7 @@ import {
 } from '@/db/repo';
 import { useCategories, useCategoryUsage, useSaveOnCategoryTap } from '@/hooks/useData';
 import { todayISO } from '@/lib/dates';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import {
   amountToSatang,
@@ -44,6 +44,7 @@ export function QuickAddSheet({
   onOpenChange: (o: boolean) => void;
   editing?: Transaction;
 }) {
+  const { t } = useTranslation();
   const categories = useCategories();
   const usage = useCategoryUsage();
   const saveOnTap = useSaveOnCategoryTap();
@@ -83,25 +84,25 @@ export function QuickAddSheet({
           const before = editing;
           await updateTransaction(editing.id, { amount: satang, categoryId: catId, date, note });
           onOpenChange(false);
-          toast.success(strings.quickAdd.updated, {
+          toast.success(t('quickAdd.updated'), {
             duration: 5000,
-            action: { label: strings.common.undo, onClick: () => void restoreTransaction(before) },
+            action: { label: t('common.undo'), onClick: () => void restoreTransaction(before) },
           });
         } else {
           const tx = await addTransaction({ amount: satang, categoryId: catId, date, note });
           onOpenChange(false);
-          toast.success(strings.quickAdd.saved, {
+          toast.success(t('quickAdd.saved'), {
             duration: 5000,
-            action: { label: strings.common.undo, onClick: () => void deleteTransaction(tx.id) },
+            action: { label: t('common.undo'), onClick: () => void deleteTransaction(tx.id) },
           });
         }
       } catch (e) {
         console.error(e);
-        toast.error(strings.quickAdd.saveFailed);
+        toast.error(t('quickAdd.saveFailed'));
         setSaving(false);
       }
     },
-    [categoryId, satang, saving, editing, date, note, onOpenChange],
+    [categoryId, satang, saving, editing, date, note, onOpenChange, t],
   );
 
   const onKey = useCallback((k: KeypadKey) => setAmount((v) => applyKey(v, k)), []);
@@ -132,23 +133,21 @@ export function QuickAddSheet({
       <DrawerContent aria-describedby="quick-add-desc">
         <div className="flex min-h-0 flex-col gap-2.5 px-4 pt-2 pb-3">
           <div className="flex items-center justify-between gap-2">
-            <DrawerTitle>
-              {editing ? strings.quickAdd.titleEdit : strings.quickAdd.titleNew}
-            </DrawerTitle>
+            <DrawerTitle>{editing ? t('quickAdd.titleEdit') : t('quickAdd.titleNew')}</DrawerTitle>
             {editing?.source === 'recurring' && (
               <Repeat
                 className="size-4 text-muted-foreground"
-                aria-label={strings.transactions.recurring}
+                aria-label={t('transactions.recurring')}
               />
             )}
           </div>
           <DrawerDescription id="quick-add-desc" className="sr-only">
-            {strings.quickAdd.description}
+            {t('quickAdd.description')}
           </DrawerDescription>
 
           <output
             aria-live="polite"
-            aria-label={strings.quickAdd.amount}
+            aria-label={t('quickAdd.amount')}
             data-testid="amount-display"
             className={cn(
               'block shrink-0 truncate text-center text-4xl font-bold tabular',
@@ -174,7 +173,7 @@ export function QuickAddSheet({
                     onClick={() => setShowAll((s) => !s)}
                     className="h-9 w-full text-sm text-muted-foreground underline-offset-4 hover:underline"
                   >
-                    {showAll ? strings.common.close : strings.common.seeAll}
+                    {showAll ? t('common.close') : t('common.seeAll')}
                   </button>
                 )}
               </>
@@ -185,8 +184,8 @@ export function QuickAddSheet({
             <Input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder={strings.quickAdd.notePlaceholder}
-              aria-label={strings.quickAdd.note}
+              placeholder={t('quickAdd.notePlaceholder')}
+              aria-label={t('quickAdd.note')}
               maxLength={200}
               enterKeyHint="done"
               className="mt-2.5"
@@ -196,7 +195,7 @@ export function QuickAddSheet({
           <Keypad onKey={onKey} />
 
           <Button size="lg" disabled={!canSave} onClick={() => void save()}>
-            {strings.common.save}
+            {t('common.save')}
           </Button>
         </div>
       </DrawerContent>

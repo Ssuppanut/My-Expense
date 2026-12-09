@@ -3,7 +3,7 @@ import {
   addMonths,
   clampedDate,
   daysInMonth,
-  formatMonthTH,
+  formatMonth,
   monthKey,
   monthRange,
   monthsBetween,
@@ -40,6 +40,7 @@ describe('dates', () => {
     expect(monthsBetween('2026-03', '2026-02')).toEqual([]);
   });
   it('formats Thai month with Buddhist Era year', () => {
-    expect(formatMonthTH('2026-12')).toContain('2569');
+    expect(formatMonth('2026-12', 'th-TH')).toContain('2569');
+    expect(formatMonth('2026-12', 'en-US')).toBe('December 2026');
   });
 });

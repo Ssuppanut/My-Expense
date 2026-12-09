@@ -38,9 +38,7 @@ import { parseTransactionsCSV, serializeTransactionsCSV, type CsvParseResult } f
 import { downloadText } from '@/lib/download';
 import { todayISO } from '@/lib/dates';
 import { formatTHB } from '@/lib/money';
-import { strings } from '@/lib/strings';
-
-const S = strings.data;
+import { useTranslation } from 'react-i18next';
 
 function ActionRow({
   icon: Icon,
@@ -73,12 +71,13 @@ function ActionRow({
   );
 }
 
-function errorText(e: unknown): string {
-  if (e instanceof Error && e.message === 'NEWER_BACKUP') return S.newerBackup;
-  return S.invalidFile;
+function errorKey(e: unknown): string {
+  if (e instanceof Error && e.message === 'NEWER_BACKUP') return 'data.newerBackup';
+  return 'data.invalidFile';
 }
 
 export function DataPage() {
+  const { t } = useTranslation();
   const jsonInput = useRef<HTMLInputElement>(null);
   const csvInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -93,7 +92,7 @@ export function DataPage() {
       await fn();
     } catch (e) {
       console.error(e);
-      toast.error(errorText(e));
+      toast.error(t(errorKey(e)));
     } finally {
       setBusy(false);
     }
@@ -107,7 +106,7 @@ export function DataPage() {
         JSON.stringify(backup, null, 2),
         'application/json',
       );
-      toast.success(S.exported);
+      toast.success(t('data.exported'));
     });
 
   const exportCsv = () =>
@@ -119,7 +118,7 @@ export function DataPage() {
         '﻿' + serializeTransactionsCSV(txs, cats),
         'text/csv',
       );
-      toast.success(S.exported);
+      toast.success(t('data.exported'));
     });
 
   const onJsonFile = (file: File | undefined) =>
@@ -133,7 +132,7 @@ export function DataPage() {
     withBusy(async () => {
       const result = parseTransactionsCSV(await file.text(), await listCategories());
       if (result.rows.length === 0) {
-        toast.error(S.csvEmpty);
+        toast.error(t('data.csvEmpty'));
         return;
       }
       setCsvPreview(result);
@@ -141,22 +140,22 @@ export function DataPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={S.title} backTo="/settings" />
+      <PageHeader title={t('data.title')} backTo="/settings" />
 
       <Card className="p-0">
-        <CardTitle className="px-4 pt-3">{S.backup}</CardTitle>
+        <CardTitle className="px-4 pt-3">{t('data.backup')}</CardTitle>
         <ul className="divide-y">
           <ActionRow
             icon={FileJson}
-            title={S.exportJson}
-            desc={S.exportJsonDesc}
+            title={t('data.exportJson')}
+            desc={t('data.exportJsonDesc')}
             onClick={() => void exportJson()}
             disabled={busy}
           />
           <ActionRow
             icon={Upload}
-            title={S.importJson}
-            desc={S.importJsonDesc}
+            title={t('data.importJson')}
+            desc={t('data.importJsonDesc')}
             onClick={() => jsonInput.current?.click()}
             disabled={busy}
           />
@@ -164,19 +163,19 @@ export function DataPage() {
       </Card>
 
       <Card className="p-0">
-        <CardTitle className="px-4 pt-3">{S.csv}</CardTitle>
+        <CardTitle className="px-4 pt-3">{t('data.csv')}</CardTitle>
         <ul className="divide-y">
           <ActionRow
             icon={FileSpreadsheet}
-            title={S.exportCsv}
-            desc={S.exportCsvDesc}
+            title={t('data.exportCsv')}
+            desc={t('data.exportCsvDesc')}
             onClick={() => void exportCsv()}
             disabled={busy}
           />
           <ActionRow
             icon={Upload}
-            title={S.importCsv}
-            desc={S.importCsvDesc}
+            title={t('data.importCsv')}
+            desc={t('data.importCsvDesc')}
             onClick={() => csvInput.current?.click()}
             disabled={busy}
           />
@@ -184,12 +183,12 @@ export function DataPage() {
       </Card>
 
       <Card className="border-destructive/40 p-0">
-        <CardTitle className="px-4 pt-3 text-destructive">{S.danger}</CardTitle>
+        <CardTitle className="px-4 pt-3 text-destructive">{t('data.danger')}</CardTitle>
         <ul>
           <ActionRow
             icon={Trash2}
-            title={S.clearAll}
-            desc={S.clearAllDesc}
+            title={t('data.clearAll')}
+            desc={t('data.clearAllDesc')}
             onClick={() => setClearStep(1)}
             disabled={busy}
           />
@@ -198,7 +197,7 @@ export function DataPage() {
 
       {busy && (
         <p role="status" className="text-center text-sm text-muted-foreground">
-          {S.working}
+          {t('data.working')}
         </p>
       )}
 
@@ -207,7 +206,7 @@ export function DataPage() {
         type="file"
         accept="application/json,.json"
         className="hidden"
-        aria-label={S.importJson}
+        aria-label={t('data.importJson')}
         onChange={(e) => {
           void onJsonFile(e.target.files?.[0]);
           e.target.value = '';
@@ -218,7 +217,7 @@ export function DataPage() {
         type="file"
         accept="text/csv,.csv"
         className="hidden"
-        aria-label={S.importCsv}
+        aria-label={t('data.importCsv')}
         onChange={(e) => {
           void onCsvFile(e.target.files?.[0]);
           e.target.value = '';
@@ -229,13 +228,13 @@ export function DataPage() {
       <AlertDialog open={!!pendingBackup} onOpenChange={(o) => !o && setPendingBackup(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{S.replaceTitle}</AlertDialogTitle>
+            <AlertDialogTitle>{t('data.replaceTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {S.replaceDesc(pendingBackup?.data.transactions.length ?? 0)}
+              {t('data.replaceDesc', { count: pendingBackup?.data.transactions.length ?? 0 })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{strings.common.cancel}</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               destructive
               onClick={() => {
@@ -243,11 +242,11 @@ export function DataPage() {
                 if (b)
                   void withBusy(async () => {
                     await importBackup(b);
-                    toast.success(S.imported);
+                    toast.success(t('data.imported'));
                   });
               }}
             >
-              {S.replaceConfirm}
+              {t('data.replaceConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -257,10 +256,9 @@ export function DataPage() {
       <Dialog open={!!csvPreview} onOpenChange={(o) => !o && setCsvPreview(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{S.csvPreview}</DialogTitle>
+            <DialogTitle>{t('data.csvPreview')}</DialogTitle>
             <DialogDescription>
-              {csvPreview &&
-                S.csvPreviewDesc(csvPreview.rows.length, csvPreview.newCategories.length)}
+              {csvPreview && t('data.csvFound', { count: csvPreview.rows.length })}
             </DialogDescription>
           </DialogHeader>
           {csvPreview && (
@@ -270,16 +268,16 @@ export function DataPage() {
                   <thead className="sticky top-0 bg-muted">
                     <tr>
                       <th scope="col" className="px-2 py-2 text-left font-medium">
-                        {S.colDate}
+                        {t('data.colDate')}
                       </th>
                       <th scope="col" className="px-2 py-2 text-right font-medium">
-                        {S.colAmount}
+                        {t('data.colAmount')}
                       </th>
                       <th scope="col" className="px-2 py-2 text-left font-medium">
-                        {S.colCategory}
+                        {t('data.colCategory')}
                       </th>
                       <th scope="col" className="px-2 py-2 text-left font-medium">
-                        {S.colNote}
+                        {t('data.colNote')}
                       </th>
                     </tr>
                   </thead>
@@ -300,13 +298,15 @@ export function DataPage() {
                 </table>
               </div>
               {csvPreview.errors.length > 0 && (
-                <p className="text-sm text-destructive">{S.csvErrors(csvPreview.errors.length)}</p>
+                <p className="text-sm text-destructive">
+                  {t('data.csvErrors', { count: csvPreview.errors.length })}
+                </p>
               )}
             </>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setCsvPreview(null)}>
-              {strings.common.cancel}
+              {t('common.cancel')}
             </Button>
             <Button
               disabled={busy}
@@ -316,11 +316,11 @@ export function DataPage() {
                 void withBusy(async () => {
                   const n = await importCsvRows(p.rows);
                   setCsvPreview(null);
-                  toast.success(S.csvImported(n));
+                  toast.success(t('data.csvImported', { count: n }));
                 });
               }}
             >
-              {csvPreview && S.csvImportConfirm(csvPreview.rows.length)}
+              {csvPreview && t('data.csvImportConfirm', { count: csvPreview.rows.length })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -330,11 +330,11 @@ export function DataPage() {
       <AlertDialog open={clearStep === 1} onOpenChange={(o) => !o && setClearStep(0)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{S.clearTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{S.clearDesc}</AlertDialogDescription>
+            <AlertDialogTitle>{t('data.clearTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('data.clearDesc')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{strings.common.cancel}</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               destructive
               onClick={(e) => {
@@ -343,7 +343,7 @@ export function DataPage() {
                 setClearStep(2);
               }}
             >
-              {S.clearContinue}
+              {t('data.clearContinue')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -351,12 +351,12 @@ export function DataPage() {
       <AlertDialog open={clearStep === 2} onOpenChange={(o) => !o && setClearStep(0)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{S.clearTitle2}</AlertDialogTitle>
-            <AlertDialogDescription>{S.clearDesc2}</AlertDialogDescription>
+            <AlertDialogTitle>{t('data.clearTitle2')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('data.clearDesc2')}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2">
             <Label htmlFor="confirm-word" className="sr-only">
-              {S.clearDesc2}
+              {t('data.clearDesc2')}
             </Label>
             <Input
               id="confirm-word"
@@ -366,18 +366,18 @@ export function DataPage() {
             />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>{strings.common.cancel}</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               destructive
-              disabled={confirmWord.trim() !== S.clearWord}
+              disabled={confirmWord.trim() !== t('data.clearWord')}
               onClick={() =>
                 void withBusy(async () => {
                   await clearAllData();
-                  toast.success(S.cleared);
+                  toast.success(t('data.cleared'));
                 })
               }
             >
-              {S.clearConfirm}
+              {t('data.clearConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

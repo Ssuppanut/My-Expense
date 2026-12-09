@@ -1,4 +1,10 @@
-import { addDays, addMonths as dfAddMonths, getDaysInMonth } from 'date-fns';
+import {
+  addDays,
+  addMonths as dfAddMonths,
+  differenceInCalendarDays,
+  getDaysInMonth,
+} from 'date-fns';
+import { getLocaleState } from './settings';
 
 /** 'YYYY-MM-DD' for a local Date. */
 export function toISODate(d: Date): string {
@@ -64,34 +70,65 @@ export function monthsBetween(from: string, to: string): string[] {
   return out;
 }
 
-const monthFmt = new Intl.DateTimeFormat('th-TH', { month: 'long', year: 'numeric' });
-const monthShortFmt = new Intl.DateTimeFormat('th-TH', { month: 'short', year: '2-digit' });
-const dayFmt = new Intl.DateTimeFormat('th-TH', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
-const dayShortFmt = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' });
+const fmtCache = new Map<string, Intl.DateTimeFormat>();
 
-/** "ธันวาคม 2569" */
-export function formatMonthTH(month: string): string {
-  return monthFmt.format(monthToDate(month));
+function dtf(locale: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = locale + JSON.stringify(opts);
+  let f = fmtCache.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, opts);
+    fmtCache.set(key, f);
+  }
+  return f;
 }
 
-/** "ธ.ค. 69" */
-export function formatMonthShortTH(month: string): string {
-  return monthShortFmt.format(monthToDate(month));
+const activeLocale = () => getLocaleState().intlLocale;
+
+/** "December 2026", "ธันวาคม 2569" */
+export function formatMonth(month: string, locale: string = activeLocale()): string {
+  return dtf(locale, { month: 'long', year: 'numeric' }).format(monthToDate(month));
 }
 
-/** "พ. 9 ธ.ค. 2569" */
-export function formatDayTH(iso: string): string {
-  return dayFmt.format(parseISODate(iso));
+/** "Dec 26", "ธ.ค. 69" */
+export function formatMonthShort(month: string, locale: string = activeLocale()): string {
+  return dtf(locale, { month: 'short', year: '2-digit' }).format(monthToDate(month));
 }
 
-/** "9 ธ.ค." */
-export function formatDayShortTH(iso: string): string {
-  return dayShortFmt.format(parseISODate(iso));
+/** Short month name only, for the month picker grid. */
+export function formatMonthName(month: string, locale: string = activeLocale()): string {
+  return dtf(locale, { month: 'short' }).format(monthToDate(month));
+}
+
+/** Year only, in the locale calendar (Buddhist Era for Thai). */
+export function formatYear(year: number, locale: string = activeLocale()): string {
+  return dtf(locale, { year: 'numeric' }).format(new Date(year, 0, 1));
+}
+
+/** "Wed, Dec 9, 2026", "พ. 9 ธ.ค. 2569" */
+export function formatDay(iso: string, locale: string = activeLocale()): string {
+  return dtf(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(
+    parseISODate(iso),
+  );
+}
+
+/** "Dec 9", "9 ธ.ค." */
+export function formatDayShort(iso: string, locale: string = activeLocale()): string {
+  return dtf(locale, { day: 'numeric', month: 'short' }).format(parseISODate(iso));
+}
+
+/** Whole days from `from` to `to` (both ISO dates), negative when `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return differenceInCalendarDays(parseISODate(to), parseISODate(from));
+}
+
+/** "today", "tomorrow", "in 3 days" in the active locale. */
+export function formatRelativeDays(days: number, locale: string = activeLocale()): string {
+  return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day');
+}
+
+/** "A, B and C" in the active locale. */
+export function formatList(items: string[], locale: string = activeLocale()): string {
+  return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(items);
 }
 
 /** Clamp a day of month (1-31) to the last day of the given month and return the ISO date. */

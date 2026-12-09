@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { db } from '@/db/db';
 import { runRecurring } from '@/db/recurring';
-import { strings } from '@/lib/strings';
+import { i18n } from '@/i18n';
 
 /** Run the recurring rule generator on app start and whenever the window regains focus. */
 export function useRecurringRunner(): void {
@@ -10,7 +10,7 @@ export function useRecurringRunner(): void {
     const run = () => {
       runRecurring(db)
         .then((created) => {
-          if (created.length > 0) toast(strings.recurring.generated(created.length));
+          if (created.length > 0) toast(i18n.t('recurring.generated', { count: created.length }));
         })
         .catch((e: unknown) => console.error('recurring run failed', e));
     };

@@ -44,3 +44,23 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 32. **Desktop layout**: at 768 px and up the tab bar becomes a left rail and content stays centered at max 640 px.
 33. **App version** comes from `package.json` (injected at build time as `__APP_VERSION__`).
 34. **Fonts** use the system font stack with Thai fallbacks (Noto Sans Thai, Sarabun) so nothing is downloaded and the app works offline from the first load.
+
+## v1.1: languages, currencies, item names and subscriptions
+
+### Git and release
+
+35. **New working branch.** The v1 build is already squash-merged into `main` (commit `6f08415`), so this work branches from `main` on `claude/i18n-subscriptions-1796801770`. The old branch `claude/dazzling-rubin-1jke5c` is still the repository's default branch, so GitHub will not delete it until the default is switched to `main` in the repository settings.
+
+### Languages
+
+36. **Translations are machine-written.** All ten locale files were written by the AI assistant and need review by native speakers before a wide release.
+37. **Language and currency settings live in localStorage** (`language`, `currency`), not in IndexedDB, because they must be read synchronously before the first render. The non-English bundle for the chosen language is loaded before React mounts, so there is no flash of English.
+38. **Auto currency uses the first valid device tag.** Invalid tags are skipped. If the first valid tag has no mapped region (for example `en-NZ`), the language default is used rather than looking at later tags.
+39. **Dates and numbers use a regional locale.** If the device has a tag for the active language with a region (for example `en-GB`), that tag formats dates and numbers; otherwise a default region is used (`th-TH`, `en-US`, `es-419`, `fr-FR`, `pt-BR`, `id-ID`, `de-DE`, `zh-CN`, `ja-JP`, `ko-KR`).
+40. **Euro area list** includes Bulgaria, which adopted the euro on 1 January 2026.
+41. **Pages remount on a language or currency change.** The page area is keyed by language and currency, so every date and amount is formatted again without a reload. Open sheets on that page close, which is fine because the pickers close after a choice anyway.
+42. **Language row secondary text** shows the English word "Language" only when the active language is not English.
+43. **Default categories follow the language.** A default category keeps `name` unset. Saving the category form with the localized default name (or an empty name) keeps it unset, so it keeps following the language; any other text is stored and wins from then on.
+44. **CSV category matching** is case-insensitive against the displayed name, the English default name ("Bills and services") and the system key (`bills`).
+45. **Plurals** use i18next plural suffixes per language: `_one`/`_other` for en and de, `_one`/`_many`/`_other` for es, fr and pt, and `_other` only for th, id, zh, ja and ko.
+46. **Fonts** stay system-only. The stack covers Latin, Thai and CJK faces, with `:lang()` overrides for Japanese, Korean and Chinese so each gets its native glyph shapes. Line height is 1.6 for Thai and CJK.

@@ -11,9 +11,10 @@ import {
 } from 'recharts';
 import type { CategoryTotal, PacePoint } from '@/lib/aggregate';
 import { formatTHB, formatTHBCompact } from '@/lib/money';
-import { strings } from '@/lib/strings';
+import { useTranslation } from 'react-i18next';
 
 export function DonutChart({ data, total }: { data: CategoryTotal[]; total: number }) {
+  const { t } = useTranslation();
   return (
     <div className="relative mx-auto size-44" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
@@ -36,7 +37,7 @@ export function DonutChart({ data, total }: { data: CategoryTotal[]; total: numb
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xs text-muted-foreground">{strings.dashboard.totalSpent}</span>
+        <span className="text-xs text-muted-foreground">{t('dashboard.totalSpent')}</span>
         <span className="text-base font-bold tabular">
           {formatTHB(total, { hideZeroDecimals: true })}
         </span>
@@ -46,6 +47,7 @@ export function DonutChart({ data, total }: { data: CategoryTotal[]; total: numb
 }
 
 export function PaceChart({ data }: { data: PacePoint[] }) {
+  const { t } = useTranslation();
   return (
     <div className="h-48 w-full" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
@@ -71,11 +73,9 @@ export function PaceChart({ data }: { data: PacePoint[] }) {
           <Tooltip
             formatter={(v, name) => [
               formatTHB(Number(v), { hideZeroDecimals: true }),
-              name === 'current'
-                ? strings.dashboard.thisMonthLabel
-                : strings.dashboard.lastMonthLabel,
+              name === 'current' ? t('dashboard.thisMonthLabel') : t('dashboard.lastMonthLabel'),
             ]}
-            labelFormatter={(l) => `${strings.dashboard.day} ${l}`}
+            labelFormatter={(l) => `${t('dashboard.day')} ${l}`}
             contentStyle={{
               background: 'var(--popover)',
               border: '1px solid var(--border)',

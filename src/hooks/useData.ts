@@ -1,16 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db/db';
 import { listCategories, listTransactionsInMonth } from '@/db/repo';
-import type { Category } from '@/db/types';
+import { useTranslation } from 'react-i18next';
+import { withDisplayNames, type NamedCategory } from '@/lib/categories';
 
 export const SAVE_ON_TAP_KEY = 'saveOnCategoryTap';
 
 /** All categories ordered, including archived. undefined while loading. */
-export function useCategories(): Category[] | undefined {
-  return useLiveQuery(() => listCategories(true), []);
+export function useCategories(): NamedCategory[] | undefined {
+  const { t } = useTranslation();
+  const cats = useLiveQuery(() => listCategories(true), []);
+  return cats && withDisplayNames(cats, t);
 }
 
-export function useCategoryMap(): Map<string, Category> | undefined {
+export function useCategoryMap(): Map<string, NamedCategory> | undefined {
   const cats = useCategories();
   return cats && new Map(cats.map((c) => [c.id, c]));
 }
