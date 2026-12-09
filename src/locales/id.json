@@ -276,5 +276,11 @@
     "categoryRequired": "Pilih kategori",
     "dateInvalid": "Masukkan tanggal yang valid",
     "endBeforeStart": "Tanggal berakhir harus sama dengan atau setelah tanggal tagihan pertama"
+  },
+  "sampleBills": {
+    "streaming": "Streaming video",
+    "phone": "Paket ponsel",
+    "gym": "Keanggotaan gym",
+    "insurance": "Asuransi kesehatan"
   }
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { toast } from 'sonner';
 import {
@@ -15,7 +15,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { PageHeader } from '@/components/settings/PageHeader';
-import { SubscriptionFormSheet } from '@/components/subscriptions/SubscriptionFormSheet';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,6 +50,13 @@ import { daysBetween, formatDayShort, formatRelativeDays, todayISO } from '@/lib
 import { formatMoney } from '@/lib/money';
 import { dueGroup, isEnded, nextDueDate, summarize, type DueGroup } from '@/lib/subscriptions';
 import { cn } from '@/lib/utils';
+
+// The form (react-hook-form, zod) loads only when it is first opened.
+const SubscriptionFormSheet = lazy(() =>
+  import('@/components/subscriptions/SubscriptionFormSheet').then((m) => ({
+    default: m.SubscriptionFormSheet,
+  })),
+);
 
 const GROUPS: { key: DueGroup; label: string }[] = [
   { key: 'today', label: 'subscriptions.groupToday' },
@@ -348,12 +354,14 @@ export function SubscriptionsPage() {
       )}
 
       {form.key > 0 && (
-        <SubscriptionFormSheet
-          key={form.key}
-          open={form.open}
-          onOpenChange={(open) => setForm((f) => ({ ...f, open }))}
-          rule={form.rule}
-        />
+        <Suspense fallback={null}>
+          <SubscriptionFormSheet
+            key={form.key}
+            open={form.open}
+            onOpenChange={(open) => setForm((f) => ({ ...f, open }))}
+            rule={form.rule}
+          />
+        </Suspense>
       )}
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>

@@ -294,5 +294,11 @@
     "categoryRequired": "Choisissez une catégorie",
     "dateInvalid": "Saisissez une date valide",
     "endBeforeStart": "La date de fin doit être égale ou postérieure à la première échéance"
+  },
+  "sampleBills": {
+    "streaming": "Streaming vidéo",
+    "phone": "Forfait mobile",
+    "gym": "Salle de sport",
+    "insurance": "Assurance santé"
   }
 }

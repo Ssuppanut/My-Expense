@@ -285,5 +285,11 @@
     "categoryRequired": "Choose a category",
     "dateInvalid": "Enter a valid date",
     "endBeforeStart": "The end date must be on or after the first billing date"
+  },
+  "sampleBills": {
+    "streaming": "Video streaming",
+    "phone": "Phone plan",
+    "gym": "Gym membership",
+    "insurance": "Health insurance"
   }
 }

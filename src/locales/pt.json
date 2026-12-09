@@ -294,5 +294,11 @@
     "categoryRequired": "Escolha uma categoria",
     "dateInvalid": "Informe uma data válida",
     "endBeforeStart": "A data de término deve ser igual ou posterior ao primeiro vencimento"
+  },
+  "sampleBills": {
+    "streaming": "Streaming de vídeo",
+    "phone": "Plano de celular",
+    "gym": "Academia",
+    "insurance": "Plano de saúde"
   }
 }

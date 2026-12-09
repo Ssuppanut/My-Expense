@@ -65,36 +65,35 @@ function OptionSheet<V extends string>({
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription className="sr-only">{title}</DrawerDescription>
         </div>
-        <ul role="radiogroup" aria-label={title} className="overflow-y-auto px-2 pb-4">
+        <div role="radiogroup" aria-label={title} className="overflow-y-auto px-2 pb-4">
           {options.map((o) => {
             const selected = o.value === value;
             return (
-              <li key={o.value}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  lang={o.lang}
-                  onClick={() => onPick(o.value)}
-                  className={cn(
-                    'flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-accent',
-                    selected && 'bg-secondary font-semibold',
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                lang={o.lang}
+                onClick={() => onPick(o.value)}
+                className={cn(
+                  'flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-accent',
+                  selected && 'bg-secondary font-semibold',
+                )}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{o.label}</span>
+                  {o.secondary && (
+                    <span className="block truncate text-sm font-normal text-muted-foreground">
+                      {o.secondary}
+                    </span>
                   )}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{o.label}</span>
-                    {o.secondary && (
-                      <span className="block truncate text-sm font-normal text-muted-foreground">
-                        {o.secondary}
-                      </span>
-                    )}
-                  </span>
-                  {selected && <Check className="size-5 shrink-0" aria-hidden />}
-                </button>
-              </li>
+                </span>
+                {selected && <Check className="size-5 shrink-0" aria-hidden />}
+              </button>
             );
           })}
-        </ul>
+        </div>
       </DrawerContent>
     </Drawer>
   );

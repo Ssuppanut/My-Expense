@@ -39,8 +39,16 @@ export default defineConfig({
     }),
   ],
   build: {
-    // Main chunk is React, React Router and Dexie; charts and settings pages are split out.
+    // Main chunk is React, React Router and Dexie; charts, settings pages and the Bills tab
+    // are split out. i18next gets its own chunk so it loads in parallel with the app.
     chunkSizeWarningLimit: 750,
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (/node_modules[\\/](i18next|react-i18next)[\\/]/.test(id)) return 'i18n';
+        },
+      },
+    },
   },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

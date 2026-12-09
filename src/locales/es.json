@@ -294,5 +294,11 @@
     "categoryRequired": "Elige una categoría",
     "dateInvalid": "Ingresa una fecha válida",
     "endBeforeStart": "La fecha de fin debe ser igual o posterior a la primera fecha de pago"
+  },
+  "sampleBills": {
+    "streaming": "Streaming de video",
+    "phone": "Plan de celular",
+    "gym": "Gimnasio",
+    "insurance": "Seguro médico"
   }
 }

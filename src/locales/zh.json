@@ -276,5 +276,11 @@
     "categoryRequired": "请选择类别",
     "dateInvalid": "请输入有效日期",
     "endBeforeStart": "结束日期不能早于首次付款日"
+  },
+  "sampleBills": {
+    "streaming": "视频会员",
+    "phone": "手机话费",
+    "gym": "健身房会员",
+    "insurance": "健康保险"
   }
 }

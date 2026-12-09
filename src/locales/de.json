@@ -285,5 +285,11 @@
     "categoryRequired": "Wähle eine Kategorie",
     "dateInvalid": "Gib ein gültiges Datum ein",
     "endBeforeStart": "Das Enddatum darf nicht vor der ersten Abbuchung liegen"
+  },
+  "sampleBills": {
+    "streaming": "Video-Streaming",
+    "phone": "Handyvertrag",
+    "gym": "Fitnessstudio",
+    "insurance": "Krankenzusatzversicherung"
   }
 }

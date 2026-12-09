@@ -1,5 +1,10 @@
 import { db, SCHEMA_VERSION } from './db';
-import { defaultCategories, generateSampleData } from './seed';
+import {
+  defaultCategories,
+  generateSampleData,
+  generateSampleRules,
+  type SampleBillKey,
+} from './seed';
 import type {
   Budget,
   Category,
@@ -260,7 +265,15 @@ export async function loadSampleData(now: Date = new Date()): Promise<number> {
     factor: SAMPLE_FACTOR_FROM_THB[currency],
     decimals: currencyDecimals(currency),
   });
-  await db.transactions.bulkAdd(tx);
+  const rules = generateSampleRules(cats, now, {
+    names: i18n.t('sampleBills', { returnObjects: true }) as Record<SampleBillKey, string>,
+    factor: SAMPLE_FACTOR_FROM_THB[currency],
+    decimals: currencyDecimals(currency),
+  });
+  await db.transaction('rw', [db.transactions, db.recurringRules], async () => {
+    await db.transactions.bulkAdd(tx);
+    await db.recurringRules.bulkAdd(rules);
+  });
   return tx.length;
 }
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db/db';
 import * as repo from '@/db/repo';
-import { generateSampleData } from '@/db/seed';
+import { generateSampleData, scaleSampleAmount } from '@/db/seed';
 
 beforeEach(async () => {
   db.close();
@@ -34,6 +34,27 @@ describe('seed', () => {
     expect([...months].sort()).toEqual(['2026-10', '2026-11', '2026-12']);
     expect(tx.every((t) => t.date <= '2026-12-09')).toBe(true);
     expect(tx.every((t) => Number.isInteger(t.amount) && t.amount > 0)).toBe(true);
+  });
+
+  it('loads sample subscriptions: one yearly, one paused, one with an end date', async () => {
+    await repo.loadSampleData(new Date(2026, 11, 9));
+    const rules = await repo.listRecurringRules();
+    expect(rules).toHaveLength(4);
+    expect(rules.filter((r) => r.cycle === 'yearly')).toHaveLength(1);
+    expect(rules.filter((r) => r.status === 'paused')).toHaveLength(1);
+    expect(rules.filter((r) => r.endDate)).toHaveLength(1);
+    expect(rules.every((r) => r.title.length > 0 && r.generatedThrough === '2026-12-09')).toBe(
+      true,
+    );
+    const titled = await db.transactions.filter((t) => !!t.title).count();
+    expect(titled).toBeGreaterThan(0);
+  });
+
+  it('scales sample amounts to the currency', () => {
+    expect(scaleSampleAmount(419, 1, 2)).toBe(41900);
+    expect(scaleSampleAmount(419, 0.03, 2)).toBe(1257);
+    expect(scaleSampleAmount(419, 4.3, 0)).toBe(180000);
+    expect(scaleSampleAmount(419, 750, 0)).toBe(31430000);
   });
 });
 

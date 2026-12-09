@@ -105,3 +105,10 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 ### Vercel
 
 72. **`vercel.json` is kept as it was.** Its rewrite sends every path without a dot to `/index.html` (`/`, `/transactions`, `/subscriptions`, `/settings/...`). Paths with a file extension are never rewritten, so `/assets/*` (including the language chunks such as `assets/de-*.js`), `/sw.js`, `/registerSW.js`, `/workbox-*.js`, `/manifest.webmanifest` and the icons are served as files. This is stricter than the plain `/(.*)` example: a missing asset returns 404 instead of the HTML page, so the service worker never caches HTML under a script URL. The output directory is `dist`. No Vercel settings were changed.
+
+### Tests, sample data and performance
+
+73. **Sample bills.** "Load sample data" also adds 4 bills with localized names: a monthly bill due in 3 days, a monthly bill that ends in 2 months, a paused monthly bill and a yearly bill due in about 2 months. Their `generatedThrough` is today, because the sample expenses already cover the past.
+74. **The end to end test runs on a German device at 375 px** and ends by switching both settings back to Auto. Its last check confirms that amounts are never converted: the ¥1,490 bill recorded on the Japanese screen shows as 1.490 € once the currency is back on Auto (euro).
+75. **A test checks every literal `t('...')` key in the source** against `en.json`, in addition to the test that compares all locale files with `en.json`. Together they catch a key that reaches the code but not the translations.
+76. **i18next has its own chunk** so the main chunk stays under the 750 kB warning limit, and the Bills form (react-hook-form and zod) loads only when it is first opened. Lighthouse mobile after these changes: Performance 93 to 99 on `/`, `/transactions`, `/subscriptions` and `/settings` (first cold runs can dip to the high 80s; reruns are stable above 90), Accessibility 100 and Best Practices 100. Lighthouse clears storage, so it measures empty screens; an axe scan of every screen with sample data, in light and dark mode, found no issues.

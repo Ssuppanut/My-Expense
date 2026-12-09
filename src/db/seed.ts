@@ -1,6 +1,13 @@
-import type { Category, SystemKey, Transaction } from './types';
+import type { Category, RecurringRule, SystemKey, Transaction } from './types';
 import { newId } from '@/lib/id';
-import { addMonths, clampedDate, currentMonth, daysInMonth, todayISO } from '@/lib/dates';
+import {
+  addDaysISO,
+  addMonths,
+  clampedDate,
+  currentMonth,
+  daysInMonth,
+  todayISO,
+} from '@/lib/dates';
 
 export interface DefaultCategoryDef {
   systemKey: SystemKey;
@@ -140,6 +147,93 @@ export function generateSampleData(
         });
       }
     }
+  }
+  return out;
+}
+
+export type SampleBillKey = 'streaming' | 'phone' | 'gym' | 'insurance';
+
+/**
+ * Four sample subscriptions relative to `now`: a monthly bill due in 3 days, a monthly bill
+ * with an end date, a paused one and a yearly one. Nothing is back-filled.
+ */
+export function generateSampleRules(
+  categories: Category[],
+  now: Date = new Date(),
+  opts: Omit<SampleOptions, 'titles'> & { names?: Partial<Record<SampleBillKey, string>> } = {},
+): RecurringRule[] {
+  const factor = opts.factor ?? 1;
+  const decimals = opts.decimals ?? 2;
+  const today = todayISO(now);
+  const stamp = now.toISOString();
+  const active = categories.filter((c) => !c.archived);
+  const cat = (key: SystemKey) =>
+    active.find((c) => c.systemKey === key) ?? active[active.length - 1];
+  /** The same day of month as `today + days`, `monthsBack` months earlier. */
+  const startFor = (days: number, monthsBack: number) => {
+    const d = addDaysISO(today, days);
+    return clampedDate(addMonths(d.slice(0, 7), -monthsBack), Number(d.slice(8, 10)));
+  };
+  const specs: {
+    key: SampleBillKey;
+    category: SystemKey;
+    thb: number;
+    cycle: RecurringRule['cycle'];
+    startDate: string;
+    endDate?: string;
+    status?: RecurringRule['status'];
+  }[] = [
+    {
+      key: 'streaming',
+      category: 'entertainment',
+      thb: 419,
+      cycle: 'monthly',
+      startDate: startFor(3, 6),
+    },
+    {
+      key: 'phone',
+      category: 'bills',
+      thb: 599,
+      cycle: 'monthly',
+      startDate: startFor(12, 10),
+      endDate: addMonths(today.slice(0, 7), 2) + today.slice(7),
+    },
+    {
+      key: 'gym',
+      category: 'health',
+      thb: 1290,
+      cycle: 'monthly',
+      startDate: startFor(-4, 4),
+      status: 'paused',
+    },
+    {
+      key: 'insurance',
+      category: 'health',
+      thb: 12000,
+      cycle: 'yearly',
+      startDate: startFor(60, 12),
+    },
+  ];
+  const out: RecurringRule[] = [];
+  for (const s of specs) {
+    const c = cat(s.category);
+    if (!c) continue;
+    out.push({
+      id: newId(),
+      title: opts.names?.[s.key] ?? '',
+      amount: scaleSampleAmount(s.thb, factor, decimals),
+      categoryId: c.id,
+      cycle: s.cycle,
+      startDate: s.startDate,
+      ...(s.endDate
+        ? { endDate: clampedDate(s.endDate.slice(0, 7), Number(s.endDate.slice(8, 10))) }
+        : {}),
+      status: s.status ?? 'active',
+      // Sample expenses already cover the past, so bills start recording from tomorrow.
+      generatedThrough: today,
+      createdAt: stamp,
+      updatedAt: stamp,
+    });
   }
   return out;
 }

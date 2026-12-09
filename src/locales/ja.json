@@ -276,5 +276,11 @@
     "categoryRequired": "カテゴリを選んでください",
     "dateInvalid": "正しい日付を入力してください",
     "endBeforeStart": "終了日は初回の支払日以降にしてください"
+  },
+  "sampleBills": {
+    "streaming": "動画配信",
+    "phone": "携帯料金",
+    "gym": "ジム会費",
+    "insurance": "医療保険"
   }
 }
