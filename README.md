@@ -4,9 +4,10 @@ A mobile-first, offline-first PWA that answers one question at a glance: **"Wher
 
 - Record an expense in seconds: amount on a custom keypad, then one tap on a category. An optional item name suggests earlier names and their category.
 - Monthly dashboard: total with change vs last month, category donut and ranked list, cumulative spending pace, highlights and recent items.
-- Transactions list grouped by day with search (item name or category), category and "bills only" filters, edit, swipe or menu delete with Undo.
-- Bills tab for subscriptions and regular bills: monthly or yearly, optional end date, pause and resume, a due date list and a fixed cost summary. Bills are recorded as expenses automatically on their due date.
-- Categories, JSON backup, CSV import and export.
+- Transactions list grouped by day with search (item name or category), category and "bills only" filters, edit, swipe or menu delete with Undo, and "Clear this month" with Undo. With "bills only" on, bills still due this month are listed under "Coming up this month".
+- Bills tab for subscriptions and regular bills: monthly or yearly, optional end date, pause and resume, a due date list and a fixed cost summary. Bills are recorded as expenses automatically on every due date from their start date, and "Fill in past charges" repairs bills that are missing older charges.
+- Categories (with the "save when a category is tapped" setting), JSON backup, CSV import and export.
+- On phones, menus and pickers open as bottom sheets; on screens 768 px and wider they open as menus and popovers, and date fields use a large calendar.
 - 10 languages (Thai, English, Spanish, French, Portuguese, Indonesian, German, Chinese, Japanese, Korean) and 20 display currencies, both following the device by default. Everything stays on the device (IndexedDB). No account, no server.
 
 ## Setup
@@ -43,7 +44,8 @@ npx playwright install chromium
 src/
   app/            App.tsx, router.tsx, Layout.tsx (tab bar / left rail, FAB), pages/
   components/
-    ui/           shadcn style primitives (Radix, vaul drawer, sonner toasts)
+    ui/           shadcn style primitives (Radix, vaul drawer, sonner toasts), responsive menu and
+                  popover (sheet on mobile), date field and the lazy desktop calendar
     quick-add/    bottom sheet, keypad, category grid, date chips, amount input logic
     dashboard/    total card, category breakdown, pace chart, highlights, recent
     transactions/ row (swipe and menu delete), category filter, delete with undo
@@ -62,15 +64,17 @@ src/
     settings.ts   language and currency settings in localStorage, small store
     money.ts      Intl currency formatting, parsing, compact notation
     dates.ts      date arithmetic (date-fns) and Intl formatting
-    subscriptions.ts  pure cycle math, due dates and totals for bills
+    subscriptions.ts  pure cycle math, due dates, totals, missing and upcoming charges
+    calendar.ts   pure calendar grid, week start and keyboard moves for the date picker
     categories.ts display names of default categories, CSV matching keys
     titles.ts     item name suggestions
     aggregate.ts  pure aggregation functions used by the dashboard and list
     csv.ts        CSV parse and serialize
-  hooks/          live query hooks, locale, theme, month URL param, bill runner
+  hooks/          live query hooks, locale, theme, month URL param, bill runner, useIsDesktop
 tests/
-  unit/           locale, locale files, money, dates, aggregate, subscriptions, migration, csv, repo, keypad, titles, categories
-  e2e/            smoke.spec.ts (Thai), locale-subscriptions.spec.ts (German, Japanese, bills)
+  unit/           locale, locale files, money, dates, aggregate, subscriptions, migration, csv, repo, keypad, titles, categories, calendar, useIsDesktop
+  e2e/            smoke.spec.ts (Thai), locale-subscriptions.spec.ts (German, Japanese, bills),
+                  bills-sheets-calendar.spec.ts (English, 375 and 1280 px)
 ```
 
 Key ideas:
@@ -113,6 +117,7 @@ The bundle is picked up automatically as a lazy chunk and precached for offline 
 
 - Unit tests run in jsdom with `fake-indexeddb`, so repository, migration and bill generator tests use a real Dexie database. The migration test builds a realistic v1 database and opens it with the v2 schema.
 - `smoke.spec.ts` (Thai device) loads sample data, adds an expense via quick add, checks that the dashboard total updates, then undoes it.
+- `bills-sheets-calendar.spec.ts` (English device) covers Clear this month (count, Cancel, Delete only that month, Undo), bottom sheets at 375 px and desktop menus and popovers at 1280 px, the desktop calendar in quick add and the bill form, bills recording past charges, Fill in past charges without duplicates, Coming up this month, and the Settings layout with the toggle on Categories. It seeds IndexedDB directly where a test needs older data.
 - `locale-subscriptions.spec.ts` (German device, 375 px wide) checks German and EUR from the device, adds an expense with an item name, switches to Japanese and JPY in Settings, checks the tab labels and that no page scrolls sideways, reloads to check the choice persisted, creates a bill and sees it in the due list and summary, pauses it, and switches both settings back to Auto.
 
 All translations were written by an AI assistant and need review by native speakers.

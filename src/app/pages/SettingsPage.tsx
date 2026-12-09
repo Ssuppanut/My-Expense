@@ -33,34 +33,36 @@ function ThemeRow() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   return (
-    <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-      <Palette className="size-5 text-muted-foreground" aria-hidden />
-      <span id="theme-label" className="min-w-0 flex-1 font-medium">
-        {t('settings.theme')}
-      </span>
-      <div
-        role="radiogroup"
-        aria-labelledby="theme-label"
-        className="flex shrink-0 gap-0.5 rounded-lg bg-secondary p-0.5"
-      >
-        {THEMES.map(({ value, label, icon: Icon }) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={theme === value}
-            onClick={() => setTheme(value)}
-            className={cn(
-              'inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-sm whitespace-nowrap',
-              theme === value
-                ? 'bg-primary font-semibold text-primary-foreground'
-                : 'text-secondary-foreground hover:bg-accent',
-            )}
-          >
-            <Icon className="size-4" aria-hidden />
-            {t(label)}
-          </button>
-        ))}
+    <div className="flex items-start gap-3 px-4 py-3">
+      <Palette className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0 flex-1 space-y-2">
+        <span id="theme-label" className="block font-medium">
+          {t('settings.theme')}
+        </span>
+        <div
+          role="radiogroup"
+          aria-labelledby="theme-label"
+          className="grid grid-cols-3 gap-0.5 rounded-lg bg-secondary p-0.5"
+        >
+          {THEMES.map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={theme === value}
+              onClick={() => setTheme(value)}
+              className={cn(
+                'inline-flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-center text-sm leading-tight',
+                theme === value
+                  ? 'bg-primary font-semibold text-primary-foreground'
+                  : 'text-secondary-foreground hover:bg-accent',
+              )}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span className="min-w-0 break-words">{t(label)}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

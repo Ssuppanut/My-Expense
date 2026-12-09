@@ -61,12 +61,14 @@ export function weekdayOrder(firstDay: number): number[] {
 /** Short weekday labels in display order, in the locale's language. */
 export function weekdayLabels(locale: string, firstDay: number): { short: string; long: string }[] {
   // 2023-01-01 was a Sunday.
-  const short = new Intl.DateTimeFormat(locale, { weekday: 'short' });
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long' });
-  return weekdayOrder(firstDay).map((d) => {
-    const date = new Date(2023, 0, 1 + d);
-    return { short: short.format(date), long: long.format(date) };
-  });
+  const days = weekdayOrder(firstDay).map((d) => new Date(2023, 0, 1 + d));
+  const fmt = (weekday: 'long' | 'short' | 'narrow') =>
+    days.map((date) => new Intl.DateTimeFormat(locale, { weekday }).format(date));
+  // Short names that do not fit a 44 px column (Thai: "อาทิตย์") fall back to narrow ones.
+  let short = fmt('short');
+  if (short.some((s) => s.length > 3)) short = fmt('narrow');
+  const long = fmt('long');
+  return short.map((s, i) => ({ short: s, long: long[i]! }));
 }
 
 export function isDayDisabled(iso: string, min?: string, max?: string): boolean {

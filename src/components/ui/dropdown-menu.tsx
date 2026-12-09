@@ -11,7 +11,10 @@ export function DropdownMenuContent({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
-    <DropdownMenuPrimitive.Portal>
+    // Inside the main landmark, so an open menu is never content outside a region.
+    <DropdownMenuPrimitive.Portal
+      container={typeof document === 'undefined' ? undefined : document.getElementById('main')}
+    >
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
         className={cn(

@@ -54,7 +54,8 @@ export function ResponsiveMenu({
 
   if (desktop) {
     return (
-      <DropdownMenu>
+      // Not modal: the rest of the page is not hidden from assistive technology meanwhile.
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {actions.map(({ key, label, icon: Icon, onSelect, destructive }) => (
