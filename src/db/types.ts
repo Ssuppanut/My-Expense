@@ -31,24 +31,35 @@ export interface Transaction {
   categoryId: ID;
   /** 'YYYY-MM-DD' */
   date: string;
-  note?: string;
+  /** item name, optional; lists fall back to the category name */
+  title?: string;
   source: TransactionSource;
   recurringId?: ID;
   createdAt: string;
   updatedAt: string;
 }
 
+export type RecurringCycle = 'monthly' | 'yearly';
+export type RecurringStatus = 'active' | 'paused';
+
+/** A subscription or other bill that repeats. */
 export interface RecurringRule {
   id: ID;
-  /** satang */
+  /** may be empty; lists fall back to the category name */
+  title: string;
+  /** hundredths */
   amount: number;
   categoryId: ID;
-  note?: string;
-  /** 1-31; clamped to the last day for short months */
-  dayOfMonth: number;
-  /** 'YYYY-MM' */
-  startMonth: string;
-  active: boolean;
+  cycle: RecurringCycle;
+  /** 'YYYY-MM-DD', first billing date; day of month (and month for yearly) come from here */
+  startDate: string;
+  /** 'YYYY-MM-DD', last possible billing date, inclusive */
+  endDate?: string;
+  status: RecurringStatus;
+  /** 'YYYY-MM-DD', occurrences up to and including this date are already handled */
+  generatedThrough: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** Created for Phase 2 (Budgeting). No UI in v1. */

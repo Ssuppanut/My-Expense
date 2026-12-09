@@ -77,7 +77,7 @@ export function TransactionRow({
   };
 
   const name = category?.name ?? '?';
-  const label = `${name} ${formatMoney(tx.amount)}${tx.note ? ` ${tx.note}` : ''}`;
+  const label = `${name} ${formatMoney(tx.amount)}${tx.title ? ` ${tx.title}` : ''}`;
 
   return (
     <li className="relative overflow-hidden">
@@ -125,9 +125,9 @@ export function TransactionRow({
                 />
               )}
             </span>
-            {(tx.note || subtitle) && (
+            {(tx.title || subtitle) && (
               <span className="block truncate text-sm text-muted-foreground">
-                {[subtitle, tx.note].filter(Boolean).join(' · ')}
+                {[subtitle, tx.title].filter(Boolean).join(' · ')}
               </span>
             )}
           </span>

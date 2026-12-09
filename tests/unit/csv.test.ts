@@ -27,10 +27,10 @@ describe('serialize', () => {
       amount: 123450,
       categoryId: cats[0]!.id,
       date: '2026-12-01',
-      note: 'ข้าว, กาแฟ',
+      title: 'ข้าว, กาแฟ',
     });
     expect(serializeTransactionsCSV([t], cats)).toBe(
-      'date,amount,category,note\r\n2026-12-01,1234.50,Food,"ข้าว, กาแฟ"\r\n',
+      'date,amount,title,category\r\n2026-12-01,1234.50,"ข้าว, กาแฟ",Food\r\n',
     );
   });
 });
@@ -39,9 +39,9 @@ describe('round trip', () => {
   it('export then import equals the original', async () => {
     const cats = await listCategories();
     const originals = [
-      { amount: 5000, categoryId: cats[0]!.id, date: '2026-11-02', note: 'มื้อเช้า "พิเศษ"' },
+      { amount: 5000, categoryId: cats[0]!.id, date: '2026-11-02', title: 'มื้อเช้า "พิเศษ"' },
       { amount: 1, categoryId: cats[1]!.id, date: '2026-11-03' },
-      { amount: 999_999_999, categoryId: cats[2]!.id, date: '2026-12-01', note: 'บรรทัด\nสอง' },
+      { amount: 999_999_999, categoryId: cats[2]!.id, date: '2026-12-01', title: 'บรรทัด\nสอง' },
     ];
     for (const o of originals) await addTransaction(o);
     const csv = serializeTransactionsCSV(await db.transactions.toArray(), cats);
@@ -54,8 +54,8 @@ describe('round trip', () => {
 
     const after = (await db.transactions.toArray()).sort((a, b) => a.date.localeCompare(b.date));
     expect(
-      after.map(({ amount, categoryId, date, note }) => ({ amount, categoryId, date, note })),
-    ).toEqual(originals.map((o) => ({ ...o, note: o.note })));
+      after.map(({ amount, categoryId, date, title }) => ({ amount, categoryId, date, title })),
+    ).toEqual(originals.map((o) => ({ ...o, title: o.title })));
     expect(after.every((t) => t.source === 'import')).toBe(true);
     // Exporting again gives the same CSV.
     expect(serializeTransactionsCSV(after, cats)).toBe(csv);
@@ -64,7 +64,7 @@ describe('round trip', () => {
   it('creates unknown categories automatically', async () => {
     const cats = await listCategories();
     const csv =
-      'date,amount,category,note\n2026-12-01,99,กาแฟ,\n2026-12-02,1.5,กาแฟ,ลาเต้\n2026-12-03,10,FOOD,\n2026-12-04,10,transport,\n';
+      'date,amount,category,title\n2026-12-01,99,กาแฟ,\n2026-12-02,1.5,กาแฟ,ลาเต้\n2026-12-03,10,FOOD,\n2026-12-04,10,transport,\n';
     const parsed = parseTransactionsCSV(csv, cats);
     expect(parsed.newCategories).toEqual(['กาแฟ']);
     expect(await importCsvRows(parsed.rows)).toBe(4);
@@ -75,14 +75,14 @@ describe('round trip', () => {
     expect(await db.transactions.where('categoryId').equals(coffee.id).count()).toBe(2);
   });
 
-  it('reports invalid rows and keeps valid ones', async () => {
+  it('reports invalid rows and keeps valid ones (v1 note header)', async () => {
     const cats = await listCategories();
     const csv =
       'date,amount,category,note\n2026-02-30,10,อาหาร,\n2026-12-01,abc,อาหาร,\n2026-12-01,10,,\n2026-12-01,1.234,อาหาร,\n2026-12-01,"1,250.50",อาหาร,ok\n';
     const parsed = parseTransactionsCSV(csv, cats);
     expect(parsed.errors.map((e) => e.line)).toEqual([2, 3, 4, 5]);
     expect(parsed.rows).toEqual([
-      { line: 6, date: '2026-12-01', amount: 125050, category: 'อาหาร', note: 'ok' },
+      { line: 6, date: '2026-12-01', amount: 125050, category: 'อาหาร', title: 'ok' },
     ]);
   });
 });

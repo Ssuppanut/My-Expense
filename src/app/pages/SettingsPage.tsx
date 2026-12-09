@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ChevronRight, Database, Monitor, Moon, Repeat, Sun, Tags } from 'lucide-react';
+import { ChevronRight, Database, Monitor, Moon, Sun, Tags } from 'lucide-react';
 import { PageHeader } from '@/components/settings/PageHeader';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -23,12 +23,6 @@ const LINKS = [
     label: 'settings.categories',
     desc: 'settings.categoriesDesc',
     icon: Tags,
-  },
-  {
-    to: '/settings/recurring',
-    label: 'settings.recurring',
-    desc: 'settings.recurringDesc',
-    icon: Repeat,
   },
   {
     to: '/settings/data',

@@ -136,3 +136,10 @@ export function clampedDate(month: string, dayOfMonth: number): string {
   const day = Math.min(Math.max(1, dayOfMonth), daysInMonth(month));
   return `${month}-${String(day).padStart(2, '0')}`;
 }
+
+/** Add whole days to an ISO date. */
+export function addDaysISO(iso: string, n: number): string {
+  const d = parseISODate(iso);
+  d.setDate(d.getDate() + n);
+  return toISODate(d);
+}

@@ -10,7 +10,9 @@ import type {
   Transaction,
 } from './types';
 import { newId } from '@/lib/id';
-import { monthRange } from '@/lib/dates';
+import { monthRange, todayISO } from '@/lib/dates';
+import { initialGeneratedThrough, resumedGeneratedThrough } from '@/lib/subscriptions';
+import { migrateV1Data, type V1Data } from './migrate';
 import { normalizeCategoryName, type CsvRow } from '@/lib/csv';
 import { categoryLookupKeys } from '@/lib/categories';
 import { i18n } from '@/i18n';
@@ -99,18 +101,18 @@ export async function moveAndDeleteCategory(id: ID, targetId: ID): Promise<void>
 /* ---------- Transactions ---------- */
 
 export type NewTransaction = Pick<Transaction, 'amount' | 'categoryId' | 'date'> &
-  Partial<Pick<Transaction, 'note' | 'source' | 'recurringId' | 'type'>>;
+  Partial<Pick<Transaction, 'title' | 'source' | 'recurringId' | 'type'>>;
 
 export function buildTransaction(input: NewTransaction, now = nowISO()): Transaction {
   if (!Number.isSafeInteger(input.amount) || input.amount <= 0) throw new Error('INVALID_AMOUNT');
-  const note = input.note?.trim();
+  const title = input.title?.trim();
   return {
     id: newId(),
     type: input.type ?? 'expense',
     amount: input.amount,
     categoryId: input.categoryId,
     date: input.date,
-    ...(note ? { note } : {}),
+    ...(title ? { title } : {}),
     source: input.source ?? 'manual',
     ...(input.recurringId ? { recurringId: input.recurringId } : {}),
     createdAt: now,
@@ -126,12 +128,12 @@ export async function addTransaction(input: NewTransaction): Promise<Transaction
 
 export async function updateTransaction(
   id: ID,
-  patch: Partial<Pick<Transaction, 'amount' | 'categoryId' | 'date' | 'note'>>,
+  patch: Partial<Pick<Transaction, 'amount' | 'categoryId' | 'date' | 'title'>>,
 ): Promise<void> {
   const changes: Partial<Transaction> = { ...patch, updatedAt: nowISO() };
-  if (patch.note !== undefined) {
-    const note = patch.note.trim();
-    changes.note = note || undefined;
+  if (patch.title !== undefined) {
+    const title = patch.title.trim();
+    changes.title = title || undefined;
   }
   await db.transactions.update(id, changes);
 }
@@ -152,22 +154,85 @@ export async function listTransactionsInMonth(month: string): Promise<Transactio
   return db.transactions.where('date').between(start, end, true, true).toArray();
 }
 
-/* ---------- Recurring rules ---------- */
+/* ---------- Subscriptions (recurring rules) ---------- */
 
 export async function listRecurringRules(): Promise<RecurringRule[]> {
   return db.recurringRules.toArray();
 }
 
-export async function saveRecurringRule(
-  rule: Omit<RecurringRule, 'id'> & { id?: ID },
+export type RuleInput = Pick<
+  RecurringRule,
+  'title' | 'amount' | 'categoryId' | 'cycle' | 'startDate' | 'endDate'
+>;
+
+/**
+ * Create a subscription. With `backfill` off, billing dates before today are not recorded;
+ * with it on, every billing date from the start date is recorded on the next run.
+ */
+export async function createRecurringRule(
+  input: RuleInput,
+  backfill: boolean,
+  now: Date = new Date(),
 ): Promise<RecurringRule> {
-  const full: RecurringRule = { ...rule, id: rule.id ?? newId() };
-  await db.recurringRules.put(full);
-  return full;
+  const stamp = now.toISOString();
+  const rule: RecurringRule = {
+    ...cleanRuleInput(input),
+    id: newId(),
+    status: 'active',
+    generatedThrough: initialGeneratedThrough(input.startDate, todayISO(now), backfill),
+    createdAt: stamp,
+    updatedAt: stamp,
+  };
+  await db.recurringRules.add(rule);
+  return rule;
 }
 
-export async function deleteRecurringRule(id: ID): Promise<void> {
+/** Edit a subscription. Only future billing dates change; recorded transactions stay. */
+export async function updateRecurringRule(id: ID, input: RuleInput): Promise<void> {
+  const clean = cleanRuleInput(input);
+  await db.recurringRules.update(id, {
+    ...clean,
+    endDate: clean.endDate,
+    updatedAt: nowISO(),
+  });
+}
+
+function cleanRuleInput(input: RuleInput): RuleInput {
+  const { endDate, ...rest } = input;
+  return { ...rest, title: input.title.trim(), ...(endDate ? { endDate } : {}) };
+}
+
+export async function pauseRecurringRule(id: ID): Promise<void> {
+  await db.recurringRules.update(id, { status: 'paused', updatedAt: nowISO() });
+}
+
+/** Resume without back-filling the billing dates missed while paused. */
+export async function resumeRecurringRule(id: ID, now: Date = new Date()): Promise<void> {
+  await db.transaction('rw', db.recurringRules, async () => {
+    const rule = await db.recurringRules.get(id);
+    if (!rule) return;
+    await db.recurringRules.update(id, {
+      status: 'active',
+      generatedThrough: resumedGeneratedThrough(rule.generatedThrough, todayISO(now)),
+      updatedAt: now.toISOString(),
+    });
+  });
+}
+
+/** Set the end date to today: today's bill (if any) is still recorded, nothing after it. */
+export async function endRecurringRuleToday(id: ID, now: Date = new Date()): Promise<void> {
+  await db.recurringRules.update(id, { endDate: todayISO(now), updatedAt: now.toISOString() });
+}
+
+/** Delete a subscription. Transactions it already recorded are kept. */
+export async function deleteRecurringRule(id: ID): Promise<RecurringRule | undefined> {
+  const rule = await db.recurringRules.get(id);
   await db.recurringRules.delete(id);
+  return rule;
+}
+
+export async function restoreRecurringRule(rule: RecurringRule): Promise<void> {
+  await db.recurringRules.put(rule);
 }
 
 /* ---------- Meta and settings ---------- */
@@ -242,19 +307,23 @@ export function validateBackup(value: unknown): Backup {
     throw new Error('INVALID_BACKUP');
   }
   if (!d.categories.some((c) => !c.archived)) throw new Error('INVALID_BACKUP');
+  const data = {
+    categories: d.categories,
+    transactions: d.transactions,
+    recurringRules: d.recurringRules ?? [],
+    budgets: d.budgets ?? [],
+    meta: d.meta ?? [],
+  };
+  // v1 backups go through the same mapping as the database upgrade.
+  const migrated =
+    b.schemaVersion < 2 ? migrateV1Data(data as unknown as V1Data, todayISO(), nowISO()) : data;
   return {
     app: 'my-expense',
-    schemaVersion: b.schemaVersion,
+    schemaVersion: SCHEMA_VERSION,
     exportedAt: b.exportedAt ?? nowISO(),
     // Backups made before currencies existed always hold THB amounts.
     currency: isCurrencyCode(b.currency) ? b.currency : 'THB',
-    data: {
-      categories: d.categories,
-      transactions: d.transactions,
-      recurringRules: d.recurringRules ?? [],
-      budgets: d.budgets ?? [],
-      meta: d.meta ?? [],
-    },
+    data: { ...migrated, budgets: data.budgets },
   };
 }
 
@@ -317,7 +386,7 @@ export async function importCsvRows(rows: CsvRow[]): Promise<number> {
       }
       txs.push(
         buildTransaction(
-          { amount: r.amount, categoryId: id, date: r.date, note: r.note, source: 'import' },
+          { amount: r.amount, categoryId: id, date: r.date, title: r.title, source: 'import' },
           createdAt,
         ),
       );

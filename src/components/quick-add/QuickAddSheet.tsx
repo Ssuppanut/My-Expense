@@ -55,7 +55,7 @@ export function QuickAddSheet({
   const [amount, setAmount] = useState(editing ? hundredthsToAmountInput(editing.amount) : '');
   const [categoryId, setCategoryId] = useState<string | undefined>(editing?.categoryId);
   const [date, setDate] = useState(editing?.date ?? todayISO());
-  const [note, setNote] = useState(editing?.note ?? '');
+  const [title, setTitle] = useState(editing?.title ?? '');
   const [showAll, setShowAll] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -88,14 +88,14 @@ export function QuickAddSheet({
       try {
         if (editing) {
           const before = editing;
-          await updateTransaction(editing.id, { amount: satang, categoryId: catId, date, note });
+          await updateTransaction(editing.id, { amount: satang, categoryId: catId, date, title });
           onOpenChange(false);
           toast.success(t('quickAdd.updated'), {
             duration: 5000,
             action: { label: t('common.undo'), onClick: () => void restoreTransaction(before) },
           });
         } else {
-          const tx = await addTransaction({ amount: satang, categoryId: catId, date, note });
+          const tx = await addTransaction({ amount: satang, categoryId: catId, date, title });
           onOpenChange(false);
           toast.success(t('quickAdd.saved'), {
             duration: 5000,
@@ -108,7 +108,7 @@ export function QuickAddSheet({
         setSaving(false);
       }
     },
-    [categoryId, satang, saving, editing, date, note, onOpenChange, t],
+    [categoryId, satang, saving, editing, date, title, onOpenChange, t],
   );
 
   const onKey = useCallback(
@@ -116,7 +116,7 @@ export function QuickAddSheet({
     [decimals],
   );
 
-  // Physical keyboard support while the note field is not focused.
+  // Physical keyboard support while the title field is not focused.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -195,8 +195,8 @@ export function QuickAddSheet({
             )}
 
             <Input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
               placeholder={t('quickAdd.notePlaceholder')}
               aria-label={t('quickAdd.note')}
               maxLength={200}

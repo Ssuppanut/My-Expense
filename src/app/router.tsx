@@ -49,11 +49,6 @@ export const router = createBrowserRouter([
               import('./pages/CategoriesPage').then((m) => ({ Component: m.CategoriesPage })),
           },
           {
-            path: 'settings/recurring',
-            lazy: () =>
-              import('./pages/RecurringPage').then((m) => ({ Component: m.RecurringPage })),
-          },
-          {
             path: 'settings/data',
             lazy: () => import('./pages/DataPage').then((m) => ({ Component: m.DataPage })),
           },

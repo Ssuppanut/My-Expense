@@ -43,7 +43,7 @@ export function HighlightsCard({
           value={big ? formatMoney(big.amount, { hideZeroDecimals: true }) : '-'}
           sub={
             big
-              ? [bigCat?.name, big.note, formatDayShort(big.date)].filter(Boolean).join(' · ')
+              ? [bigCat?.name, big.title, formatDayShort(big.date)].filter(Boolean).join(' · ')
               : undefined
           }
         />

@@ -72,3 +72,12 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 49. **Long amounts.** The dashboard total shrinks its font for long values, and the donut center switches to compact notation ("1 Mrd. €") when the full value would not fit. Lists and tooltips always show the full value.
 50. **Sample data scaling** uses a rough fixed factor per currency relative to THB (for example 0.03 for USD, 4.3 for JPY), then rounds to plausible prices. These are not exchange rates.
 51. **Backups** store the display currency code. Importing a backup switches the currency setting to it. Backups without a currency come from v1 and hold THB amounts, so they set THB.
+
+### Database migration (Dexie version 2)
+
+52. **One upgrade, shared with backups.** The mapping lives in `src/db/migrate.ts` as pure functions. The Dexie version 2 upgrade and the import of a v1 backup both call `migrateV1Data`, so both give the same result. Imported v1 backups are stored as version 2.
+53. **generatedThrough for migrated rules** is the latest of: the date of the rule's newest generated transaction, and the newest occurrence the v1 generator had logged as handled (`recurringDone`). The log matters when the user deleted a generated transaction: without it the deleted bill would come back. If neither exists, today is used, as the spec says. The v1 log and last-run keys are removed afterwards.
+54. **Day 29 to 31 in v1 rules.** v2 keeps the billing day in the start date. When the v1 day does not exist in the v1 start month (day 31 starting in April), the start date moves to the first month that has that day (May 31), so the rule keeps billing on the 31st where possible instead of the 30th forever.
+55. **Default category detection** needs both the old Thai default name and the default icon. A category with a default name but another icon stays custom.
+56. **Currency on upgrade.** The upgrade writes `currency = THB` to localStorage only when no currency is stored yet. Fresh installs never run the upgrade, so they stay on Auto.
+57. **The old Settings > Recurring screen was removed in this step** together with the v1 generator. The Subscriptions tab that replaces it arrives in step 6 of the same change, so the released app never lacks it.

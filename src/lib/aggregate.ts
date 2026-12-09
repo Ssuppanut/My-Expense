@@ -183,6 +183,6 @@ export function filterTransactions(txs: Transaction[], f: TransactionFilter): Tr
   return txs.filter(
     (t) =>
       (!cats || cats.has(t.categoryId)) &&
-      (!q || (t.note ?? '').toLocaleLowerCase('th').includes(q)),
+      (!q || (t.title ?? '').toLocaleLowerCase('th').includes(q)),
   );
 }

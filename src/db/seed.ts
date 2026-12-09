@@ -126,14 +126,14 @@ export function generateSampleData(
         const baht = between(spec.amount[0], spec.amount[1]) + (rand() < 0.2 ? 0.5 : 0);
         const titles = opts.titles?.[spec.key] ?? [];
         const untitled = rand() < spec.untitled;
-        const note = untitled ? '' : (titles[between(0, titles.length - 1)] ?? '');
+        const title = untitled ? '' : (titles[between(0, titles.length - 1)] ?? '');
         out.push({
           id: newId(),
           type: 'expense',
           amount: scaleSampleAmount(baht, factor, decimals),
           categoryId: cat.id,
           date: clampedDate(month, day),
-          ...(note ? { note } : {}),
+          ...(title ? { title } : {}),
           source: 'manual',
           createdAt: stamp,
           updatedAt: stamp,

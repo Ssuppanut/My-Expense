@@ -290,7 +290,7 @@ export function DataPage() {
                         </td>
                         <td className="px-2 py-1.5">{r.category}</td>
                         <td className="max-w-32 truncate px-2 py-1.5 text-muted-foreground">
-                          {r.note}
+                          {r.title}
                         </td>
                       </tr>
                     ))}
