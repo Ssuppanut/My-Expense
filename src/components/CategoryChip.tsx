@@ -13,7 +13,7 @@ export function CategoryChip({
   return (
     <span
       className={cn(
-        'inline-flex min-w-0 items-center gap-1 rounded-full border bg-muted/50 px-1.5 py-px text-xs leading-5 text-foreground/80',
+        'inline-flex min-w-0 items-center gap-1 rounded-full bg-muted px-1.5 py-px text-xs leading-5 text-foreground/80',
         className,
       )}
     >

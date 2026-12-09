@@ -113,8 +113,8 @@ export function CategoryFormDialog({
                         aria-label={name}
                         onClick={() => field.onChange(name)}
                         className={cn(
-                          'flex size-11 items-center justify-center rounded-lg border-2',
-                          on ? 'border-primary bg-secondary' : 'border-transparent hover:bg-accent',
+                          'flex size-11 items-center justify-center rounded-lg',
+                          on ? 'bg-primary text-primary-foreground' : 'hover:bg-accent',
                         )}
                       >
                         <Icon className="size-5" aria-hidden />

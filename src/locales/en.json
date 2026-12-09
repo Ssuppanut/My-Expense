@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "Expense Summary",
     "skipToContent": "Skip to content"
   },
   "nav": {
@@ -24,17 +23,16 @@
     "back": "Back",
     "add": "Add",
     "seeAll": "See all",
-    "showLess": "Show less",
     "today": "Today",
     "yesterday": "Yesterday",
     "pickDate": "Pick date",
-    "options": "Options",
     "optionsFor": "Options for {{name}}",
     "editItem": "Edit {{name}}",
     "deleteItem": "Delete {{name}}",
     "notFound": "Page not found",
     "goHome": "Back to summary",
-    "archived": "Archived"
+    "archived": "Archived",
+    "done": "Done"
   },
   "month": {
     "prev": "Previous month",
@@ -110,27 +108,34 @@
     "count_other": "{{count}} items",
     "summary": "{{count}} · total {{total}}",
     "rowLabel": "{{title}}, {{category}}, {{amount}}",
-    "searchLabel": "Search by item name or category"
+    "searchLabel": "Search by item name or category",
+    "upcomingTitle": "Coming up this month",
+    "upcomingNote": "Not recorded yet and not included in totals.",
+    "billsEmptyTitle": "No bills this month",
+    "billsEmptyDesc": "Bills are recorded automatically on their due date. Add and manage them in the Bills tab.",
+    "openBills": "Open Bills",
+    "clearMonth": "Clear this month",
+    "clearMonthTitle": "Delete all data for {{month}}?",
+    "clearMonthDesc_one": "{{count}} item totalling {{total}} will be deleted. Bills (subscriptions) and categories are kept.",
+    "clearMonthDesc_other": "{{count}} items totalling {{total}} will be deleted. Bills (subscriptions) and categories are kept.",
+    "monthCleared_one": "Deleted {{count}} item",
+    "monthCleared_other": "Deleted {{count}} items"
   },
   "settings": {
     "title": "Settings",
     "language": "Language",
     "languageEnglish": "Language",
     "currency": "Currency",
-    "currencyHelp": "Changing the currency only changes how amounts are shown. Existing amounts are not converted.",
     "auto": "Auto (device)",
     "autoResolves": "Currently {{value}}",
     "pickLanguage": "Choose language",
     "pickCurrency": "Choose currency",
-    "appearance": "Appearance",
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
     "system": "System",
-    "quickAdd": "Recording",
     "saveOnTap": "Save when a category is tapped",
     "saveOnTapDesc": "After entering an amount, tap a category to save right away.",
-    "manage": "Manage",
     "categories": "Categories",
     "categoriesDesc": "Add, edit and reorder categories",
     "data": "Data",
@@ -192,7 +197,6 @@
     "csvPreview": "Preview",
     "csvFound_one": "Found {{count}} item. Showing the first 10 rows.",
     "csvFound_other": "Found {{count}} items. Showing the first 10 rows.",
-    "csvNewCategories": "New categories: {{list}}",
     "csvErrors_one": "{{count}} invalid row will be skipped",
     "csvErrors_other": "{{count}} invalid rows will be skipped",
     "csvImportConfirm_one": "Import {{count}} item",
@@ -279,17 +283,26 @@
     "startHint": "The bill repeats on this day of the month (and this month for yearly bills).",
     "endDate": "End date (optional)",
     "clearEndDate": "Clear end date",
-    "backfill": "Record past bills from the start date",
-    "backfillHint": "When off, only bills from today on are recorded.",
     "amountInvalid": "Enter an amount above 0 and up to 999,999,999",
     "categoryRequired": "Choose a category",
     "dateInvalid": "Enter a valid date",
-    "endBeforeStart": "The end date must be on or after the first billing date"
+    "endBeforeStart": "The end date must be on or after the first billing date",
+    "startRecordHint": "Charges are recorded from this date. To start from the next bill, pick the next billing date.",
+    "fillPast": "Fill in past charges",
+    "fillTitle": "Fill in past charges?",
+    "fillDesc_one": "This records {{count}} missing charge from the first billing date up to today. It can also re-create a charge you deleted on purpose.",
+    "fillDesc_other": "This records {{count}} missing charges from the first billing date up to today. It can also re-create a charge you deleted on purpose.",
+    "fillConfirm": "Fill in",
+    "fillNone": "No past charges are missing"
   },
   "sampleBills": {
     "streaming": "Video streaming",
     "phone": "Phone plan",
     "gym": "Gym membership",
     "insurance": "Health insurance"
+  },
+  "calendar": {
+    "label": "Calendar",
+    "chooseMonthYear": "Choose month and year"
   }
 }

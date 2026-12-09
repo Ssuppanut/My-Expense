@@ -15,7 +15,7 @@ export function DrawerContent({
       <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
       <DrawerPrimitive.Content
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[96dvh] w-full max-w-[640px] flex-col rounded-t-2xl border bg-background pb-[env(safe-area-inset-bottom)]',
+          'fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[96dvh] w-full max-w-[640px] flex-col rounded-t-2xl bg-card pb-[env(safe-area-inset-bottom)]',
           className,
         )}
         {...props}

@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChevronDown,
   CircleStop,
+  History,
   MoreVertical,
   Pause,
   Pencil,
@@ -27,17 +28,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { ResponsiveMenu, type MenuAction } from '@/components/ui/responsive-menu';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { Switch } from '@/components/ui/switch';
 import {
+  countMissingCharges,
   deleteRecurringRule,
   endRecurringRuleToday,
+  fillMissingCharges,
   listRecurringRules,
   pauseRecurringRule,
   restoreRecurringRule,
@@ -81,7 +79,7 @@ function SummaryCard({ rules, today }: { rules: RecurringRule[]; today: string }
         {money(s.perMonth)}
       </p>
       <p className="text-xs text-muted-foreground">{t('subscriptions.perMonthHint')}</p>
-      <dl className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-sm">
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
         <div className="min-w-0">
           <dt className="text-muted-foreground">{t('subscriptions.perYear')}</dt>
           <dd className="font-semibold break-words tabular">{money(s.perYear)}</dd>
@@ -111,6 +109,7 @@ function SubscriptionRow({
   variant,
   onEdit,
   onDelete,
+  onFill,
 }: {
   rule: RecurringRule;
   category?: NamedCategory;
@@ -118,6 +117,7 @@ function SubscriptionRow({
   variant: Variant;
   onEdit: (r: RecurringRule) => void;
   onDelete: (r: RecurringRule) => void;
+  onFill: (r: RecurringRule) => void;
 }) {
   const { t } = useTranslation();
   const name = rule.title || category?.name || '?';
@@ -143,6 +143,54 @@ function SubscriptionRow({
     await resumeRecurringRule(rule.id);
     toast(t('subscriptions.resumedToast'));
   };
+
+  const actions: MenuAction[] = [
+    { key: 'edit', label: t('subscriptions.edit'), icon: Pencil, onSelect: () => onEdit(rule) },
+    ...(variant === 'due'
+      ? [
+          {
+            key: 'pause',
+            label: t('subscriptions.pause'),
+            icon: Pause,
+            onSelect: () => void pause(),
+          },
+        ]
+      : []),
+    ...(variant === 'paused'
+      ? [
+          {
+            key: 'resume',
+            label: t('subscriptions.resume'),
+            icon: Play,
+            onSelect: () => void resume(),
+          },
+        ]
+      : []),
+    {
+      key: 'fill',
+      label: t('subscriptions.fillPast'),
+      icon: History,
+      onSelect: () => onFill(rule),
+    },
+    ...(variant !== 'ended'
+      ? [
+          {
+            key: 'end',
+            label: t('subscriptions.endToday'),
+            icon: CircleStop,
+            onSelect: () =>
+              void endRecurringRuleToday(rule.id).then(() => toast(t('subscriptions.endedToast'))),
+          },
+        ]
+      : []),
+    {
+      key: 'delete',
+      label: t('subscriptions.delete'),
+      icon: Trash2,
+      destructive: true,
+      onSelect: () => onDelete(rule),
+    },
+  ];
 
   return (
     <li className={cn('flex items-center', variant !== 'due' && 'opacity-70')}>
@@ -174,41 +222,19 @@ function SubscriptionRow({
           className="ml-1 shrink-0"
         />
       )}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={t('common.optionsFor', { name })}
-          className="mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
-        >
-          <MoreVertical className="size-5" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => onEdit(rule)}>
-            <Pencil /> {t('subscriptions.edit')}
-          </DropdownMenuItem>
-          {variant === 'due' && (
-            <DropdownMenuItem onSelect={() => void pause()}>
-              <Pause /> {t('subscriptions.pause')}
-            </DropdownMenuItem>
-          )}
-          {variant === 'paused' && (
-            <DropdownMenuItem onSelect={() => void resume()}>
-              <Play /> {t('subscriptions.resume')}
-            </DropdownMenuItem>
-          )}
-          {variant !== 'ended' && (
-            <DropdownMenuItem
-              onSelect={() =>
-                void endRecurringRuleToday(rule.id).then(() => toast(t('subscriptions.endedToast')))
-              }
-            >
-              <CircleStop /> {t('subscriptions.endToday')}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem destructive onSelect={() => onDelete(rule)}>
-            <Trash2 /> {t('subscriptions.delete')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <ResponsiveMenu
+        title={name}
+        trigger={
+          <button
+            type="button"
+            aria-label={t('common.optionsFor', { name })}
+            className="mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
+          >
+            <MoreVertical className="size-5" />
+          </button>
+        }
+        actions={actions}
+      />
     </li>
   );
 }
@@ -224,14 +250,14 @@ function CollapsedSection({
   children: React.ReactNode;
 }) {
   return (
-    <details className="group rounded-xl border bg-card">
+    <details className="group rounded-xl bg-card">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
         <span className="flex-1">
           {title} ({count})
         </span>
         <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
-      <ul className="divide-y border-t">{children}</ul>
+      <ul className="space-y-1 pb-1">{children}</ul>
     </details>
   );
 }
@@ -246,6 +272,19 @@ export function SubscriptionsPage() {
     key: 0,
   });
   const [toDelete, setToDelete] = useState<RecurringRule | null>(null);
+  const [toFill, setToFill] = useState<{ rule: RecurringRule; count: number } | null>(null);
+
+  const askFill = async (rule: RecurringRule) => {
+    const count = await countMissingCharges(rule.id);
+    if (count === 0) toast(t('subscriptions.fillNone'));
+    else setToFill({ rule, count });
+  };
+  const confirmFill = async () => {
+    if (!toFill) return;
+    const created = await fillMissingCharges(toFill.rule.id);
+    setToFill(null);
+    toast.success(t('subscriptions.generated', { count: created.length }));
+  };
 
   const openForm = (rule?: RecurringRule) => setForm((f) => ({ open: true, rule, key: f.key + 1 }));
 
@@ -294,6 +333,7 @@ export function SubscriptionsPage() {
       variant={variant}
       onEdit={openForm}
       onDelete={setToDelete}
+      onFill={(r) => void askFill(r)}
     />
   );
 
@@ -323,16 +363,19 @@ export function SubscriptionsPage() {
                 </h2>
                 <p className="text-sm text-muted-foreground">{t('subscriptions.autoNote')}</p>
               </div>
-              <div className="overflow-clip rounded-xl border bg-card" data-testid="due-list">
+              <div
+                className="space-y-1 overflow-clip rounded-xl bg-card py-1"
+                data-testid="due-list"
+              >
                 {GROUPS.map(({ key, label }) => {
                   const items = sections.due.filter((d) => dueGroup(d.date, today) === key);
                   if (items.length === 0) return null;
                   return (
                     <section key={key} aria-label={t(label)}>
-                      <h3 className="bg-muted/60 px-4 py-1.5 text-sm font-medium text-muted-foreground">
+                      <h3 className="px-4 pt-2 pb-0.5 text-sm font-medium text-muted-foreground">
                         {t(label)}
                       </h3>
-                      <ul className="divide-y">{items.map((d) => row(d.rule, 'due'))}</ul>
+                      <ul className="space-y-1">{items.map((d) => row(d.rule, 'due'))}</ul>
                     </section>
                   );
                 })}
@@ -363,6 +406,23 @@ export function SubscriptionsPage() {
           />
         </Suspense>
       )}
+
+      <AlertDialog open={!!toFill} onOpenChange={(o) => !o && setToFill(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('subscriptions.fillTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('subscriptions.fillDesc', { count: toFill?.count ?? 0 })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void confirmFill()}>
+              {t('subscriptions.fillConfirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>

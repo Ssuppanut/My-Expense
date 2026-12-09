@@ -2,7 +2,7 @@
  * Pure date math and totals for subscriptions (recurring bills). No database access here.
  * All dates are 'YYYY-MM-DD' strings in local time.
  */
-import type { RecurringCycle, RecurringRule } from '@/db/types';
+import type { RecurringCycle, RecurringRule, Transaction } from '@/db/types';
 import { addDaysISO, addMonths, clampedDate, monthRange } from './dates';
 
 /** Months between two occurrences, per cycle. Add a cycle here to support it everywhere. */
@@ -111,12 +111,53 @@ export function dueGroup(due: string, today: string): DueGroup {
   return 'later';
 }
 
-/** generatedThrough for a new rule: back-fill from the start date, or only from today on. */
-export function initialGeneratedThrough(startDate: string, today: string, backfill: boolean) {
-  const dayBeforeStart = addDaysISO(startDate, -1);
-  if (backfill) return dayBeforeStart;
-  const yesterday = addDaysISO(today, -1);
-  return dayBeforeStart > yesterday ? dayBeforeStart : yesterday;
+/**
+ * generatedThrough for a new rule: the day before the start date, so every billing date from
+ * the start date up to today (and the end date, if any) is recorded on the next run.
+ */
+export function initialGeneratedThrough(startDate: string): string {
+  return addDaysISO(startDate, -1);
+}
+
+/**
+ * Billing dates from the start date up to min(today, endDate) that have no transaction with the
+ * same recurringId and date. Pauses are not logged, so they are not taken into account.
+ */
+export function missingOccurrences(
+  rule: Pick<RecurringRule, 'id' | 'startDate' | 'cycle' | 'endDate'>,
+  existing: Pick<Transaction, 'recurringId' | 'date'>[],
+  today: string,
+): string[] {
+  const recorded = new Set(existing.filter((t) => t.recurringId === rule.id).map((t) => t.date));
+  return occurrencesInRange(rule, rule.startDate, today).filter((d) => !recorded.has(d));
+}
+
+export interface UpcomingOccurrence {
+  rule: RecurringRule;
+  date: string;
+}
+
+/**
+ * Billing dates of active rules that fall after today and inside `month`, on or before each
+ * rule's end date. Not recorded yet, so they never count in totals. Past months return nothing.
+ */
+export function upcomingInMonth(
+  rules: RecurringRule[],
+  month: string,
+  today: string,
+): UpcomingOccurrence[] {
+  const { start, end } = monthRange(month);
+  const tomorrow = addDaysISO(today, 1);
+  const from = start > tomorrow ? start : tomorrow;
+  if (from > end) return [];
+  const out: UpcomingOccurrence[] = [];
+  for (const rule of rules) {
+    if (!isLive(rule, today)) continue;
+    for (const date of occurrencesInRange(rule, from, end)) out.push({ rule, date });
+  }
+  return out.sort(
+    (a, b) => a.date.localeCompare(b.date) || a.rule.title.localeCompare(b.rule.title),
+  );
 }
 
 /** generatedThrough after resuming: missed periods while paused are not back-filled. */

@@ -7,12 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Switch } from '@/components/ui/switch';
 import { hundredthsToAmountInput } from '@/components/quick-add/amount-input';
 import { db } from '@/db/db';
-import { createRecurringRule, updateRecurringRule } from '@/db/repo';
+import { createRecurringRule, fillMissingCharges, updateRecurringRule } from '@/db/repo';
 import { runSubscriptions } from '@/db/subscriptions';
 import type { RecurringCycle, RecurringRule } from '@/db/types';
 import { useCategories } from '@/hooks/useData';
@@ -34,7 +34,6 @@ const schema = z
     cycle: z.enum(['monthly', 'yearly']),
     startDate: z.string().refine(isValidISODate, 'subscriptions.dateInvalid'),
     endDate: z.string().refine((v) => v === '' || isValidISODate(v), 'subscriptions.dateInvalid'),
-    backfill: z.boolean(),
   })
   .refine((v) => v.endDate === '' || v.endDate >= v.startDate, {
     path: ['endDate'],
@@ -76,7 +75,6 @@ export function SubscriptionFormSheet({
       cycle: rule?.cycle ?? 'monthly',
       startDate: rule?.startDate ?? today,
       endDate: rule?.endDate ?? '',
-      backfill: false,
     },
   });
   const startDate = useWatch({ control, name: 'startDate' });
@@ -92,13 +90,22 @@ export function SubscriptionFormSheet({
       startDate: v.startDate,
       endDate: v.endDate || undefined,
     };
-    if (rule) await updateRecurringRule(rule.id, input);
-    else await createRecurringRule(input, v.backfill);
+    let filled = 0;
+    if (rule) {
+      await updateRecurringRule(rule.id, input);
+      // Moving the start date earlier records the charges between the new and the old start.
+      // Moving it later never deletes recorded charges.
+      if (v.startDate < rule.startDate) {
+        filled = (await fillMissingCharges(rule.id, { before: rule.startDate })).length;
+      }
+    } else {
+      await createRecurringRule(input);
+    }
     onOpenChange(false);
     toast.success(t('subscriptions.saved'));
-    // Record anything already due (today's bill, or back-filled ones) right away.
-    const created = await runSubscriptions(db);
-    if (created.length > 0) toast(t('subscriptions.generated', { count: created.length }));
+    // Record everything already due (from the start date up to today) right away.
+    const created = (await runSubscriptions(db)).length + filled;
+    if (created > 0) toast(t('subscriptions.generated', { count: created }));
   });
 
   return (
@@ -187,10 +194,10 @@ export function SubscriptionFormSheet({
                         aria-checked={field.value === c}
                         onClick={() => field.onChange(c)}
                         className={cn(
-                          'h-11 rounded-lg border text-sm',
+                          'h-11 rounded-lg text-sm',
                           field.value === c
-                            ? 'border-primary bg-secondary font-semibold'
-                            : 'hover:bg-accent',
+                            ? 'bg-primary font-semibold text-primary-foreground'
+                            : 'bg-secondary hover:bg-accent',
                         )}
                       >
                         {t(`subscriptions.${c}`)}
@@ -202,31 +209,52 @@ export function SubscriptionFormSheet({
             </fieldset>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sub-start">{t('subscriptions.startDate')}</Label>
-              <Input
-                id="sub-start"
-                type="date"
-                aria-invalid={!!err.startDate}
-                aria-describedby="sub-start-hint"
-                {...register('startDate')}
+              <Label htmlFor="sub-start" id="sub-start-label">
+                {t('subscriptions.startDate')}
+              </Label>
+              <Controller
+                control={control}
+                name="startDate"
+                render={({ field }) => (
+                  <DateField
+                    id="sub-start"
+                    value={field.value}
+                    onChange={field.onChange}
+                    invalid={!!err.startDate}
+                    describedBy="sub-start-hint"
+                    labelledBy="sub-start-label"
+                    label={t('subscriptions.startDate')}
+                  />
+                )}
               />
               <p id="sub-start-hint" className="text-sm text-muted-foreground">
-                {t('subscriptions.startHint')}
+                <span className="block">{t('subscriptions.startHint')}</span>
+                <span className="block">{t('subscriptions.startRecordHint')}</span>
               </p>
               <FieldError id="sub-start-err" message={err.startDate?.message} />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sub-end">{t('subscriptions.endDate')}</Label>
+              <Label htmlFor="sub-end" id="sub-end-label">
+                {t('subscriptions.endDate')}
+              </Label>
               <div className="flex gap-2">
-                <Input
-                  id="sub-end"
-                  type="date"
-                  min={startDate}
-                  aria-invalid={!!err.endDate}
-                  aria-describedby={err.endDate ? 'sub-end-err' : undefined}
-                  className="min-w-0 flex-1"
-                  {...register('endDate')}
+                <Controller
+                  control={control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <DateField
+                      id="sub-end"
+                      value={field.value}
+                      onChange={(v) => field.onChange(v)}
+                      min={startDate}
+                      invalid={!!err.endDate}
+                      describedBy={err.endDate ? 'sub-end-err' : undefined}
+                      labelledBy="sub-end-label"
+                      label={t('subscriptions.endDate')}
+                      className="min-w-0 flex-1"
+                    />
+                  )}
                 />
                 {endDate && (
                   <Button
@@ -242,29 +270,9 @@ export function SubscriptionFormSheet({
               </div>
               <FieldError id="sub-end-err" message={err.endDate?.message} />
             </div>
-
-            {!rule && startDate < today && (
-              <div className="flex items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <Label htmlFor="sub-backfill">{t('subscriptions.backfill')}</Label>
-                  <p className="text-sm text-muted-foreground">{t('subscriptions.backfillHint')}</p>
-                </div>
-                <Controller
-                  control={control}
-                  name="backfill"
-                  render={({ field }) => (
-                    <Switch
-                      id="sub-backfill"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
-                />
-              </div>
-            )}
           </div>
 
-          <div className="flex gap-2 border-t px-4 pt-3 pb-3">
+          <div className="flex gap-2 px-4 pt-3 pb-3">
             <Button
               type="button"
               variant="outline"

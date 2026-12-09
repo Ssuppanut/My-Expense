@@ -30,7 +30,7 @@ export function RecentCard({
           <ChevronRight className="size-4" aria-hidden />
         </Link>
       </div>
-      <ul className="divide-y overflow-hidden rounded-b-xl">
+      <ul className="space-y-1 overflow-hidden rounded-b-xl pb-1">
         {items.map((t) => (
           <TransactionRow
             key={t.id}

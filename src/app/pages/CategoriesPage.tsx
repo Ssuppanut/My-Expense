@@ -25,9 +25,11 @@ import { DeleteCategoryDialog } from '@/components/settings/DeleteCategoryDialog
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { LoadingState } from '@/components/ui/states';
-import { useCategories } from '@/hooks/useData';
-import { reorderCategories, updateCategory } from '@/db/repo';
+import { SAVE_ON_TAP_KEY, useCategories, useSaveOnCategoryTap } from '@/hooks/useData';
+import { reorderCategories, setMeta, updateCategory } from '@/db/repo';
 import type { Category } from '@/db/types';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -65,6 +67,25 @@ function RowActions({
   );
 }
 
+/** Quick add behaviour that depends on categories: save on the category tap. */
+function SaveOnTapRow() {
+  const { t } = useTranslation();
+  const saveOnTap = useSaveOnCategoryTap();
+  return (
+    <Card className="flex items-center justify-between gap-4">
+      <div className="min-w-0 space-y-1">
+        <Label htmlFor="save-on-tap">{t('settings.saveOnTap')}</Label>
+        <p className="text-sm text-muted-foreground">{t('settings.saveOnTapDesc')}</p>
+      </div>
+      <Switch
+        id="save-on-tap"
+        checked={saveOnTap}
+        onCheckedChange={(v) => void setMeta(SAVE_ON_TAP_KEY, v)}
+      />
+    </Card>
+  );
+}
+
 function SortableRow({
   category,
   onEdit,
@@ -90,7 +111,7 @@ function SortableRow({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         'flex items-center gap-2 bg-card py-1.5 pr-2',
-        isDragging && 'relative z-10 shadow-lg',
+        isDragging && 'relative z-10 rounded-lg bg-accent',
       )}
     >
       <button
@@ -172,10 +193,12 @@ export function CategoriesPage() {
         }
       />
 
+      <SaveOnTapRow />
+
       <Card className="overflow-hidden p-0">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={active.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-            <ul className="divide-y">
+            <ul className="space-y-1 py-1">
               {active.map((c) => (
                 <SortableRow
                   key={c.id}
@@ -195,7 +218,7 @@ export function CategoriesPage() {
             {t('categories.archivedSection')}
           </h2>
           <Card className="p-0">
-            <ul className="divide-y">
+            <ul className="space-y-1 py-1">
               {archived.map((c) => (
                 <li key={c.id} className="flex items-center gap-2 py-1.5 pr-2 pl-3 opacity-80">
                   <CategoryIcon icon={c.icon} color={c.color} />

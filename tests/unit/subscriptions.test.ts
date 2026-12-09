@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db/db';
 import {
+  countMissingCharges,
   createRecurringRule,
   deleteTransaction,
+  fillMissingCharges,
   endRecurringRuleToday,
   listCategories,
   pauseRecurringRule,
@@ -15,11 +17,13 @@ import {
   dueGroup,
   initialGeneratedThrough,
   isEnded,
+  missingOccurrences,
   monthlyEquivalent,
   nextDueDate,
   occurrenceDate,
   occurrencesInRange,
   summarize,
+  upcomingInMonth,
 } from '@/lib/subscriptions';
 
 const rule = (over: Partial<RecurringRule> = {}): RecurringRule => ({
@@ -122,10 +126,10 @@ describe('totals', () => {
     expect(dueGroup('2026-12-12', today)).toBe('week');
     expect(dueGroup('2027-01-20', today)).toBe('later');
   });
-  it('sets generatedThrough for a new rule with and without back-fill', () => {
-    expect(initialGeneratedThrough('2026-10-01', today, false)).toBe('2026-12-08');
-    expect(initialGeneratedThrough('2026-10-01', today, true)).toBe('2026-09-30');
-    expect(initialGeneratedThrough('2027-01-15', today, false)).toBe('2027-01-14');
+  it('sets generatedThrough for a new rule to the day before the start date', () => {
+    expect(initialGeneratedThrough('2026-10-01')).toBe('2026-09-30');
+    expect(initialGeneratedThrough('2027-01-15')).toBe('2027-01-14');
+    expect(initialGeneratedThrough('2026-03-01')).toBe('2026-02-28');
   });
 });
 
@@ -151,8 +155,8 @@ describe('generator', () => {
       (t) => t.date,
     );
 
-  it('back-fills from the start date when asked, and is idempotent', async () => {
-    await createRecurringRule(input(), true, at('2026-12-09'));
+  it('records every billing date from a past start date, and is idempotent', async () => {
+    await createRecurringRule(input(), at('2026-12-09'));
     const first = await runSubscriptions(db, at('2026-12-09'));
     expect(first.map((t) => t.date)).toEqual(['2026-10-05', '2026-11-05', '2026-12-05']);
     expect(first[0]).toMatchObject({ title: 'Spotify', amount: 12900, source: 'recurring' });
@@ -162,18 +166,22 @@ describe('generator', () => {
     expect(r!.generatedThrough).toBe('2026-12-09');
   });
 
-  it('without back-fill only records from today on', async () => {
-    await createRecurringRule(input({ startDate: '2026-10-09' }), false, at('2026-12-09'));
+  it('clamps monthly dates and stops at the end date', async () => {
+    await createRecurringRule(
+      input({ startDate: '2026-08-31', endDate: '2026-11-30' }),
+      at('2026-12-09'),
+    );
     expect((await runSubscriptions(db, at('2026-12-09'))).map((t) => t.date)).toEqual([
-      '2026-12-09',
+      '2026-08-31',
+      '2026-09-30',
+      '2026-10-31',
+      '2026-11-30',
     ]);
-    expect((await runSubscriptions(db, at('2027-01-10'))).map((t) => t.date)).toEqual([
-      '2027-01-09',
-    ]);
+    expect(await runSubscriptions(db, at('2027-01-31'))).toEqual([]);
   });
 
   it('never re-creates a deleted transaction', async () => {
-    await createRecurringRule(input(), true, at('2026-12-09'));
+    await createRecurringRule(input(), at('2026-12-09'));
     const created = await runSubscriptions(db, at('2026-12-09'));
     await deleteTransaction(created[1]!.id);
     await runSubscriptions(db, at('2026-12-09'));
@@ -182,7 +190,7 @@ describe('generator', () => {
   });
 
   it('pause then resume does not back-fill missed periods', async () => {
-    const r = await createRecurringRule(input(), false, at('2026-10-01'));
+    const r = await createRecurringRule(input(), at('2026-10-01'));
     await runSubscriptions(db, at('2026-10-06'));
     await pauseRecurringRule(r.id);
     expect(await runSubscriptions(db, at('2026-11-20'))).toEqual([]);
@@ -195,7 +203,7 @@ describe('generator', () => {
   });
 
   it('stops at the end date', async () => {
-    const r = await createRecurringRule(input(), true, at('2026-10-01'));
+    const r = await createRecurringRule(input(), at('2026-10-01'));
     await runSubscriptions(db, at('2026-11-05'));
     await endRecurringRuleToday(r.id, at('2026-11-05'));
     await runSubscriptions(db, at('2027-03-01'));
@@ -206,7 +214,7 @@ describe('generator', () => {
   });
 
   it('editing only changes future occurrences', async () => {
-    const r = await createRecurringRule(input(), true, at('2026-11-10'));
+    const r = await createRecurringRule(input(), at('2026-11-10'));
     await runSubscriptions(db, at('2026-11-10'));
     await updateRecurringRule(r.id, { ...input(), amount: 15900, title: 'Spotify Duo' });
     await runSubscriptions(db, at('2026-12-06'));
@@ -221,7 +229,6 @@ describe('generator', () => {
   it('records yearly bills once a year', async () => {
     await createRecurringRule(
       input({ cycle: 'yearly', startDate: '2024-02-29', amount: 99900 }),
-      true,
       at('2026-12-09'),
     );
     expect((await runSubscriptions(db, at('2026-12-09'))).map((t) => t.date)).toEqual([
@@ -229,5 +236,140 @@ describe('generator', () => {
       '2025-02-28',
       '2026-02-28',
     ]);
+  });
+});
+
+describe('missing occurrences', () => {
+  const today = '2026-12-09';
+  const r = rule({ id: 'm', startDate: '2026-09-15' });
+  const tx = (date: string, recurringId = 'm') => ({ date, recurringId });
+  it('returns nothing when every charge exists', () => {
+    const all = ['2026-09-15', '2026-10-15', '2026-11-15'].map((d) => tx(d));
+    expect(missingOccurrences(r, all, today)).toEqual([]);
+  });
+  it('returns the dates that have no charge', () => {
+    expect(missingOccurrences(r, [tx('2026-10-15')], today)).toEqual(['2026-09-15', '2026-11-15']);
+  });
+  it('ignores charges of other rules and other dates', () => {
+    const others = [tx('2026-09-15', 'other'), tx('2026-09-16')];
+    expect(missingOccurrences(r, others, today)).toEqual([
+      '2026-09-15',
+      '2026-10-15',
+      '2026-11-15',
+    ]);
+  });
+  it('stops at the end date and at today', () => {
+    expect(missingOccurrences({ ...r, endDate: '2026-10-20' }, [], today)).toEqual([
+      '2026-09-15',
+      '2026-10-15',
+    ]);
+    expect(missingOccurrences(r, [], '2026-11-15')).toEqual([
+      '2026-09-15',
+      '2026-10-15',
+      '2026-11-15',
+    ]);
+  });
+  it('clamps short months and handles yearly rules', () => {
+    expect(missingOccurrences({ ...r, startDate: '2026-01-31' }, [], '2026-03-31')).toEqual([
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+    ]);
+    const y = { ...r, cycle: 'yearly' as const, startDate: '2024-02-29' };
+    expect(missingOccurrences(y, [tx('2025-02-28')], today)).toEqual(['2024-02-29', '2026-02-28']);
+  });
+});
+
+describe('upcoming in a month', () => {
+  const today = '2026-12-09';
+  const dates = (rules: RecurringRule[], month: string) =>
+    upcomingInMonth(rules, month, today).map((u) => `${u.rule.id}:${u.date}`);
+  it('lists monthly bills after today in the current month', () => {
+    const rules = [
+      rule({ id: 'a', startDate: '2026-01-05' }), // Dec 5 is past
+      rule({ id: 'b', startDate: '2026-01-20' }),
+      rule({ id: 't', startDate: '2026-01-09' }), // today is already recorded
+    ];
+    expect(dates(rules, '2026-12')).toEqual(['b:2026-12-20']);
+  });
+  it('includes yearly bills only in their month, with the Feb clamp', () => {
+    const y = rule({ id: 'y', cycle: 'yearly', startDate: '2024-02-29' });
+    expect(dates([y], '2027-02')).toEqual(['y:2027-02-28']);
+    expect(dates([y], '2027-03')).toEqual([]);
+    const m = rule({ id: 'm', startDate: '2026-01-31' });
+    expect(dates([m], '2027-02')).toEqual(['m:2027-02-28']);
+  });
+  it('excludes paused and ended rules and respects the end date', () => {
+    const rules = [
+      rule({ id: 'p', status: 'paused', startDate: '2026-01-20' }),
+      rule({ id: 'e', startDate: '2026-01-20', endDate: '2026-11-30' }),
+      rule({ id: 'x', startDate: '2026-01-20', endDate: '2026-12-15' }),
+    ];
+    expect(dates(rules, '2026-12')).toEqual([]);
+  });
+  it('returns nothing for past months', () => {
+    expect(dates([rule({ startDate: '2026-01-20' })], '2026-11')).toEqual([]);
+  });
+});
+
+describe('fill in past charges', () => {
+  let categoryId = '';
+  beforeEach(async () => {
+    db.close();
+    await db.delete();
+    await db.open();
+    categoryId = (await listCategories())[0]!.id;
+  });
+  const at = (iso: string) => new Date(`${iso}T09:00:00`);
+  const oldRule = async (): Promise<RecurringRule> => {
+    // An existing rule from before this change: no charges recorded before today.
+    const r: RecurringRule = rule({
+      id: 'old',
+      categoryId,
+      startDate: '2026-10-14',
+      generatedThrough: '2026-12-08',
+    });
+    await db.recurringRules.add(r);
+    return r;
+  };
+  const charges = async () =>
+    (await db.transactions.where('recurringId').equals('old').sortBy('date')).map((t) => t.date);
+
+  it('creates the missing charges once and never duplicates', async () => {
+    await oldRule();
+    expect(await countMissingCharges('old', at('2026-12-09'))).toBe(2);
+    const created = await fillMissingCharges('old', {}, at('2026-12-09'));
+    expect(created.map((t) => t.date)).toEqual(['2026-10-14', '2026-11-14']);
+    expect(created[0]).toMatchObject({ source: 'recurring', recurringId: 'old', amount: 41900 });
+    expect(await fillMissingCharges('old', {}, at('2026-12-09'))).toEqual([]);
+    expect(await countMissingCharges('old', at('2026-12-09'))).toBe(0);
+    await runSubscriptions(db, at('2026-12-14'));
+    expect(await charges()).toEqual(['2026-10-14', '2026-11-14', '2026-12-14']);
+  });
+
+  it('re-creates a deleted charge only when asked', async () => {
+    await oldRule();
+    const created = await fillMissingCharges('old', {}, at('2026-12-09'));
+    await deleteTransaction(created[0]!.id);
+    await runSubscriptions(db, at('2026-12-10'));
+    expect(await charges()).toEqual(['2026-11-14']);
+    await fillMissingCharges('old', {}, at('2026-12-10'));
+    expect(await charges()).toEqual(['2026-10-14', '2026-11-14']);
+  });
+
+  it('only fills before a date when moving the start date earlier', async () => {
+    await oldRule();
+    await db.recurringRules.update('old', { startDate: '2026-08-14' });
+    const created = await fillMissingCharges('old', { before: '2026-10-14' }, at('2026-12-09'));
+    expect(created.map((t) => t.date)).toEqual(['2026-08-14', '2026-09-14']);
+  });
+
+  it('a resumed rule does not record a filled date again', async () => {
+    await oldRule();
+    await pauseRecurringRule('old');
+    await fillMissingCharges('old', {}, at('2026-12-14'));
+    await resumeRecurringRule('old', at('2026-12-14'));
+    await runSubscriptions(db, at('2026-12-14'));
+    expect(await charges()).toEqual(['2026-10-14', '2026-11-14', '2026-12-14']);
   });
 });

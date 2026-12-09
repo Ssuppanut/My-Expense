@@ -16,7 +16,12 @@ import type {
 } from './types';
 import { newId } from '@/lib/id';
 import { monthRange, todayISO } from '@/lib/dates';
-import { initialGeneratedThrough, resumedGeneratedThrough } from '@/lib/subscriptions';
+import {
+  initialGeneratedThrough,
+  missingOccurrences,
+  resumedGeneratedThrough,
+} from '@/lib/subscriptions';
+import { runSubscriptions } from './subscriptions';
 import { migrateV1Data, type V1Data } from './migrate';
 import { normalizeCategoryName, type CsvRow } from '@/lib/csv';
 import { categoryLookupKeys } from '@/lib/categories';
@@ -159,6 +164,25 @@ export async function listTransactionsInMonth(month: string): Promise<Transactio
   return db.transactions.where('date').between(start, end, true, true).toArray();
 }
 
+/**
+ * Delete every transaction dated in `month` (first and last day inclusive), recorded bill
+ * charges included, in one Dexie transaction. Bill rules are not touched; the generator only
+ * moves forward, so a deleted charge is not re-created. Returns the deleted rows for Undo.
+ */
+export async function deleteMonth(month: string): Promise<Transaction[]> {
+  const { start, end } = monthRange(month);
+  return db.transaction('rw', db.transactions, async () => {
+    const rows = await db.transactions.where('date').between(start, end, true, true).toArray();
+    await db.transactions.bulkDelete(rows.map((r) => r.id));
+    return rows;
+  });
+}
+
+/** Put back rows removed by deleteMonth, with the same ids. */
+export async function restoreTransactions(rows: Transaction[]): Promise<void> {
+  await db.transactions.bulkPut(rows);
+}
+
 /* ---------- Subscriptions (recurring rules) ---------- */
 
 export async function listRecurringRules(): Promise<RecurringRule[]> {
@@ -171,12 +195,11 @@ export type RuleInput = Pick<
 >;
 
 /**
- * Create a subscription. With `backfill` off, billing dates before today are not recorded;
- * with it on, every billing date from the start date is recorded on the next run.
+ * Create a subscription. Every billing date from the start date is recorded on the next
+ * generator run, so a start date in the past means the charges since then exist.
  */
 export async function createRecurringRule(
   input: RuleInput,
-  backfill: boolean,
   now: Date = new Date(),
 ): Promise<RecurringRule> {
   const stamp = now.toISOString();
@@ -184,12 +207,62 @@ export async function createRecurringRule(
     ...cleanRuleInput(input),
     id: newId(),
     status: 'active',
-    generatedThrough: initialGeneratedThrough(input.startDate, todayISO(now), backfill),
+    generatedThrough: initialGeneratedThrough(input.startDate),
     createdAt: stamp,
     updatedAt: stamp,
   };
   await db.recurringRules.add(rule);
   return rule;
+}
+
+async function missingFor(rule: RecurringRule, today: string, before?: string) {
+  const existing = await db.transactions.where('recurringId').equals(rule.id).toArray();
+  const dates = missingOccurrences(rule, existing, today);
+  return before ? dates.filter((d) => d < before) : dates;
+}
+
+/** How many past charges "Fill in past charges" would create. */
+export async function countMissingCharges(id: ID, now: Date = new Date()): Promise<number> {
+  const rule = await db.recurringRules.get(id);
+  return rule ? (await missingFor(rule, todayISO(now))).length : 0;
+}
+
+/**
+ * Record every billing date from the start date up to today (or the end date) that has no
+ * transaction yet. Never duplicates a recurringId and date. With `before`, only dates before it
+ * are filled (used after moving the start date earlier). Runs in one Dexie transaction.
+ */
+export async function fillMissingCharges(
+  id: ID,
+  opts: { before?: string } = {},
+  now: Date = new Date(),
+): Promise<Transaction[]> {
+  return db.transaction('rw', [db.recurringRules, db.transactions], async () => {
+    const rule = await db.recurringRules.get(id);
+    if (!rule) return [];
+    const today = todayISO(now);
+    const stamp = now.toISOString();
+    const created = (await missingFor(rule, today, opts.before)).map((date) =>
+      buildTransaction(
+        {
+          amount: rule.amount,
+          categoryId: rule.categoryId,
+          date,
+          title: rule.title,
+          source: 'recurring',
+          recurringId: rule.id,
+        },
+        stamp,
+      ),
+    );
+    if (created.length) await db.transactions.bulkAdd(created);
+    // The generator must not record these dates again later (for example after a resume).
+    const last = created.at(-1)?.date;
+    if (last && last > rule.generatedThrough) {
+      await db.recurringRules.update(id, { generatedThrough: last });
+    }
+    return created;
+  });
 }
 
 /** Edit a subscription. Only future billing dates change; recorded transactions stay. */
@@ -274,7 +347,9 @@ export async function loadSampleData(now: Date = new Date()): Promise<number> {
     await db.transactions.bulkAdd(tx);
     await db.recurringRules.bulkAdd(rules);
   });
-  return tx.length;
+  // Sample bills start in the past: let the generator record their past charges.
+  const charges = await runSubscriptions(db, now);
+  return tx.length + charges.length;
 }
 
 export interface Backup {

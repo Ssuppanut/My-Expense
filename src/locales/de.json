@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "Ausgabenübersicht",
     "skipToContent": "Zum Inhalt springen"
   },
   "nav": {
@@ -24,17 +23,16 @@
     "back": "Zurück",
     "add": "Hinzufügen",
     "seeAll": "Alle anzeigen",
-    "showLess": "Weniger anzeigen",
     "today": "Heute",
     "yesterday": "Gestern",
     "pickDate": "Datum wählen",
-    "options": "Optionen",
     "optionsFor": "Optionen für {{name}}",
     "editItem": "{{name}} bearbeiten",
     "deleteItem": "{{name}} löschen",
     "notFound": "Seite nicht gefunden",
     "goHome": "Zur Übersicht",
-    "archived": "Archiviert"
+    "archived": "Archiviert",
+    "done": "Fertig"
   },
   "month": {
     "prev": "Vorheriger Monat",
@@ -110,27 +108,34 @@
     "count_other": "{{count}} Ausgaben",
     "summary": "{{count}} · gesamt {{total}}",
     "rowLabel": "{{title}}, {{category}}, {{amount}}",
-    "searchLabel": "Nach Bezeichnung oder Kategorie suchen"
+    "searchLabel": "Nach Bezeichnung oder Kategorie suchen",
+    "upcomingTitle": "Diesen Monat noch fällig",
+    "upcomingNote": "Noch nicht erfasst und nicht in den Summen enthalten.",
+    "billsEmptyTitle": "Keine Abos in diesem Monat",
+    "billsEmptyDesc": "Abos werden am Fälligkeitstag automatisch erfasst. Du verwaltest sie im Tab Abos.",
+    "openBills": "Abos öffnen",
+    "clearMonth": "Diesen Monat leeren",
+    "clearMonthTitle": "Alle Daten für {{month}} löschen?",
+    "clearMonthDesc_one": "{{count}} Ausgabe mit insgesamt {{total}} wird gelöscht. Abos und Kategorien bleiben erhalten.",
+    "clearMonthDesc_other": "{{count}} Ausgaben mit insgesamt {{total}} werden gelöscht. Abos und Kategorien bleiben erhalten.",
+    "monthCleared_one": "{{count}} Ausgabe gelöscht",
+    "monthCleared_other": "{{count}} Ausgaben gelöscht"
   },
   "settings": {
     "title": "Einstellungen",
     "language": "Sprache",
     "languageEnglish": "Language",
     "currency": "Währung",
-    "currencyHelp": "Eine andere Währung ändert nur die Anzeige der Beträge. Vorhandene Beträge werden nicht umgerechnet.",
     "auto": "Automatisch (Gerät)",
     "autoResolves": "Aktuell: {{value}}",
     "pickLanguage": "Sprache wählen",
     "pickCurrency": "Währung wählen",
-    "appearance": "Darstellung",
     "theme": "Design",
     "light": "Hell",
     "dark": "Dunkel",
     "system": "System",
-    "quickAdd": "Erfassung",
     "saveOnTap": "Beim Antippen einer Kategorie speichern",
     "saveOnTapDesc": "Nach Eingabe des Betrags genügt ein Tippen auf die Kategorie zum Speichern.",
-    "manage": "Verwalten",
     "categories": "Kategorien",
     "categoriesDesc": "Kategorien hinzufügen, bearbeiten und sortieren",
     "data": "Daten",
@@ -192,7 +197,6 @@
     "csvPreview": "Vorschau",
     "csvFound_one": "{{count}} Ausgabe gefunden. Die ersten 10 Zeilen werden angezeigt.",
     "csvFound_other": "{{count}} Ausgaben gefunden. Die ersten 10 Zeilen werden angezeigt.",
-    "csvNewCategories": "Neue Kategorien: {{list}}",
     "csvErrors_one": "{{count}} ungültige Zeile wird übersprungen",
     "csvErrors_other": "{{count}} ungültige Zeilen werden übersprungen",
     "csvImportConfirm_one": "{{count}} Ausgabe importieren",
@@ -279,17 +283,26 @@
     "startHint": "Das Abo wiederholt sich an diesem Tag im Monat (bei jährlichen Abos auch in diesem Monat).",
     "endDate": "Enddatum (optional)",
     "clearEndDate": "Enddatum entfernen",
-    "backfill": "Vergangene Abbuchungen ab Startdatum erfassen",
-    "backfillHint": "Wenn aus, werden nur Abbuchungen ab heute erfasst.",
     "amountInvalid": "Gib einen Betrag über 0 und bis 999.999.999 ein",
     "categoryRequired": "Wähle eine Kategorie",
     "dateInvalid": "Gib ein gültiges Datum ein",
-    "endBeforeStart": "Das Enddatum darf nicht vor der ersten Abbuchung liegen"
+    "endBeforeStart": "Das Enddatum darf nicht vor der ersten Abbuchung liegen",
+    "startRecordHint": "Abbuchungen werden ab diesem Datum erfasst. Um mit der nächsten Abbuchung zu beginnen, wähle das nächste Abbuchungsdatum.",
+    "fillPast": "Frühere Abbuchungen ergänzen",
+    "fillTitle": "Frühere Abbuchungen ergänzen?",
+    "fillDesc_one": "Es wird {{count}} fehlende Abbuchung vom ersten Abbuchungsdatum bis heute erfasst. Dabei kann auch eine absichtlich gelöschte Abbuchung neu entstehen.",
+    "fillDesc_other": "Es werden {{count}} fehlende Abbuchungen vom ersten Abbuchungsdatum bis heute erfasst. Dabei kann auch eine absichtlich gelöschte Abbuchung neu entstehen.",
+    "fillConfirm": "Ergänzen",
+    "fillNone": "Es fehlen keine früheren Abbuchungen"
   },
   "sampleBills": {
     "streaming": "Video-Streaming",
     "phone": "Handyvertrag",
     "gym": "Fitnessstudio",
     "insurance": "Krankenzusatzversicherung"
+  },
+  "calendar": {
+    "label": "Kalender",
+    "chooseMonthYear": "Monat und Jahr wählen"
   }
 }

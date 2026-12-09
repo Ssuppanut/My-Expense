@@ -99,7 +99,7 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 67. **Ended** means the end date is before today, or no billing date is left up to the end date. "End today" sets the end date to today, so a bill due today is still recorded and the rule moves to Ended.
 68. **Rows** show the name (or the category name), the amount, the cycle badge and the due date with a relative countdown from `Intl.RelativeTimeFormat`. The visible switch pauses and resumes; the menu has Edit, Pause or Resume, End today and Delete. Ended rows have no switch. Tapping the row opens Edit. There is no swipe on this list, so it cannot conflict with the switch.
 69. **Delete** asks for confirmation and also offers Undo; transactions already recorded are kept.
-70. **The form** uses a text field with the currency symbol for the amount (so it works with any decimal separator), a select for the category, and native date inputs. The back-fill switch only appears when creating a bill whose start date is before today. After saving, the generator runs at once, so a bill due today, or back-filled bills, appear immediately.
+70. **The form** uses a text field with the currency symbol for the amount (so it works with any decimal separator), a select for the category, and native date inputs. (Changed in item 83: the back-fill switch is gone.) After saving, the generator runs at once, so a bill due today, or back-filled bills, appear immediately.
 71. **"Bills only" filter** on the transactions list is kept in the URL as `rec=1`, like the other filters.
 
 ### Vercel
@@ -108,7 +108,44 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 
 ### Tests, sample data and performance
 
-73. **Sample bills.** "Load sample data" also adds 4 bills with localized names: a monthly bill due in 3 days, a monthly bill that ends in 2 months, a paused monthly bill and a yearly bill due in about 2 months. Their `generatedThrough` is today, because the sample expenses already cover the past.
+73. **Sample bills.** "Load sample data" also adds 4 bills with localized names: a monthly bill due in 3 days, a monthly bill that ends in 2 months, a paused monthly bill and a yearly bill due in about 2 months. (Changed in item 85: they now record their past charges.)
 74. **The end to end test runs on a German device at 375 px** and ends by switching both settings back to Auto. Its last check confirms that amounts are never converted: the ¥1,490 bill recorded on the Japanese screen shows as 1.490 € once the currency is back on Auto (euro).
 75. **A test checks every literal `t('...')` key in the source** against `en.json`, in addition to the test that compares all locale files with `en.json`. Together they catch a key that reaches the code but not the translations.
 76. **i18next has its own chunk** so the main chunk stays under the 750 kB warning limit, and the Bills form (react-hook-form and zod) loads only when it is first opened. Lighthouse mobile after these changes: Performance 93 to 99 on `/`, `/transactions`, `/subscriptions` and `/settings` (first cold runs can dip to the high 80s; reruns are stable above 90), Accessibility 100 and Best Practices 100. Lighthouse clears storage, so it measures empty screens; an axe scan of every screen with sample data, in light and dark mode, found no issues.
+
+## Change 03
+
+### Borders, Settings and the save on tap toggle
+
+77. **Surfaces instead of borders.** In light mode the page is a light grey (`oklch(0.968 0 0)`) and cards are white; in dark mode the page is darker (`oklch(0.13 0 0)`) than cards (`oklch(0.2 0 0)`). Rows inside a card are separated by 4 px of space. Sticky day headers on Transactions now sit on the page colour, and each day's rows are their own card. The theme colour in the browser chrome follows the page colour.
+78. **Overlays keep a shadow, not a border.** Popovers, menus and dialogs float above the page, so they keep a soft shadow to stay distinct; their 1 px border is gone. Bottom sheets use the card colour. Chart tooltips use a shadow instead of a border. Form controls (input, select, outline button, switch, the category filter trigger) keep their borders.
+79. **Selected option tiles are filled with the primary colour** (theme, cycle, date chips, category grid, icon picker, the Bills only chip). Unselected tiles have a light grey fill or none.
+80. **Theme row.** The segmented control sits under the "Theme" label inside the same row, so the three labels fit at 375 px in all 10 languages; a long label wraps to two lines instead of being cut.
+81. **Unused translation keys removed** from all 10 files: `settings.currencyHelp`, `settings.quickAdd`, `settings.manage`, `settings.appearance`, `subscriptions.backfill`, `subscriptions.backfillHint`, and four keys that were already unused (`app.name`, `common.showLess`, `common.options`, `data.csvNewCategories`).
+82. **Save on category tap** sits in its own card above the category list, because it only makes sense together with the categories.
+
+### Bills in the Transactions list
+
+83. **Charges always start at the start date.** A new bill gets `generatedThrough` = the day before its start date, and the generator runs right after saving, so a start date in the past records every billing date up to today. The hint under the start date says how to start from the next bill instead.
+84. **Fill in past charges** is in every bill's menu (active, paused and ended). It counts the billing dates from the start date up to today (or the end date) that have no transaction with that bill's id and date; with nothing missing it shows a toast instead of the dialog. It ignores pauses, because pauses are not logged, and it can re-create a charge that was deleted on purpose, which the dialog says. After filling, `generatedThrough` moves to the last filled date so the generator never records the same date again (for example after a resume).
+85. **Moving the start date earlier** while editing fills only the dates before the old start date. Dates on or after the old start date were already handled by the generator, and a charge the user deleted there must not come back silently. Moving the start date later never deletes recorded charges. Sample bills now use the same rule as new bills, and "Load sample data" runs the generator, so Bills only has data in previous months. The paused sample bill records nothing.
+86. **No data migration for existing bills.** Bills created before this change keep their `generatedThrough`; the user runs "Fill in past charges" if they want the older charges.
+87. **Coming up this month** appears only with Bills only on. It lists the billing dates of active, not ended bills after today in the shown month, also filtered by the category filter and the search. The rows are links to the Bills tab, shown on a lighter surface in muted text, and never count in any total. A bill due today is not listed there because the generator has already recorded it.
+88. **Bills only empty state** (nothing recorded and nothing coming up) explains that bills are recorded on their due date and links to the Bills tab. With a category filter or search active, the usual "no items match" state with Clear filters shows instead.
+
+### Clear a month
+
+89. **"Clear this month"** is a red text button centred under the list. It is shown whenever the month has loaded, even under an empty state, and is disabled when the month has no transactions. The modal shows the count and the total of the expenses being deleted. Radix AlertDialog puts the initial focus on Cancel. On mobile the buttons stack with Delete on top (the existing dialog layout). Undo stays for 10 seconds and puts back the same rows with the same ids.
+90. **Dark mode destructive buttons** use a darker red fill (`oklch(0.5 0.2 27)`) so white text keeps a 4.5:1 contrast; the light red stays for destructive text.
+
+### Bottom sheets and the desktop calendar
+
+91. **`useIsDesktop`** uses `matchMedia('(min-width: 768px)')` through `useSyncExternalStore`, so the first render already has the right value. Server rendering (not used) would see mobile.
+92. **`ResponsiveMenu` takes a list of actions** (label, icon, destructive) instead of child elements, so one definition renders both the desktop menu and the mobile sheet. In the sheet an action runs after the sheet's close animation ends (with a 450 ms fallback), so a confirm dialog never fights the sheet for focus.
+93. **Desktop menus are not modal** and render inside `<main>`. A modal Radix menu hides the rest of the page with `aria-hidden` while open, which axe reports; keyboard focus still moves into the menu and Escape closes it.
+94. **The mobile category filter applies each checkbox at once**, like the desktop list; Done closes the sheet and Clear empties the selection. The month picker keeps its year stepper and month grid in the sheet, with 48 px buttons.
+95. **Language and currency pickers** were already bottom sheets on every screen size and stay that way. The bill form's category field is a `NativeSelect` and stays native.
+96. **The desktop calendar renders in place, not in a portal**, so it works inside the quick add and bill sheets (their focus trap and pointer handling only allow elements inside them). Its buttons are `type="button"` so they never submit the bill form.
+97. **Calendar details.** Weekday names come from `Intl.DateTimeFormat`; when a language's short names are longer than 3 characters (Thai, French, Portuguese) the narrow names are shown, and the full name stays the accessible column name. The first day of the week comes from `Intl.Locale` week info, with a CLDR region table for browsers without it. Days outside the shown month are visible in muted text and can be picked. Home and End move to the start and end of the week, in addition to the keys in the spec. When it opens, focus goes to the selected day (or today).
+98. **The quick add date chip on desktop** opens the calendar with `max` = today. The bill end date uses `min` = start date. The field shows the date with `formatDay` in the active locale, so Thai shows Buddhist Era years.
+99. **Lighthouse mobile after Change 03:** Performance 90 to 96 on `/`, 92 to 94 on `/transactions`, 93 to 94 on `/subscriptions`, 98 to 99 on `/settings`; Accessibility and Best Practices 100. The same Lighthouse run on the previous main build scored 93 and 95 on `/`, so the spread is measurement noise; the main chunk is slightly smaller than before. axe found no issues on every screen with sample data, the bottom sheets, desktop menus, the clear month modal and the desktop calendar, in light and dark mode, in English, German and Thai at 375 px and in English at 1280 px.

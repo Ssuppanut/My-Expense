@@ -144,7 +144,7 @@ export function DataPage() {
 
       <Card className="p-0">
         <CardTitle className="px-4 pt-3">{t('data.backup')}</CardTitle>
-        <ul className="divide-y">
+        <ul className="space-y-1 py-1">
           <ActionRow
             icon={FileJson}
             title={t('data.exportJson')}
@@ -164,7 +164,7 @@ export function DataPage() {
 
       <Card className="p-0">
         <CardTitle className="px-4 pt-3">{t('data.csv')}</CardTitle>
-        <ul className="divide-y">
+        <ul className="space-y-1 py-1">
           <ActionRow
             icon={FileSpreadsheet}
             title={t('data.exportCsv')}
@@ -182,7 +182,7 @@ export function DataPage() {
         </ul>
       </Card>
 
-      <Card className="border-destructive/40 p-0">
+      <Card className="p-0">
         <CardTitle className="px-4 pt-3 text-destructive">{t('data.danger')}</CardTitle>
         <ul>
           <ActionRow
@@ -263,7 +263,7 @@ export function DataPage() {
           </DialogHeader>
           {csvPreview && (
             <>
-              <div className="max-h-72 overflow-auto rounded-lg border">
+              <div className="max-h-72 overflow-auto rounded-lg bg-muted/40">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-muted">
                     <tr>
@@ -281,7 +281,7 @@ export function DataPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y">
+                  <tbody className="[&_tr:nth-child(even)]:bg-muted/60">
                     {csvPreview.rows.slice(0, 10).map((r) => (
                       <tr key={r.line}>
                         <td className="px-2 py-1.5 whitespace-nowrap tabular">{r.date}</td>

@@ -220,7 +220,7 @@ export function QuickAddSheet({
                         }
                         setTitleFocused(false);
                       }}
-                      className="max-w-56 truncate rounded-full border px-3 py-1.5 text-sm hover:bg-accent"
+                      className="max-w-56 truncate rounded-full bg-secondary px-3 py-1.5 text-sm hover:bg-accent"
                     >
                       {sg.title}
                     </button>
@@ -236,7 +236,7 @@ export function QuickAddSheet({
                 type="button"
                 onClick={() => setPickCategory(true)}
                 aria-label={t('quickAdd.changeCategory', { name: selectedCategory.name })}
-                className="inline-flex max-w-full items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-medium hover:bg-accent"
+                className="inline-flex max-w-full items-center gap-2 rounded-full bg-secondary py-1 pr-3 pl-1 text-sm font-medium hover:bg-accent"
               >
                 <CategoryIcon
                   icon={selectedCategory.icon}

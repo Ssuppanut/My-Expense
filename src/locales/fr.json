@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "Résumé des dépenses",
     "skipToContent": "Aller au contenu"
   },
   "nav": {
@@ -24,17 +23,16 @@
     "back": "Retour",
     "add": "Ajouter",
     "seeAll": "Tout voir",
-    "showLess": "Voir moins",
     "today": "Aujourd'hui",
     "yesterday": "Hier",
     "pickDate": "Choisir une date",
-    "options": "Options",
     "optionsFor": "Options pour {{name}}",
     "editItem": "Modifier {{name}}",
     "deleteItem": "Supprimer {{name}}",
     "notFound": "Page introuvable",
     "goHome": "Retour au résumé",
-    "archived": "Archivée"
+    "archived": "Archivée",
+    "done": "Terminé"
   },
   "month": {
     "prev": "Mois précédent",
@@ -112,27 +110,36 @@
     "count_other": "{{count}} dépenses",
     "summary": "{{count}} · total {{total}}",
     "rowLabel": "{{title}}, {{category}}, {{amount}}",
-    "searchLabel": "Rechercher par nom de dépense ou catégorie"
+    "searchLabel": "Rechercher par nom de dépense ou catégorie",
+    "upcomingTitle": "À venir ce mois-ci",
+    "upcomingNote": "Pas encore enregistrées et non comptées dans les totaux.",
+    "billsEmptyTitle": "Aucune facture ce mois-ci",
+    "billsEmptyDesc": "Les factures sont enregistrées automatiquement à leur date d'échéance. Ajoutez-les et gérez-les dans l'onglet Factures.",
+    "openBills": "Ouvrir Factures",
+    "clearMonth": "Effacer ce mois",
+    "clearMonthTitle": "Supprimer toutes les données de {{month}} ?",
+    "clearMonthDesc_one": "{{count}} dépense pour un total de {{total}} sera supprimée. Les factures (abonnements) et les catégories sont conservées.",
+    "clearMonthDesc_many": "{{count}} dépenses pour un total de {{total}} seront supprimées. Les factures (abonnements) et les catégories sont conservées.",
+    "clearMonthDesc_other": "{{count}} dépenses pour un total de {{total}} seront supprimées. Les factures (abonnements) et les catégories sont conservées.",
+    "monthCleared_one": "{{count}} dépense supprimée",
+    "monthCleared_many": "{{count}} dépenses supprimées",
+    "monthCleared_other": "{{count}} dépenses supprimées"
   },
   "settings": {
     "title": "Réglages",
     "language": "Langue",
     "languageEnglish": "Language",
     "currency": "Devise",
-    "currencyHelp": "Changer de devise modifie uniquement l'affichage des montants. Les montants existants ne sont pas convertis.",
     "auto": "Automatique (appareil)",
     "autoResolves": "Actuellement : {{value}}",
     "pickLanguage": "Choisir la langue",
     "pickCurrency": "Choisir la devise",
-    "appearance": "Apparence",
     "theme": "Thème",
     "light": "Clair",
     "dark": "Sombre",
     "system": "Système",
-    "quickAdd": "Saisie",
     "saveOnTap": "Enregistrer en touchant une catégorie",
     "saveOnTapDesc": "Après avoir saisi le montant, touchez une catégorie pour enregistrer immédiatement.",
-    "manage": "Gérer",
     "categories": "Catégories",
     "categoriesDesc": "Ajouter, modifier et réordonner les catégories",
     "data": "Données",
@@ -197,7 +204,6 @@
     "csvFound_one": "{{count}} dépense trouvée. Affichage des 10 premières lignes.",
     "csvFound_many": "{{count}} dépenses trouvées. Affichage des 10 premières lignes.",
     "csvFound_other": "{{count}} dépenses trouvées. Affichage des 10 premières lignes.",
-    "csvNewCategories": "Nouvelles catégories : {{list}}",
     "csvErrors_one": "{{count}} ligne non valide sera ignorée",
     "csvErrors_many": "{{count}} lignes non valides seront ignorées",
     "csvErrors_other": "{{count}} lignes non valides seront ignorées",
@@ -288,17 +294,27 @@
     "startHint": "La facture revient ce jour du mois (et ce mois-ci pour une facture annuelle).",
     "endDate": "Date de fin (facultatif)",
     "clearEndDate": "Effacer la date de fin",
-    "backfill": "Enregistrer les échéances passées depuis la date de début",
-    "backfillHint": "Si désactivé, seules les échéances à partir d'aujourd'hui sont enregistrées.",
     "amountInvalid": "Saisissez un montant supérieur à 0 et jusqu'à 999 999 999",
     "categoryRequired": "Choisissez une catégorie",
     "dateInvalid": "Saisissez une date valide",
-    "endBeforeStart": "La date de fin doit être égale ou postérieure à la première échéance"
+    "endBeforeStart": "La date de fin doit être égale ou postérieure à la première échéance",
+    "startRecordHint": "Les prélèvements sont enregistrés à partir de cette date. Pour commencer à la prochaine facture, choisissez la prochaine date de prélèvement.",
+    "fillPast": "Compléter les prélèvements passés",
+    "fillTitle": "Compléter les prélèvements passés ?",
+    "fillDesc_one": "{{count}} prélèvement manquant sera enregistré, de la première date de prélèvement jusqu'à aujourd'hui. Un prélèvement supprimé volontairement peut aussi être recréé.",
+    "fillDesc_many": "{{count}} prélèvements manquants seront enregistrés, de la première date de prélèvement jusqu'à aujourd'hui. Un prélèvement supprimé volontairement peut aussi être recréé.",
+    "fillDesc_other": "{{count}} prélèvements manquants seront enregistrés, de la première date de prélèvement jusqu'à aujourd'hui. Un prélèvement supprimé volontairement peut aussi être recréé.",
+    "fillConfirm": "Compléter",
+    "fillNone": "Aucun prélèvement passé ne manque"
   },
   "sampleBills": {
     "streaming": "Streaming vidéo",
     "phone": "Forfait mobile",
     "gym": "Salle de sport",
     "insurance": "Assurance santé"
+  },
+  "calendar": {
+    "label": "Calendrier",
+    "chooseMonthYear": "Choisir le mois et l'année"
   }
 }

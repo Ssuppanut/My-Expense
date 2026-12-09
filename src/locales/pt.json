@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "Resumo de gastos",
     "skipToContent": "Pular para o conteúdo"
   },
   "nav": {
@@ -24,17 +23,16 @@
     "back": "Voltar",
     "add": "Adicionar",
     "seeAll": "Ver tudo",
-    "showLess": "Ver menos",
     "today": "Hoje",
     "yesterday": "Ontem",
     "pickDate": "Escolher data",
-    "options": "Opções",
     "optionsFor": "Opções de {{name}}",
     "editItem": "Editar {{name}}",
     "deleteItem": "Excluir {{name}}",
     "notFound": "Página não encontrada",
     "goHome": "Voltar ao resumo",
-    "archived": "Arquivada"
+    "archived": "Arquivada",
+    "done": "Concluir"
   },
   "month": {
     "prev": "Mês anterior",
@@ -112,27 +110,36 @@
     "count_other": "{{count}} gastos",
     "summary": "{{count}} · total {{total}}",
     "rowLabel": "{{title}}, {{category}}, {{amount}}",
-    "searchLabel": "Buscar por nome do item ou categoria"
+    "searchLabel": "Buscar por nome do item ou categoria",
+    "upcomingTitle": "Ainda neste mês",
+    "upcomingNote": "Ainda não registradas e fora dos totais.",
+    "billsEmptyTitle": "Nenhuma conta neste mês",
+    "billsEmptyDesc": "As contas são registradas automaticamente no vencimento. Adicione e gerencie na aba Contas.",
+    "openBills": "Abrir Contas",
+    "clearMonth": "Limpar este mês",
+    "clearMonthTitle": "Excluir todos os dados de {{month}}?",
+    "clearMonthDesc_one": "{{count}} gasto no total de {{total}} será excluído. As contas (assinaturas) e as categorias são mantidas.",
+    "clearMonthDesc_many": "{{count}} gastos no total de {{total}} serão excluídos. As contas (assinaturas) e as categorias são mantidas.",
+    "clearMonthDesc_other": "{{count}} gastos no total de {{total}} serão excluídos. As contas (assinaturas) e as categorias são mantidas.",
+    "monthCleared_one": "{{count}} gasto excluído",
+    "monthCleared_many": "{{count}} gastos excluídos",
+    "monthCleared_other": "{{count}} gastos excluídos"
   },
   "settings": {
     "title": "Ajustes",
     "language": "Idioma",
     "languageEnglish": "Language",
     "currency": "Moeda",
-    "currencyHelp": "Mudar a moeda altera apenas a forma como os valores aparecem. Os valores existentes não são convertidos.",
     "auto": "Automático (dispositivo)",
     "autoResolves": "Agora: {{value}}",
     "pickLanguage": "Escolher idioma",
     "pickCurrency": "Escolher moeda",
-    "appearance": "Aparência",
     "theme": "Tema",
     "light": "Claro",
     "dark": "Escuro",
     "system": "Sistema",
-    "quickAdd": "Registro",
     "saveOnTap": "Salvar ao tocar em uma categoria",
     "saveOnTapDesc": "Depois de digitar o valor, toque em uma categoria para salvar na hora.",
-    "manage": "Gerenciar",
     "categories": "Categorias",
     "categoriesDesc": "Adicionar, editar e reordenar categorias",
     "data": "Dados",
@@ -197,7 +204,6 @@
     "csvFound_one": "{{count}} gasto encontrado. Mostrando as 10 primeiras linhas.",
     "csvFound_many": "{{count}} gastos encontrados. Mostrando as 10 primeiras linhas.",
     "csvFound_other": "{{count}} gastos encontrados. Mostrando as 10 primeiras linhas.",
-    "csvNewCategories": "Novas categorias: {{list}}",
     "csvErrors_one": "{{count}} linha inválida será ignorada",
     "csvErrors_many": "{{count}} linhas inválidas serão ignoradas",
     "csvErrors_other": "{{count}} linhas inválidas serão ignoradas",
@@ -288,17 +294,27 @@
     "startHint": "A conta se repete neste dia do mês (e neste mês, se for anual).",
     "endDate": "Data de término (opcional)",
     "clearEndDate": "Limpar data de término",
-    "backfill": "Registrar contas passadas desde a data de início",
-    "backfillHint": "Se desligado, só as contas a partir de hoje são registradas.",
     "amountInvalid": "Informe um valor maior que 0 e até 999.999.999",
     "categoryRequired": "Escolha uma categoria",
     "dateInvalid": "Informe uma data válida",
-    "endBeforeStart": "A data de término deve ser igual ou posterior ao primeiro vencimento"
+    "endBeforeStart": "A data de término deve ser igual ou posterior ao primeiro vencimento",
+    "startRecordHint": "As cobranças são registradas a partir desta data. Para começar na próxima conta, escolha a próxima data de cobrança.",
+    "fillPast": "Preencher cobranças anteriores",
+    "fillTitle": "Preencher cobranças anteriores?",
+    "fillDesc_one": "Será registrada {{count}} cobrança que falta, da primeira data de cobrança até hoje. Uma cobrança excluída de propósito também pode ser recriada.",
+    "fillDesc_many": "Serão registradas {{count}} cobranças que faltam, da primeira data de cobrança até hoje. Uma cobrança excluída de propósito também pode ser recriada.",
+    "fillDesc_other": "Serão registradas {{count}} cobranças que faltam, da primeira data de cobrança até hoje. Uma cobrança excluída de propósito também pode ser recriada.",
+    "fillConfirm": "Preencher",
+    "fillNone": "Nenhuma cobrança anterior está faltando"
   },
   "sampleBills": {
     "streaming": "Streaming de vídeo",
     "phone": "Plano de celular",
     "gym": "Academia",
     "insurance": "Plano de saúde"
+  },
+  "calendar": {
+    "label": "Calendário",
+    "chooseMonthYear": "Escolher mês e ano"
   }
 }

@@ -15,7 +15,7 @@ test('load sample data, quick add an expense, then undo it', async ({ page }) =>
   expect(before).toBeGreaterThan(0);
 
   // Quick add: amount + one category tap saves immediately.
-  await page.getByRole('button', { name: 'เพิ่มรายจ่าย' }).click();
+  await page.getByRole('button', { name: 'เพิ่มรายจ่าย', exact: true }).click();
   const keypad = page.getByRole('group', { name: 'แป้นตัวเลข' });
   for (const key of ['1', '2', '3'])
     await keypad.getByRole('button', { name: key, exact: true }).click();
