@@ -101,3 +101,7 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 69. **Delete** asks for confirmation and also offers Undo; transactions already recorded are kept.
 70. **The form** uses a text field with the currency symbol for the amount (so it works with any decimal separator), a select for the category, and native date inputs. The back-fill switch only appears when creating a bill whose start date is before today. After saving, the generator runs at once, so a bill due today, or back-filled bills, appear immediately.
 71. **"Bills only" filter** on the transactions list is kept in the URL as `rec=1`, like the other filters.
+
+### Vercel
+
+72. **`vercel.json` is kept as it was.** Its rewrite sends every path without a dot to `/index.html` (`/`, `/transactions`, `/subscriptions`, `/settings/...`). Paths with a file extension are never rewritten, so `/assets/*` (including the language chunks such as `assets/de-*.js`), `/sw.js`, `/registerSW.js`, `/workbox-*.js`, `/manifest.webmanifest` and the icons are served as files. This is stricter than the plain `/(.*)` example: a missing asset returns 404 instead of the HTML page, so the service worker never caches HTML under a script URL. The output directory is `dist`. No Vercel settings were changed.
