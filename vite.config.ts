@@ -38,6 +38,10 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    // Main chunk is React, React Router and Dexie; charts and settings pages are split out.
+    chunkSizeWarningLimit: 750,
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

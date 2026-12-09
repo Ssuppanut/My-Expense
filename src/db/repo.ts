@@ -1,0 +1,298 @@
+import { db, SCHEMA_VERSION } from './db';
+import { defaultCategories, generateSampleData } from './seed';
+import type { Budget, Category, ID, MetaEntry, RecurringRule, Transaction } from './types';
+import { newId } from '@/lib/id';
+import { monthRange } from '@/lib/dates';
+import { normalizeCategoryName, type CsvRow } from '@/lib/csv';
+import { CATEGORY_COLORS_FOR_IMPORT } from './importColors';
+
+const nowISO = () => new Date().toISOString();
+
+/* ---------- Categories ---------- */
+
+export async function listCategories(includeArchived = true): Promise<Category[]> {
+  const all = await db.categories.orderBy('order').toArray();
+  return includeArchived ? all : all.filter((c) => !c.archived);
+}
+
+export async function addCategory(
+  input: Pick<Category, 'name' | 'icon' | 'color'>,
+): Promise<Category> {
+  const last = await db.categories.orderBy('order').last();
+  const cat: Category = {
+    ...input,
+    id: newId(),
+    order: (last?.order ?? -1) + 1,
+    archived: false,
+    createdAt: nowISO(),
+  };
+  await db.categories.add(cat);
+  return cat;
+}
+
+export async function updateCategory(
+  id: ID,
+  patch: Partial<Pick<Category, 'name' | 'icon' | 'color' | 'archived'>>,
+): Promise<void> {
+  if (patch.archived) await assertAnotherActive(id);
+  await db.categories.update(id, patch);
+}
+
+export async function reorderCategories(ids: ID[]): Promise<void> {
+  await db.transaction('rw', db.categories, async () => {
+    await Promise.all(ids.map((id, order) => db.categories.update(id, { order })));
+  });
+}
+
+export async function categoryUsageCount(id: ID): Promise<number> {
+  const [tx, rules] = await Promise.all([
+    db.transactions.where('categoryId').equals(id).count(),
+    db.recurringRules.filter((r) => r.categoryId === id).count(),
+  ]);
+  return tx + rules;
+}
+
+async function assertAnotherActive(id: ID): Promise<void> {
+  const others = await db.categories.filter((c) => !c.archived && c.id !== id).count();
+  if (others === 0) throw new Error('LAST_ACTIVE_CATEGORY');
+}
+
+/** Delete an unused category. Throws if it is in use or is the last active one. */
+export async function deleteCategory(id: ID): Promise<void> {
+  await assertAnotherActive(id);
+  if ((await categoryUsageCount(id)) > 0) throw new Error('CATEGORY_IN_USE');
+  await db.categories.delete(id);
+}
+
+/** Move all transactions and recurring rules to another category, then delete. */
+export async function moveAndDeleteCategory(id: ID, targetId: ID): Promise<void> {
+  if (id === targetId) throw new Error('SAME_CATEGORY');
+  await assertAnotherActive(id);
+  await db.transaction('rw', [db.transactions, db.recurringRules, db.categories], async () => {
+    const updatedAt = nowISO();
+    await db.transactions
+      .where('categoryId')
+      .equals(id)
+      .modify({ categoryId: targetId, updatedAt });
+    await db.recurringRules.filter((r) => r.categoryId === id).modify({ categoryId: targetId });
+    await db.categories.delete(id);
+  });
+}
+
+/* ---------- Transactions ---------- */
+
+export type NewTransaction = Pick<Transaction, 'amount' | 'categoryId' | 'date'> &
+  Partial<Pick<Transaction, 'note' | 'source' | 'recurringId' | 'type'>>;
+
+export function buildTransaction(input: NewTransaction, now = nowISO()): Transaction {
+  if (!Number.isSafeInteger(input.amount) || input.amount <= 0) throw new Error('INVALID_AMOUNT');
+  const note = input.note?.trim();
+  return {
+    id: newId(),
+    type: input.type ?? 'expense',
+    amount: input.amount,
+    categoryId: input.categoryId,
+    date: input.date,
+    ...(note ? { note } : {}),
+    source: input.source ?? 'manual',
+    ...(input.recurringId ? { recurringId: input.recurringId } : {}),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export async function addTransaction(input: NewTransaction): Promise<Transaction> {
+  const tx = buildTransaction(input);
+  await db.transactions.add(tx);
+  return tx;
+}
+
+export async function updateTransaction(
+  id: ID,
+  patch: Partial<Pick<Transaction, 'amount' | 'categoryId' | 'date' | 'note'>>,
+): Promise<void> {
+  const changes: Partial<Transaction> = { ...patch, updatedAt: nowISO() };
+  if (patch.note !== undefined) {
+    const note = patch.note.trim();
+    changes.note = note || undefined;
+  }
+  await db.transactions.update(id, changes);
+}
+
+/** Delete and return the removed record so it can be restored (Undo). */
+export async function deleteTransaction(id: ID): Promise<Transaction | undefined> {
+  const tx = await db.transactions.get(id);
+  if (tx) await db.transactions.delete(id);
+  return tx;
+}
+
+export async function restoreTransaction(tx: Transaction): Promise<void> {
+  await db.transactions.put(tx);
+}
+
+export async function listTransactionsInMonth(month: string): Promise<Transaction[]> {
+  const { start, end } = monthRange(month);
+  return db.transactions.where('date').between(start, end, true, true).toArray();
+}
+
+/* ---------- Recurring rules ---------- */
+
+export async function listRecurringRules(): Promise<RecurringRule[]> {
+  return db.recurringRules.toArray();
+}
+
+export async function saveRecurringRule(
+  rule: Omit<RecurringRule, 'id'> & { id?: ID },
+): Promise<RecurringRule> {
+  const full: RecurringRule = { ...rule, id: rule.id ?? newId() };
+  await db.recurringRules.put(full);
+  return full;
+}
+
+export async function deleteRecurringRule(id: ID): Promise<void> {
+  await db.recurringRules.delete(id);
+}
+
+/* ---------- Meta and settings ---------- */
+
+export async function getMeta<T>(key: string): Promise<T | undefined> {
+  const entry = await db.meta.get(key);
+  return entry?.value as T | undefined;
+}
+
+export async function setMeta(key: string, value: unknown): Promise<void> {
+  await db.meta.put({ key, value });
+}
+
+/* ---------- Sample data, backup, clear ---------- */
+
+export async function isDatabaseEmpty(): Promise<boolean> {
+  return (await db.transactions.count()) === 0 && (await db.recurringRules.count()) === 0;
+}
+
+export async function loadSampleData(now: Date = new Date()): Promise<number> {
+  const cats = await listCategories(false);
+  const tx = generateSampleData(cats, now);
+  await db.transactions.bulkAdd(tx);
+  return tx.length;
+}
+
+export interface Backup {
+  app: 'my-expense';
+  schemaVersion: number;
+  exportedAt: string;
+  data: {
+    categories: Category[];
+    transactions: Transaction[];
+    recurringRules: RecurringRule[];
+    budgets: Budget[];
+    meta: MetaEntry[];
+  };
+}
+
+export async function exportBackup(): Promise<Backup> {
+  const [categories, transactions, recurringRules, budgets, meta] = await Promise.all([
+    db.categories.toArray(),
+    db.transactions.toArray(),
+    db.recurringRules.toArray(),
+    db.budgets.toArray(),
+    db.meta.toArray(),
+  ]);
+  return {
+    app: 'my-expense',
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: nowISO(),
+    data: { categories, transactions, recurringRules, budgets, meta },
+  };
+}
+
+export function validateBackup(value: unknown): Backup {
+  const b = value as Partial<Backup> | null;
+  if (!b || b.app !== 'my-expense' || typeof b.schemaVersion !== 'number' || !b.data) {
+    throw new Error('INVALID_BACKUP');
+  }
+  if (b.schemaVersion > SCHEMA_VERSION) throw new Error('NEWER_BACKUP');
+  const d = b.data;
+  if (!Array.isArray(d.categories) || !Array.isArray(d.transactions)) {
+    throw new Error('INVALID_BACKUP');
+  }
+  if (!d.categories.some((c) => !c.archived)) throw new Error('INVALID_BACKUP');
+  return {
+    app: 'my-expense',
+    schemaVersion: b.schemaVersion,
+    exportedAt: b.exportedAt ?? nowISO(),
+    data: {
+      categories: d.categories,
+      transactions: d.transactions,
+      recurringRules: d.recurringRules ?? [],
+      budgets: d.budgets ?? [],
+      meta: d.meta ?? [],
+    },
+  };
+}
+
+/** Replace all data with the backup contents. */
+export async function importBackup(raw: unknown): Promise<void> {
+  const backup = validateBackup(raw);
+  const tables = [db.categories, db.transactions, db.recurringRules, db.budgets, db.meta];
+  await db.transaction('rw', tables, async () => {
+    await Promise.all(tables.map((t) => t.clear()));
+    const d = backup.data;
+    await db.categories.bulkAdd(d.categories);
+    await db.transactions.bulkAdd(d.transactions);
+    await db.recurringRules.bulkAdd(d.recurringRules);
+    await db.budgets.bulkAdd(d.budgets);
+    await db.meta.bulkPut(d.meta);
+  });
+}
+
+/** Remove everything and re-create the default categories. */
+export async function clearAllData(): Promise<void> {
+  const tables = [db.categories, db.transactions, db.recurringRules, db.budgets, db.meta];
+  await db.transaction('rw', tables, async () => {
+    await Promise.all(tables.map((t) => t.clear()));
+    await db.categories.bulkAdd(defaultCategories());
+    await db.meta.put({ key: 'seeded', value: true });
+  });
+}
+
+/* ---------- CSV ---------- */
+
+/**
+ * Import parsed CSV rows. Unknown categories are created automatically.
+ * Rows are marked source 'import'. Returns the number of transactions added.
+ */
+export async function importCsvRows(rows: CsvRow[]): Promise<number> {
+  return db.transaction('rw', [db.categories, db.transactions], async () => {
+    const cats = await db.categories.orderBy('order').toArray();
+    const byName = new Map(cats.map((c) => [normalizeCategoryName(c.name), c.id]));
+    let order = (cats[cats.length - 1]?.order ?? -1) + 1;
+    const createdAt = nowISO();
+    const txs: Transaction[] = [];
+    for (const r of rows) {
+      const key = normalizeCategoryName(r.category);
+      let id = byName.get(key);
+      if (!id) {
+        id = newId();
+        await db.categories.add({
+          id,
+          name: r.category.trim(),
+          icon: 'ellipsis',
+          color: CATEGORY_COLORS_FOR_IMPORT[order % CATEGORY_COLORS_FOR_IMPORT.length]!,
+          order: order++,
+          archived: false,
+          createdAt,
+        });
+        byName.set(key, id);
+      }
+      txs.push(
+        buildTransaction(
+          { amount: r.amount, categoryId: id, date: r.date, note: r.note, source: 'import' },
+          createdAt,
+        ),
+      );
+    }
+    await db.transactions.bulkAdd(txs);
+    return txs.length;
+  });
+}

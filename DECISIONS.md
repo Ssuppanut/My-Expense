@@ -1,0 +1,46 @@
+# Decisions
+
+Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Each one aims for the simplest option.
+
+## Tooling
+
+1. **TypeScript 6.0.x instead of 7.x.** TypeScript 7 is the latest release, but `typescript-eslint` (required for the ESLint setup) supports only `<6.1`. 6.0 is the newest version the lint stack supports.
+2. **Tailwind CSS v4** via `@tailwindcss/vite`, with shadcn/ui tokens defined in `src/index.css` (`@theme inline`). Dark mode uses a `.dark` class on `<html>`.
+3. **shadcn/ui components were written by hand** (same source as the shadcn registry: Radix primitives through the unified `radix-ui` package, `class-variance-authority`, `tailwind-merge`) instead of running the shadcn CLI, to keep the build reproducible without network access to the registry. Only the components that are used exist: button, card, input, label, switch, dialog, alert dialog, drawer (vaul), dropdown menu, popover, sonner toaster, native select and state helpers.
+4. **Bottom sheet uses `vaul`** (the shadcn Drawer). Toasts use `sonner` (the shadcn toast).
+5. **Drag to reorder uses `@dnd-kit`** with pointer, touch and keyboard sensors (Space, arrow keys, Space).
+6. **Playwright is pinned to 1.63.0** to match the browser build available in the development environment. Run `npx playwright install chromium` locally.
+7. **Em dash guard**: `npm run lint` also runs `scripts/check-no-emdash.js`, which fails if any source, config or doc file contains U+2014. `BUILD_SPEC.md` is excluded because it quotes the character in its own Definition of Done.
+8. **Chunk size warning limit raised to 750 kB.** The main chunk is React DOM, React Router and Dexie (about 216 kB gzip). Recharts and settings pages are split into lazy chunks.
+
+## Data
+
+9. **Default categories are seeded with Dexie `on('populate')`**, which runs exactly once when the database is created. "Clear all data" recreates the defaults so the app is never left without a category.
+10. **Settings storage**: "Save on category tap" is stored in the `meta` table (reactive via live query). The theme is stored in `localStorage` so an inline script can apply it before first paint without a flash.
+11. **Sample data** covers the current month (up to today) and the 2 previous months, uses a seeded PRNG so it is deterministic, and maps to categories by icon so renamed defaults still receive data. The "Load sample data" button is shown only when the transactions table is empty.
+12. **Recurring idempotency** uses two checks: an existing transaction with the same `recurringId` in that month (via the `[recurringId+date]` index), and a `recurringDone` set in `meta` with `ruleId:YYYY-MM` keys. The second check means an occurrence the user deletes is not re-created on the next run. An occurrence is generated only once its date is today or earlier (a rule on day 25 does not create this month's entry on the 9th).
+13. **Recurring rules created or re-activated** trigger an immediate run, so past months from `startMonth` are filled in right away.
+14. **Deleting a category in use**: "Move transactions to another category, then delete" also moves recurring rules. Usage counts include recurring rules, so a category referenced only by a rule cannot be hard deleted without moving it.
+15. **CSV import** matches categories by name, case insensitive and trimmed, including archived categories. New categories get the `ellipsis` icon and a color from a fixed rotation. Rows with an invalid date (must be `YYYY-MM-DD`), amount (positive, at most 2 decimals, commas allowed) or empty category are skipped and counted in the preview. A header row is detected by the presence of `date` and `amount`; without it the column order `date,amount,category,note` is assumed.
+16. **CSV export** writes a UTF-8 BOM in the downloaded file so spreadsheet apps show Thai text correctly; the parser strips it. Amounts are plain decimals without grouping (`1234.50`).
+17. **Backup import** validates `app`, `schemaVersion` (a newer schema is rejected) and that at least one active category exists, then replaces all tables in one transaction.
+
+## UX
+
+18. **Quick add layout order**: amount display, date chips, category grid, note, keypad, Save. The keypad sits at the bottom for thumb reach; amount and date stay visible above the categories. On short screens the category area scrolls.
+19. **"Most used first"** ranks active categories by all-time transaction count (ties by manual order). The ranking is frozen while the sheet is open so tiles do not move. If there are more than 8 active categories a "See all" toggle reveals the rest.
+20. **Save on category tap** applies when adding a new expense with an amount above 0. When editing, tapping a category only selects it, and Save confirms.
+21. **Edit uses the same sheet**; its toast offers Undo that restores the previous version.
+22. **Physical keyboard** works in the quick add sheet on desktop: digits, `.`, Backspace and Enter.
+23. **Date picker** uses the native `<input type="date">` (future dates are not allowed). "Pick date" shows the chosen date once selected.
+24. **Delta vs previous month** compares the full totals of the two months, including for the current, unfinished month. It is hidden when the previous month has no transactions or a zero total. Up is red, down is green.
+25. **Average per day** divides by elapsed days for the current month (today's day of month) and by all days for past months.
+26. **Pace chart** shows the previous month only when it has data. The x axis is the day of month; the current month line stops at today.
+27. **Month selection and filters live in the URL** (`?month=`, `?cat=`, `?q=`). The current month is the default and is not written to the URL.
+28. **Swipe to delete** is enabled on touch and pen input in the transactions list (drag past 96 px). Every row also has a menu with Edit and Delete for mouse and keyboard users. Dashboard "Recent" rows use only the menu to avoid conflicting with page scrolling.
+29. **Clear all data double confirm**: a first confirm dialog, then a second that requires typing "ลบ".
+30. **Deleting a recurring rule** asks for confirmation and also offers Undo; transactions it already generated are kept.
+31. **Charts are decorative for assistive tech** (`aria-hidden`), with text equivalents: the ranked category list, a figure caption with the current and previous cumulative totals, and the highlights.
+32. **Desktop layout**: at 768 px and up the tab bar becomes a left rail and content stays centered at max 640 px.
+33. **App version** comes from `package.json` (injected at build time as `__APP_VERSION__`).
+34. **Fonts** use the system font stack with Thai fallbacks (Noto Sans Thai, Sarabun) so nothing is downloaded and the app works offline from the first load.

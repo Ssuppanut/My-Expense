@@ -1,3 +1,6 @@
+import { RouterProvider } from 'react-router';
+import { router } from './router';
+
 export function App() {
-  return <main className="p-4">สรุปค่าใช้จ่าย</main>;
+  return <RouterProvider router={router} />;
 }

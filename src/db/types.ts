@@ -1,0 +1,60 @@
+export type ID = string;
+
+export interface Category {
+  id: ID;
+  name: string;
+  /** lucide icon name in kebab case, for example "shopping-bag" */
+  icon: string;
+  /** hex color */
+  color: string;
+  order: number;
+  /** archived categories hide from pickers but keep history */
+  archived: boolean;
+  createdAt: string;
+}
+
+export type TransactionType = 'expense' | 'income';
+export type TransactionSource = 'manual' | 'recurring' | 'import';
+
+export interface Transaction {
+  id: ID;
+  /** v1 UI records 'expense' only; field reserved */
+  type: TransactionType;
+  /** satang, positive integer */
+  amount: number;
+  categoryId: ID;
+  /** 'YYYY-MM-DD' */
+  date: string;
+  note?: string;
+  source: TransactionSource;
+  recurringId?: ID;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecurringRule {
+  id: ID;
+  /** satang */
+  amount: number;
+  categoryId: ID;
+  note?: string;
+  /** 1-31; clamped to the last day for short months */
+  dayOfMonth: number;
+  /** 'YYYY-MM' */
+  startMonth: string;
+  active: boolean;
+}
+
+/** Created for Phase 2 (Budgeting). No UI in v1. */
+export interface Budget {
+  id: ID;
+  month: string;
+  /** undefined = overall budget */
+  categoryId?: ID;
+  amount: number;
+}
+
+export interface MetaEntry {
+  key: string;
+  value: unknown;
+}
