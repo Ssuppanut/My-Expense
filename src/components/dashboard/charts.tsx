@@ -17,7 +17,7 @@ export function DonutChart({ data, total }: { data: CategoryTotal[]; total: numb
   return (
     <div className="relative mx-auto size-44" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
+        <PieChart accessibilityLayer={false}>
           <Pie
             data={data}
             dataKey="amount"
@@ -26,6 +26,7 @@ export function DonutChart({ data, total }: { data: CategoryTotal[]; total: numb
             outerRadius="100%"
             paddingAngle={data.length > 1 ? 1.5 : 0}
             stroke="none"
+            rootTabIndex={-1}
             isAnimationActive={false}
           >
             {data.map((d) => (
@@ -48,7 +49,11 @@ export function PaceChart({ data }: { data: PacePoint[] }) {
   return (
     <div className="h-48 w-full" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <LineChart
+          accessibilityLayer={false}
+          data={data}
+          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+        >
           <XAxis
             dataKey="day"
             tickLine={false}

@@ -3,10 +3,6 @@ import { AlertTriangle } from 'lucide-react';
 import { Layout } from './Layout';
 import { DashboardPage } from './pages/DashboardPage';
 import { TransactionsPage } from './pages/TransactionsPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { CategoriesPage } from './pages/CategoriesPage';
-import { RecurringPage } from './pages/RecurringPage';
-import { DataPage } from './pages/DataPage';
 import { EmptyState } from '@/components/ui/states';
 import { Button } from '@/components/ui/button';
 import { strings } from '@/lib/strings';
@@ -45,10 +41,24 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'transactions', element: <TransactionsPage /> },
-          { path: 'settings', element: <SettingsPage /> },
-          { path: 'settings/categories', element: <CategoriesPage /> },
-          { path: 'settings/recurring', element: <RecurringPage /> },
-          { path: 'settings/data', element: <DataPage /> },
+          {
+            path: 'settings',
+            lazy: () => import('./pages/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
+          },
+          {
+            path: 'settings/categories',
+            lazy: () =>
+              import('./pages/CategoriesPage').then((m) => ({ Component: m.CategoriesPage })),
+          },
+          {
+            path: 'settings/recurring',
+            lazy: () =>
+              import('./pages/RecurringPage').then((m) => ({ Component: m.RecurringPage })),
+          },
+          {
+            path: 'settings/data',
+            lazy: () => import('./pages/DataPage').then((m) => ({ Component: m.DataPage })),
+          },
           { path: '*', element: <NotFound /> },
         ],
       },

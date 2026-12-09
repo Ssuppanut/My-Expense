@@ -41,9 +41,9 @@ export function MonthSwitcher({
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label={`${strings.month.pick}: ${formatMonthTH(month)}`}
             className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-lg px-2 hover:bg-accent"
           >
+            <span className="sr-only">{strings.month.pick}: </span>
             <span className="text-lg font-bold">{formatMonthTH(month)}</span>
             {isNow && (
               <span className="text-xs text-muted-foreground">{strings.month.thisMonth}</span>
