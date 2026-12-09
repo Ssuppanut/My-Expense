@@ -23,7 +23,9 @@ export function CategoryBreakdown({
       <CardTitle id="by-cat-title">{t('dashboard.byCategory')}</CardTitle>
       <figure>
         <Suspense
-          fallback={<div className="mx-auto size-44 rounded-full border-[14px] border-muted" />}
+          fallback={
+            <div className="mx-auto size-44 rounded-full [box-shadow:inset_0_0_0_14px_var(--muted)]" />
+          }
         >
           <DonutChart data={data} total={total} />
         </Suspense>

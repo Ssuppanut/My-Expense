@@ -84,7 +84,8 @@ export function PaceChart({ data }: { data: PacePoint[] }) {
             labelFormatter={(l) => t('dashboard.dayLabel', { day: l })}
             contentStyle={{
               background: 'var(--popover)',
-              border: '1px solid var(--border)',
+              border: 'none',
+              boxShadow: '0 4px 16px rgb(0 0 0 / 0.12)',
               borderRadius: 8,
               color: 'var(--popover-foreground)',
             }}

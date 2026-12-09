@@ -25,10 +25,8 @@ export function CategoryGrid({
             aria-checked={selected}
             onClick={() => onSelect(c)}
             className={cn(
-              'flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-lg border-2 px-1 py-1 text-xs leading-tight transition-colors',
-              selected
-                ? 'border-primary bg-secondary font-semibold'
-                : 'border-transparent hover:bg-accent',
+              'flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-xs leading-tight transition-colors',
+              selected ? 'bg-primary font-semibold text-primary-foreground' : 'hover:bg-accent',
             )}
           >
             <CategoryIcon icon={c.icon} color={c.color} size="sm" />

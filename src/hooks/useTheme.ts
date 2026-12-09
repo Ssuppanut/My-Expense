@@ -25,7 +25,7 @@ function apply(): void {
   const dark = resolveTheme(readPref(), systemDark()) === 'dark';
   document.documentElement.classList.toggle('dark', dark);
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', dark ? '#0a0a0a' : '#ffffff');
+  meta?.setAttribute('content', dark ? '#070707' : '#f4f4f4');
 }
 
 function subscribe(cb: () => void): () => void {

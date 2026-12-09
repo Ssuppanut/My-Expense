@@ -187,10 +187,10 @@ export function SubscriptionFormSheet({
                         aria-checked={field.value === c}
                         onClick={() => field.onChange(c)}
                         className={cn(
-                          'h-11 rounded-lg border text-sm',
+                          'h-11 rounded-lg text-sm',
                           field.value === c
-                            ? 'border-primary bg-secondary font-semibold'
-                            : 'hover:bg-accent',
+                            ? 'bg-primary font-semibold text-primary-foreground'
+                            : 'bg-secondary hover:bg-accent',
                         )}
                       >
                         {t(`subscriptions.${c}`)}
@@ -264,7 +264,7 @@ export function SubscriptionFormSheet({
             )}
           </div>
 
-          <div className="flex gap-2 border-t px-4 pt-3 pb-3">
+          <div className="flex gap-2 px-4 pt-3 pb-3">
             <Button
               type="button"
               variant="outline"

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 const chip =
-  'inline-flex h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors whitespace-nowrap';
+  'inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm transition-colors whitespace-nowrap';
 
 export function DateChips({ value, onChange }: { value: string; onChange: (d: string) => void }) {
   const { t } = useTranslation();
@@ -13,7 +13,8 @@ export function DateChips({ value, onChange }: { value: string; onChange: (d: st
   const today = todayISO();
   const yesterday = yesterdayISO();
   const isOther = value !== today && value !== yesterday;
-  const active = 'border-primary bg-primary text-primary-foreground';
+  const active = 'bg-primary text-primary-foreground';
+  const idle = 'bg-secondary hover:bg-accent';
 
   return (
     <div
@@ -24,7 +25,7 @@ export function DateChips({ value, onChange }: { value: string; onChange: (d: st
       <button
         type="button"
         aria-pressed={value === today}
-        className={cn(chip, value === today ? active : 'hover:bg-accent')}
+        className={cn(chip, value === today ? active : idle)}
         onClick={() => onChange(today)}
       >
         {t('common.today')}
@@ -32,12 +33,12 @@ export function DateChips({ value, onChange }: { value: string; onChange: (d: st
       <button
         type="button"
         aria-pressed={value === yesterday}
-        className={cn(chip, value === yesterday ? active : 'hover:bg-accent')}
+        className={cn(chip, value === yesterday ? active : idle)}
         onClick={() => onChange(yesterday)}
       >
         {t('common.yesterday')}
       </button>
-      <label className={cn(chip, 'relative cursor-pointer', isOther ? active : 'hover:bg-accent')}>
+      <label className={cn(chip, 'relative cursor-pointer', isOther ? active : idle)}>
         <CalendarDays className="size-4" aria-hidden />
         <span>{isOther ? formatDayShort(value) : t('common.pickDate')}</span>
         <input

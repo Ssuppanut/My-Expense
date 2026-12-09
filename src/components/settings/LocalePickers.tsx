@@ -201,7 +201,6 @@ export function CurrencyRow() {
         id="currency-row"
         icon={<Coins className="size-5 text-muted-foreground" aria-hidden />}
         label={t('settings.currency')}
-        secondary={t('settings.currencyHelp')}
         value={setting === 'auto' ? `${t('settings.auto')} · ${locale.currency}` : setting}
         onClick={() => setOpen(true)}
       />

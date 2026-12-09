@@ -48,7 +48,7 @@ export function Layout() {
       <div className="min-h-dvh md:pl-24">
         <nav
           aria-label={t('nav.label')}
-          className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:left-0 md:w-24 md:border-t-0 md:border-r md:pt-6"
+          className="fixed inset-x-0 bottom-0 z-30 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:left-0 md:w-24 md:pt-6"
         >
           <ul className="mx-auto flex max-w-[640px] md:flex-col md:gap-2">
             {TABS.map(({ to, label, icon: Icon, end }) => (

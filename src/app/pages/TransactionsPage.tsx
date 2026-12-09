@@ -94,8 +94,10 @@ export function TransactionsPage() {
           aria-pressed={recurringOnly}
           onClick={() => setParam('rec', recurringOnly ? '' : '1')}
           className={cn(
-            'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm',
-            recurringOnly ? 'border-primary bg-secondary font-medium' : 'hover:bg-accent',
+            'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm',
+            recurringOnly
+              ? 'bg-primary font-medium text-primary-foreground'
+              : 'bg-card hover:bg-accent',
           )}
         >
           <Repeat className="size-4" aria-hidden />
@@ -145,14 +147,14 @@ export function TransactionsPage() {
               ),
             })}
           </p>
-          <div className="overflow-clip rounded-xl border bg-card">
+          <div className="space-y-2">
             {groups.map((g) => (
               <section key={g.date} aria-label={formatDay(g.date)}>
-                <h2 className="sticky top-0 z-10 flex items-center justify-between border-b bg-muted/95 px-4 py-2 text-sm backdrop-blur">
+                <h2 className="sticky top-0 z-10 flex items-center justify-between bg-background/95 px-1 py-2 text-sm backdrop-blur">
                   <span className="font-medium">{formatDay(g.date)}</span>
                   <span className="text-muted-foreground tabular">{formatMoney(g.total)}</span>
                 </h2>
-                <ul className="divide-y">
+                <ul className="space-y-1 overflow-clip rounded-xl bg-card py-1">
                   {g.items.map((t) => (
                     <TransactionRow
                       key={t.id}
