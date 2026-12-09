@@ -3,6 +3,8 @@ import { defaultCategories, generateSampleData } from './seed';
 import type { Budget, Category, ID, MetaEntry, RecurringRule, Transaction } from './types';
 import { newId } from '@/lib/id';
 import { monthRange } from '@/lib/dates';
+import { normalizeCategoryName, type CsvRow } from '@/lib/csv';
+import { CATEGORY_COLORS_FOR_IMPORT } from './importColors';
 
 const nowISO = () => new Date().toISOString();
 
@@ -251,5 +253,46 @@ export async function clearAllData(): Promise<void> {
     await Promise.all(tables.map((t) => t.clear()));
     await db.categories.bulkAdd(defaultCategories());
     await db.meta.put({ key: 'seeded', value: true });
+  });
+}
+
+/* ---------- CSV ---------- */
+
+/**
+ * Import parsed CSV rows. Unknown categories are created automatically.
+ * Rows are marked source 'import'. Returns the number of transactions added.
+ */
+export async function importCsvRows(rows: CsvRow[]): Promise<number> {
+  return db.transaction('rw', [db.categories, db.transactions], async () => {
+    const cats = await db.categories.orderBy('order').toArray();
+    const byName = new Map(cats.map((c) => [normalizeCategoryName(c.name), c.id]));
+    let order = (cats[cats.length - 1]?.order ?? -1) + 1;
+    const createdAt = nowISO();
+    const txs: Transaction[] = [];
+    for (const r of rows) {
+      const key = normalizeCategoryName(r.category);
+      let id = byName.get(key);
+      if (!id) {
+        id = newId();
+        await db.categories.add({
+          id,
+          name: r.category.trim(),
+          icon: 'ellipsis',
+          color: CATEGORY_COLORS_FOR_IMPORT[order % CATEGORY_COLORS_FOR_IMPORT.length]!,
+          order: order++,
+          archived: false,
+          createdAt,
+        });
+        byName.set(key, id);
+      }
+      txs.push(
+        buildTransaction(
+          { amount: r.amount, categoryId: id, date: r.date, note: r.note, source: 'import' },
+          createdAt,
+        ),
+      );
+    }
+    await db.transactions.bulkAdd(txs);
+    return txs.length;
   });
 }
