@@ -10,7 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 import type { CategoryTotal, PacePoint } from '@/lib/aggregate';
-import { formatTHB, formatTHBCompact } from '@/lib/money';
+import { formatMoney, formatMoneyCompact } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 
 export function DonutChart({ data, total }: { data: CategoryTotal[]; total: number }) {
@@ -38,12 +38,18 @@ export function DonutChart({ data, total }: { data: CategoryTotal[]; total: numb
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xs text-muted-foreground">{t('dashboard.totalSpent')}</span>
-        <span className="text-base font-bold tabular">
-          {formatTHB(total, { hideZeroDecimals: true })}
+        <span className="max-w-[60%] truncate text-base font-bold tabular">
+          {centerTotal(total)}
         </span>
       </div>
     </div>
   );
+}
+
+/** The donut hole is small: switch to compact notation for long totals. */
+function centerTotal(total: number): string {
+  const full = formatMoney(total, { hideZeroDecimals: true });
+  return full.length > 10 ? formatMoneyCompact(total) : full;
 }
 
 export function PaceChart({ data }: { data: PacePoint[] }) {
@@ -64,18 +70,18 @@ export function PaceChart({ data }: { data: PacePoint[] }) {
             tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
           />
           <YAxis
-            width={52}
+            width={76}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v: number) => formatTHBCompact(v)}
+            tickFormatter={(v: number) => formatMoneyCompact(v)}
             tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
           />
           <Tooltip
             formatter={(v, name) => [
-              formatTHB(Number(v), { hideZeroDecimals: true }),
+              formatMoney(Number(v), { hideZeroDecimals: true }),
               name === 'current' ? t('dashboard.thisMonthLabel') : t('dashboard.lastMonthLabel'),
             ]}
-            labelFormatter={(l) => `${t('dashboard.day')} ${l}`}
+            labelFormatter={(l) => t('dashboard.dayLabel', { day: l })}
             contentStyle={{
               background: 'var(--popover)',
               border: '1px solid var(--border)',

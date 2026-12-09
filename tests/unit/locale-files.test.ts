@@ -69,3 +69,20 @@ describe('locale files', () => {
     });
   }
 });
+
+describe('source code keys', () => {
+  const sources = import.meta.glob<string>('../../src/**/*.{ts,tsx}', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  });
+  it('every literal t() key exists in en', () => {
+    const missing: string[] = [];
+    for (const [path, code] of Object.entries(sources)) {
+      for (const m of code.matchAll(/\bt\(\s*'([a-zA-Z]+\.[\w.]+)'/g)) {
+        if (!en.has(m[1]!)) missing.push(`${path}: ${m[1]}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+});

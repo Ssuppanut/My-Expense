@@ -20,13 +20,14 @@ import { saveRecurringRule } from '@/db/repo';
 import { runRecurring } from '@/db/recurring';
 import { db } from '@/db/db';
 import { currentMonth, isValidMonth } from '@/lib/dates';
-import { MAX_SATANG, parseTHB, satangToDecimal } from '@/lib/money';
+import { MAX_AMOUNT, decimalSeparator, parseLocalAmount } from '@/lib/money';
+import { hundredthsToAmountInput } from '@/components/quick-add/amount-input';
 import { useTranslation } from 'react-i18next';
 
 const schema = z.object({
   amount: z.string().refine((v) => {
-    const s = parseTHB(v);
-    return s !== null && s > 0 && s <= MAX_SATANG;
+    const s = parseLocalAmount(v);
+    return s !== null && s > 0 && s <= MAX_AMOUNT;
   }, 'recurring.amountInvalid'),
   categoryId: z.string().min(1),
   note: z.string().max(200),
@@ -57,7 +58,7 @@ export function RecurringFormDialog({
   const { register, handleSubmit, control, formState } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      amount: rule ? satangToDecimal(rule.amount) : '',
+      amount: rule ? hundredthsToAmountInput(rule.amount).replace('.', decimalSeparator()) : '',
       categoryId: rule?.categoryId ?? choices[0]?.id ?? '',
       note: rule?.note ?? '',
       dayOfMonth: String(rule?.dayOfMonth ?? 1),
@@ -71,7 +72,7 @@ export function RecurringFormDialog({
     const note = v.note.trim();
     await saveRecurringRule({
       id: rule?.id,
-      amount: parseTHB(v.amount)!,
+      amount: parseLocalAmount(v.amount)!,
       categoryId: v.categoryId,
       dayOfMonth: v.dayOfMonth,
       startMonth: v.startMonth,

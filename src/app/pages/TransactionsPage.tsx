@@ -12,7 +12,7 @@ import { useCategories, useMonthTransactions } from '@/hooks/useData';
 import { useMonthParam } from '@/hooks/useMonthParam';
 import { filterTransactions, groupByDay } from '@/lib/aggregate';
 import { formatDay } from '@/lib/dates';
-import { formatTHB } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 
 export function TransactionsPage() {
@@ -108,17 +108,19 @@ export function TransactionsPage() {
       ) : (
         <>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {t('transactions.count', { count: filtered.length })} · {t('transactions.dayTotal')}{' '}
-            <span className="tabular">
-              {formatTHB(filtered.reduce((s, t) => s + (t.type === 'expense' ? t.amount : 0), 0))}
-            </span>
+            {t('transactions.summary', {
+              count: t('transactions.count', { count: filtered.length }),
+              total: formatMoney(
+                filtered.reduce((s, tx) => s + (tx.type === 'expense' ? tx.amount : 0), 0),
+              ),
+            })}
           </p>
           <div className="overflow-clip rounded-xl border bg-card">
             {groups.map((g) => (
               <section key={g.date} aria-label={formatDay(g.date)}>
                 <h2 className="sticky top-0 z-10 flex items-center justify-between border-b bg-muted/95 px-4 py-2 text-sm backdrop-blur">
                   <span className="font-medium">{formatDay(g.date)}</span>
-                  <span className="text-muted-foreground tabular">{formatTHB(g.total)}</span>
+                  <span className="text-muted-foreground tabular">{formatMoney(g.total)}</span>
                 </h2>
                 <ul className="divide-y">
                   {g.items.map((t) => (

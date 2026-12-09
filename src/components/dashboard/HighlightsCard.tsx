@@ -2,7 +2,7 @@ import { Card, CardTitle } from '@/components/ui/card';
 import type { Category } from '@/db/types';
 import type { Highlights } from '@/lib/aggregate';
 import { formatDayShort } from '@/lib/dates';
-import { formatTHB } from '@/lib/money';
+import { formatMoney, formatNumber } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -34,13 +34,13 @@ export function HighlightsCard({
           value={data.topCategory?.category?.name ?? '-'}
           sub={
             data.topCategory
-              ? formatTHB(data.topCategory.amount, { hideZeroDecimals: true })
+              ? formatMoney(data.topCategory.amount, { hideZeroDecimals: true })
               : undefined
           }
         />
         <Stat
           label={t('dashboard.biggestExpense')}
-          value={big ? formatTHB(big.amount, { hideZeroDecimals: true }) : '-'}
+          value={big ? formatMoney(big.amount, { hideZeroDecimals: true }) : '-'}
           sub={
             big
               ? [bigCat?.name, big.note, formatDayShort(big.date)].filter(Boolean).join(' · ')
@@ -49,12 +49,9 @@ export function HighlightsCard({
         />
         <Stat
           label={t('dashboard.avgPerDay')}
-          value={formatTHB(data.averagePerDay, { hideZeroDecimals: true })}
+          value={formatMoney(data.averagePerDay, { hideZeroDecimals: true })}
         />
-        <Stat
-          label={t('dashboard.txCount')}
-          value={`${data.count} ${t('dashboard.txCountUnit')}`}
-        />
+        <Stat label={t('dashboard.txCount')} value={formatNumber(data.count)} />
       </dl>
     </Card>
   );

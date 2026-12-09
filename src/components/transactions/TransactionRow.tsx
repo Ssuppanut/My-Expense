@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { Category, Transaction } from '@/db/types';
-import { formatTHB } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { deleteWithUndo } from './actions';
@@ -77,7 +77,7 @@ export function TransactionRow({
   };
 
   const name = category?.name ?? '?';
-  const label = `${name} ${formatTHB(tx.amount)}${tx.note ? ` ${tx.note}` : ''}`;
+  const label = `${name} ${formatMoney(tx.amount)}${tx.note ? ` ${tx.note}` : ''}`;
 
   return (
     <li className="relative overflow-hidden">
@@ -131,7 +131,7 @@ export function TransactionRow({
               </span>
             )}
           </span>
-          <span className="shrink-0 font-semibold tabular">{formatTHB(tx.amount)}</span>
+          <span className="shrink-0 font-semibold tabular">{formatMoney(tx.amount)}</span>
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger

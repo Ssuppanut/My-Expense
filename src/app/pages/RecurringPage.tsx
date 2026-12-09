@@ -25,7 +25,7 @@ import { runRecurring } from '@/db/recurring';
 import { db } from '@/db/db';
 import type { RecurringRule } from '@/db/types';
 import { formatMonthShort } from '@/lib/dates';
-import { formatTHB } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
@@ -105,7 +105,7 @@ export function RecurringPage() {
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="truncate font-medium">{title}</span>
                         <span className="shrink-0 font-semibold tabular">
-                          {formatTHB(r.amount)}
+                          {formatMoney(r.amount)}
                         </span>
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">

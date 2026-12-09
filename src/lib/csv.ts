@@ -1,6 +1,6 @@
 /** CSV parse and serialize for transactions. Columns: date,amount,category,note */
 import type { Category, Transaction } from '@/db/types';
-import { parseTHB, satangToDecimal } from './money';
+import { parseAmount, amountToDecimal } from './money';
 import { categoryLabel, categoryLookupKeys } from './categories';
 
 export const CSV_HEADER = ['date', 'amount', 'category', 'note'] as const;
@@ -22,7 +22,7 @@ export function serializeTransactionsCSV(
   const lines = [CSV_HEADER.join(',')];
   for (const t of sorted) {
     lines.push(
-      [t.date, satangToDecimal(t.amount), categoryOrEmpty(map.get(t.categoryId)), t.note ?? '']
+      [t.date, amountToDecimal(t.amount), categoryOrEmpty(map.get(t.categoryId)), t.note ?? '']
         .map(escapeCell)
         .join(','),
     );
@@ -116,7 +116,7 @@ export function parseTransactionsCSV(text: string, categories: Category[]): CsvP
   table.slice(hasHeader ? 1 : 0).forEach((cells, i) => {
     const line = i + (hasHeader ? 2 : 1);
     const date = (cells[idx.date] ?? '').trim();
-    const amount = parseTHB(cells[idx.amount] ?? '');
+    const amount = parseAmount(cells[idx.amount] ?? '');
     const category = (idx.category >= 0 ? (cells[idx.category] ?? '') : '').trim();
     const note = idx.note >= 0 ? (cells[idx.note] ?? '').trim() : '';
     if (!isValidISODate(date)) return result.errors.push({ line, reason: 'date' });

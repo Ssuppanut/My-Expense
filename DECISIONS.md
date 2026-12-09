@@ -64,3 +64,11 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 44. **CSV category matching** is case-insensitive against the displayed name, the English default name ("Bills and services") and the system key (`bills`).
 45. **Plurals** use i18next plural suffixes per language: `_one`/`_other` for en and de, `_one`/`_many`/`_other` for es, fr and pt, and `_other` only for th, id, zh, ja and ko.
 46. **Fonts** stay system-only. The stack covers Latin, Thai and CJK faces, with `:lang()` overrides for Japanese, Korean and Chinese so each gets its native glyph shapes. Line height is 1.6 for Thai and CJK.
+
+### Currency and money
+
+47. **One stored scale for every currency.** Amounts stay integers in hundredths of the display currency. For JPY, KRW, VND and IDR the keypad hides the decimal key and amounts are shown rounded to whole units; nothing is rounded in storage.
+48. **Typed amounts outside the keypad** (the subscription form) accept both "." and "," as the decimal separator when followed by 1 or 2 digits at the end, so "12,5" and "12.5" both work in every language. Three digits after a separator that is not the locale's decimal separator count as grouping ("1,234" is 1234 in English).
+49. **Long amounts.** The dashboard total shrinks its font for long values, and the donut center switches to compact notation ("1 Mrd. €") when the full value would not fit. Lists and tooltips always show the full value.
+50. **Sample data scaling** uses a rough fixed factor per currency relative to THB (for example 0.03 for USD, 4.3 for JPY), then rounds to plausible prices. These are not exchange rates.
+51. **Backups** store the display currency code. Importing a backup switches the currency setting to it. Backups without a currency come from v1 and hold THB amounts, so they set THB.

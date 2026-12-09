@@ -14,8 +14,13 @@ import { monthRange } from '@/lib/dates';
 import { normalizeCategoryName, type CsvRow } from '@/lib/csv';
 import { categoryLookupKeys } from '@/lib/categories';
 import { i18n } from '@/i18n';
-import { getLocaleState } from '@/lib/settings';
-import { currencyDecimals, SAMPLE_FACTOR_FROM_THB } from '@/lib/locale';
+import { getLocaleState, updateSettings } from '@/lib/settings';
+import {
+  currencyDecimals,
+  isCurrencyCode,
+  SAMPLE_FACTOR_FROM_THB,
+  type CurrencyCode,
+} from '@/lib/locale';
 import { CATEGORY_COLORS_FOR_IMPORT } from './importColors';
 
 const nowISO = () => new Date().toISOString();
@@ -198,6 +203,8 @@ export interface Backup {
   app: 'my-expense';
   schemaVersion: number;
   exportedAt: string;
+  /** display currency at export time; v1 backups have none and hold THB amounts */
+  currency?: CurrencyCode;
   data: {
     categories: Category[];
     transactions: Transaction[];
@@ -219,6 +226,7 @@ export async function exportBackup(): Promise<Backup> {
     app: 'my-expense',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: nowISO(),
+    currency: getLocaleState().currency,
     data: { categories, transactions, recurringRules, budgets, meta },
   };
 }
@@ -238,6 +246,8 @@ export function validateBackup(value: unknown): Backup {
     app: 'my-expense',
     schemaVersion: b.schemaVersion,
     exportedAt: b.exportedAt ?? nowISO(),
+    // Backups made before currencies existed always hold THB amounts.
+    currency: isCurrencyCode(b.currency) ? b.currency : 'THB',
     data: {
       categories: d.categories,
       transactions: d.transactions,
@@ -261,6 +271,7 @@ export async function importBackup(raw: unknown): Promise<void> {
     await db.budgets.bulkAdd(d.budgets);
     await db.meta.bulkPut(d.meta);
   });
+  if (backup.currency) updateSettings({ currency: backup.currency });
 }
 
 /** Remove everything and re-create the default categories. */

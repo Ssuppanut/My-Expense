@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Card, CardTitle } from '@/components/ui/card';
 import type { CategoryTotal } from '@/lib/aggregate';
-import { formatTHB } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 
 const DonutChart = lazy(() => import('./charts').then((m) => ({ default: m.DonutChart })));
@@ -44,7 +44,7 @@ export function CategoryBreakdown({
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-medium">{d.category?.name ?? '?'}</span>
                   <span className="shrink-0 font-semibold tabular">
-                    {formatTHB(d.amount, { hideZeroDecimals: true })}
+                    {formatMoney(d.amount, { hideZeroDecimals: true })}
                   </span>
                 </span>
                 <span className="mt-1 flex items-center gap-2">

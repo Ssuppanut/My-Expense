@@ -37,7 +37,7 @@ import { db } from '@/db/db';
 import { parseTransactionsCSV, serializeTransactionsCSV, type CsvParseResult } from '@/lib/csv';
 import { downloadText } from '@/lib/download';
 import { todayISO } from '@/lib/dates';
-import { formatTHB } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 
 function ActionRow({
@@ -286,7 +286,7 @@ export function DataPage() {
                       <tr key={r.line}>
                         <td className="px-2 py-1.5 whitespace-nowrap tabular">{r.date}</td>
                         <td className="px-2 py-1.5 text-right whitespace-nowrap tabular">
-                          {formatTHB(r.amount)}
+                          {formatMoney(r.amount)}
                         </td>
                         <td className="px-2 py-1.5">{r.category}</td>
                         <td className="max-w-32 truncate px-2 py-1.5 text-muted-foreground">

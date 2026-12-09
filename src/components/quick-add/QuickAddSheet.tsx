@@ -14,12 +14,15 @@ import {
 import { useCategories, useCategoryUsage, useSaveOnCategoryTap } from '@/hooks/useData';
 import { todayISO } from '@/lib/dates';
 import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/hooks/useLocale';
+import { currencyAffix } from '@/lib/money';
+import { currencyDecimals } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import {
-  amountToSatang,
+  amountToHundredths,
   applyKey,
   displayAmount,
-  satangToAmountInput,
+  hundredthsToAmountInput,
   type KeypadKey,
 } from './amount-input';
 import { Keypad } from './Keypad';
@@ -49,7 +52,7 @@ export function QuickAddSheet({
   const usage = useCategoryUsage();
   const saveOnTap = useSaveOnCategoryTap();
 
-  const [amount, setAmount] = useState(editing ? satangToAmountInput(editing.amount) : '');
+  const [amount, setAmount] = useState(editing ? hundredthsToAmountInput(editing.amount) : '');
   const [categoryId, setCategoryId] = useState<string | undefined>(editing?.categoryId);
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [note, setNote] = useState(editing?.note ?? '');
@@ -72,7 +75,10 @@ export function QuickAddSheet({
     return list;
   }, [ranked, showAll, categories, categoryId]);
 
-  const satang = amountToSatang(amount);
+  const satang = amountToHundredths(amount);
+  const { currency } = useLocale();
+  const decimals = currencyDecimals(currency);
+  const affix = currencyAffix();
   const canSave = satang > 0 && !!categoryId && !saving;
 
   const save = useCallback(
@@ -105,7 +111,10 @@ export function QuickAddSheet({
     [categoryId, satang, saving, editing, date, note, onOpenChange, t],
   );
 
-  const onKey = useCallback((k: KeypadKey) => setAmount((v) => applyKey(v, k)), []);
+  const onKey = useCallback(
+    (k: KeypadKey) => setAmount((v) => applyKey(v, k, decimals)),
+    [decimals],
+  );
 
   // Physical keyboard support while the note field is not focused.
   useEffect(() => {
@@ -113,7 +122,8 @@ export function QuickAddSheet({
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
-      if (/^[0-9.]$/.test(e.key)) onKey(e.key as KeypadKey);
+      if (/^[0-9]$/.test(e.key)) onKey(e.key as KeypadKey);
+      else if (e.key === '.' || e.key === ',') onKey('.');
       else if (e.key === 'Backspace') onKey('back');
       else if (e.key === 'Enter' && canSave) void save();
       else return;
@@ -150,11 +160,14 @@ export function QuickAddSheet({
             aria-label={t('quickAdd.amount')}
             data-testid="amount-display"
             className={cn(
-              'block shrink-0 truncate text-center text-4xl font-bold tabular',
+              'block shrink-0 truncate text-center font-bold tabular',
+              amount.length > 9 ? 'text-3xl' : 'text-4xl',
               amount === '' && 'text-muted-foreground',
             )}
           >
-            ฿{displayAmount(amount)}
+            {affix.before
+              ? `${affix.symbol}${displayAmount(amount)}`
+              : `${displayAmount(amount)} ${affix.symbol}`}
           </output>
 
           <DateChips value={date} onChange={setDate} />
@@ -192,7 +205,7 @@ export function QuickAddSheet({
             />
           </div>
 
-          <Keypad onKey={onKey} />
+          <Keypad onKey={onKey} decimals={decimals} />
 
           <Button size="lg" disabled={!canSave} onClick={() => void save()}>
             {t('common.save')}

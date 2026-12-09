@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Card, CardTitle } from '@/components/ui/card';
 import type { PacePoint } from '@/lib/aggregate';
-import { formatTHB } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
 
 const PaceChart = lazy(() => import('./charts').then((m) => ({ default: m.PaceChart })));
@@ -41,12 +41,16 @@ export function PaceCard({ data, showPrevious }: { data: PacePoint[]; showPrevio
           />
         </Suspense>
         <figcaption className="sr-only">
-          {t('dashboard.paceChart')}
-          {cur &&
-            `. ${t('dashboard.thisMonthLabel')} ${t('dashboard.day')} ${cur.day}: ${formatTHB(cur.value)}`}
-          {showPrevious &&
-            prevSameDay !== undefined &&
-            `. ${t('dashboard.lastMonthLabel')}: ${formatTHB(prevSameDay)}`}
+          <span>{t('dashboard.paceChart')}. </span>
+          {cur && (
+            <span>
+              {t('dashboard.paceSummaryCurrent', { day: cur.day, amount: formatMoney(cur.value) })}
+              .{' '}
+            </span>
+          )}
+          {showPrevious && prevSameDay !== undefined && (
+            <span>{t('dashboard.paceSummaryPrevious', { amount: formatMoney(prevSameDay) })}</span>
+          )}
         </figcaption>
       </figure>
     </Card>
