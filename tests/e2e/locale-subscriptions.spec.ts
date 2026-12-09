@@ -28,7 +28,7 @@ test('device language, switching language and currency, titles and subscriptions
   await expect(nav(page, de).getByRole('link', { name: de.nav!.dashboard })).toBeVisible();
 
   // 2. Add an expense with a title. The keypad shows the German decimal comma.
-  await page.getByRole('button', { name: de.quickAdd!.open }).click();
+  await page.getByRole('button', { name: de.quickAdd!.open, exact: true }).click();
   const keypad = page.getByRole('group', { name: de.quickAdd!.keypad });
   await keypad.getByRole('button', { name: '1', exact: true }).click();
   await keypad.getByRole('button', { name: '2', exact: true }).click();

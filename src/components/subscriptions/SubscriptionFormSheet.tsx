@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { hundredthsToAmountInput } from '@/components/quick-add/amount-input';
@@ -208,13 +209,23 @@ export function SubscriptionFormSheet({
             </fieldset>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sub-start">{t('subscriptions.startDate')}</Label>
-              <Input
-                id="sub-start"
-                type="date"
-                aria-invalid={!!err.startDate}
-                aria-describedby="sub-start-hint"
-                {...register('startDate')}
+              <Label htmlFor="sub-start" id="sub-start-label">
+                {t('subscriptions.startDate')}
+              </Label>
+              <Controller
+                control={control}
+                name="startDate"
+                render={({ field }) => (
+                  <DateField
+                    id="sub-start"
+                    value={field.value}
+                    onChange={field.onChange}
+                    invalid={!!err.startDate}
+                    describedBy="sub-start-hint"
+                    labelledBy="sub-start-label"
+                    label={t('subscriptions.startDate')}
+                  />
+                )}
               />
               <p id="sub-start-hint" className="text-sm text-muted-foreground">
                 <span className="block">{t('subscriptions.startHint')}</span>
@@ -224,16 +235,26 @@ export function SubscriptionFormSheet({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sub-end">{t('subscriptions.endDate')}</Label>
+              <Label htmlFor="sub-end" id="sub-end-label">
+                {t('subscriptions.endDate')}
+              </Label>
               <div className="flex gap-2">
-                <Input
-                  id="sub-end"
-                  type="date"
-                  min={startDate}
-                  aria-invalid={!!err.endDate}
-                  aria-describedby={err.endDate ? 'sub-end-err' : undefined}
-                  className="min-w-0 flex-1"
-                  {...register('endDate')}
+                <Controller
+                  control={control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <DateField
+                      id="sub-end"
+                      value={field.value}
+                      onChange={(v) => field.onChange(v)}
+                      min={startDate}
+                      invalid={!!err.endDate}
+                      describedBy={err.endDate ? 'sub-end-err' : undefined}
+                      labelledBy="sub-end-label"
+                      label={t('subscriptions.endDate')}
+                      className="min-w-0 flex-1"
+                    />
+                  )}
                 />
                 {endDate && (
                   <Button
