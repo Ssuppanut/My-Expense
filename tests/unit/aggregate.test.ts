@@ -139,5 +139,13 @@ describe('highlights, recent and grouping', () => {
     expect(filterTransactions(data, { categoryIds: ['car'] })).toHaveLength(2);
     expect(filterTransactions(data, { search: 'แท็ก' })).toHaveLength(1);
     expect(filterTransactions(data, {})).toHaveLength(data.length);
+    // Category names match too, case-insensitively.
+    const names = new Map([['car', 'Transport']]);
+    expect(filterTransactions(data, { search: 'TRANS', categoryNames: names })).toHaveLength(2);
+    expect(filterTransactions(data, { search: 'TRANS' })).toHaveLength(0);
+  });
+  it('filters to subscription transactions only', () => {
+    const rec = { ...data[0]!, id: 'rec', source: 'recurring' as const };
+    expect(filterTransactions([...data, rec], { recurringOnly: true })).toEqual([rec]);
   });
 });

@@ -1,5 +1,8 @@
 {
-  "app": { "name": "支出まとめ", "skipToContent": "本文へスキップ" },
+  "app": {
+    "name": "支出まとめ",
+    "skipToContent": "本文へスキップ"
+  },
   "nav": {
     "label": "メインメニュー",
     "dashboard": "まとめ",
@@ -47,8 +50,10 @@
     "description": "金額を入力してからカテゴリをタップします",
     "amount": "金額",
     "category": "カテゴリ",
-    "note": "メモ",
-    "notePlaceholder": "メモ（任意）",
+    "titleLabel": "項目名",
+    "titlePlaceholder": "例：ランチ、Netflix",
+    "suggestions": "過去の項目",
+    "changeCategory": "カテゴリを変更：{{name}}",
     "date": "日付",
     "saved": "保存しました",
     "updated": "更新しました",
@@ -86,8 +91,9 @@
   },
   "transactions": {
     "title": "明細",
-    "search": "メモを検索",
+    "search": "項目またはカテゴリを検索",
     "filterCategory": "カテゴリ",
+    "filterCategoryValue": "カテゴリ：{{value}}",
     "allCategories": "すべてのカテゴリ",
     "categoriesSelected_other": "{{count}} 件のカテゴリ",
     "emptyTitle": "今月の明細はまだありません",
@@ -98,7 +104,9 @@
     "recurring": "定期",
     "imported": "インポート",
     "count_other": "{{count}} 件",
-    "summary": "{{count}} · 合計 {{total}}"
+    "summary": "{{count}} · 合計 {{total}}",
+    "rowLabel": "{{title}}、{{category}}、{{amount}}",
+    "searchLabel": "項目名またはカテゴリで検索"
   },
   "settings": {
     "title": "設定",
@@ -199,7 +207,7 @@
     "newerBackup": "このバックアップは新しいバージョンのものです",
     "csv": "CSV",
     "exportCsv": "明細を書き出す（CSV）",
-    "exportCsvDesc": "列：date, amount, category, note",
+    "exportCsvDesc": "列：date, amount, title, category",
     "importCsv": "明細を読み込む（CSV）",
     "importCsvDesc": "存在しないカテゴリは自動で作成されます",
     "csvPreview": "プレビュー",
@@ -224,8 +232,8 @@
     "working": "処理中...",
     "colDate": "日付",
     "colAmount": "金額",
-    "colCategory": "カテゴリ",
-    "colNote": "メモ"
+    "colTitle": "項目名",
+    "colCategory": "カテゴリ"
   },
   "sample": {
     "food": ["昼食", "コーヒー", "夕食", "朝食"],

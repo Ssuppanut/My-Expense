@@ -1,6 +1,14 @@
 {
-  "app": { "name": "支出汇总", "skipToContent": "跳到主要内容" },
-  "nav": { "label": "主菜单", "dashboard": "汇总", "transactions": "明细", "settings": "设置" },
+  "app": {
+    "name": "支出汇总",
+    "skipToContent": "跳到主要内容"
+  },
+  "nav": {
+    "label": "主菜单",
+    "dashboard": "汇总",
+    "transactions": "明细",
+    "settings": "设置"
+  },
   "common": {
     "save": "保存",
     "cancel": "取消",
@@ -42,8 +50,10 @@
     "description": "输入金额，然后点按类别",
     "amount": "金额",
     "category": "类别",
-    "note": "备注",
-    "notePlaceholder": "备注（可选）",
+    "titleLabel": "项目名称",
+    "titlePlaceholder": "例如：午餐、Netflix",
+    "suggestions": "以前的项目",
+    "changeCategory": "更改类别：{{name}}",
     "date": "日期",
     "saved": "已保存",
     "updated": "已更新",
@@ -81,8 +91,9 @@
   },
   "transactions": {
     "title": "明细",
-    "search": "搜索备注",
+    "search": "搜索项目或类别",
     "filterCategory": "类别",
+    "filterCategoryValue": "类别：{{value}}",
     "allCategories": "全部类别",
     "categoriesSelected_other": "{{count}} 个类别",
     "emptyTitle": "本月还没有记录",
@@ -93,7 +104,9 @@
     "recurring": "定期",
     "imported": "已导入",
     "count_other": "{{count}} 笔",
-    "summary": "{{count}} · 合计 {{total}}"
+    "summary": "{{count}} · 合计 {{total}}",
+    "rowLabel": "{{title}}，{{category}}，{{amount}}",
+    "searchLabel": "按项目名称或类别搜索"
   },
   "settings": {
     "title": "设置",
@@ -194,7 +207,7 @@
     "newerBackup": "此备份来自更新的版本",
     "csv": "CSV",
     "exportCsv": "导出明细（CSV）",
-    "exportCsvDesc": "列：date, amount, category, note",
+    "exportCsvDesc": "列：date, amount, title, category",
     "importCsv": "导入明细（CSV）",
     "importCsvDesc": "不存在的类别会自动创建",
     "csvPreview": "预览",
@@ -219,8 +232,8 @@
     "working": "正在处理...",
     "colDate": "日期",
     "colAmount": "金额",
-    "colCategory": "类别",
-    "colNote": "备注"
+    "colTitle": "项目名称",
+    "colCategory": "类别"
   },
   "sample": {
     "food": ["午饭", "咖啡", "晚饭", "早饭"],

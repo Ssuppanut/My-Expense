@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Ausgabenübersicht", "skipToContent": "Zum Inhalt springen" },
+  "app": {
+    "name": "Ausgabenübersicht",
+    "skipToContent": "Zum Inhalt springen"
+  },
   "nav": {
     "label": "Hauptmenü",
     "dashboard": "Übersicht",
@@ -47,8 +50,10 @@
     "description": "Betrag eingeben, dann eine Kategorie antippen",
     "amount": "Betrag",
     "category": "Kategorie",
-    "note": "Notiz",
-    "notePlaceholder": "Notiz (optional)",
+    "titleLabel": "Bezeichnung",
+    "titlePlaceholder": "z. B. Mittagessen, Netflix",
+    "suggestions": "Frühere Einträge",
+    "changeCategory": "Kategorie ändern: {{name}}",
     "date": "Datum",
     "saved": "Gespeichert",
     "updated": "Aktualisiert",
@@ -86,8 +91,9 @@
   },
   "transactions": {
     "title": "Ausgaben",
-    "search": "In Notizen suchen",
+    "search": "Einträge oder Kategorien suchen",
     "filterCategory": "Kategorie",
+    "filterCategoryValue": "Kategorie: {{value}}",
     "allCategories": "Alle Kategorien",
     "categoriesSelected_one": "{{count}} Kategorie",
     "categoriesSelected_other": "{{count}} Kategorien",
@@ -100,7 +106,9 @@
     "imported": "Importiert",
     "count_one": "{{count}} Ausgabe",
     "count_other": "{{count}} Ausgaben",
-    "summary": "{{count}} · gesamt {{total}}"
+    "summary": "{{count}} · gesamt {{total}}",
+    "rowLabel": "{{title}}, {{category}}, {{amount}}",
+    "searchLabel": "Nach Bezeichnung oder Kategorie suchen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -204,7 +212,7 @@
     "newerBackup": "Diese Sicherung stammt aus einer neueren Version",
     "csv": "CSV",
     "exportCsv": "Ausgaben exportieren (CSV)",
-    "exportCsvDesc": "Spalten: date, amount, category, note",
+    "exportCsvDesc": "Spalten: date, amount, title, category",
     "importCsv": "Ausgaben importieren (CSV)",
     "importCsvDesc": "Unbekannte Kategorien werden automatisch angelegt",
     "csvPreview": "Vorschau",
@@ -233,8 +241,8 @@
     "working": "Wird verarbeitet...",
     "colDate": "Datum",
     "colAmount": "Betrag",
-    "colCategory": "Kategorie",
-    "colNote": "Notiz"
+    "colTitle": "Bezeichnung",
+    "colCategory": "Kategorie"
   },
   "sample": {
     "food": ["Mittagessen", "Kaffee", "Abendessen", "Frühstück"],

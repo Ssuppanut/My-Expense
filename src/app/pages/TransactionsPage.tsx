@@ -38,9 +38,16 @@ export function TransactionsPage() {
     );
 
   const catMap = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c])), [categories]);
+  const categoryNames = useMemo(
+    () => new Map((categories ?? []).map((c) => [c.id, c.name])),
+    [categories],
+  );
   const filtered = useMemo(
-    () => (txs ? filterTransactions(txs, { categoryIds: selectedCats, search }) : undefined),
-    [txs, selectedCats, search],
+    () =>
+      txs
+        ? filterTransactions(txs, { categoryIds: selectedCats, search, categoryNames })
+        : undefined,
+    [txs, selectedCats, search, categoryNames],
   );
   const groups = useMemo(() => (filtered ? groupByDay(filtered) : []), [filtered]);
   const hasFilters = selectedCats.length > 0 || search !== '';
@@ -61,7 +68,7 @@ export function TransactionsPage() {
             value={search}
             onChange={(e) => setParam('q', e.target.value)}
             placeholder={t('transactions.search')}
-            aria-label={t('transactions.search')}
+            aria-label={t('transactions.searchLabel')}
             className="pl-9"
           />
         </div>

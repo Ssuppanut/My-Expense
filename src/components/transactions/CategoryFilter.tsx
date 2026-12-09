@@ -28,7 +28,7 @@ export function CategoryFilter({
   return (
     <Popover>
       <PopoverTrigger
-        aria-label={`${t('transactions.filterCategory')}: ${label}`}
+        aria-label={t('transactions.filterCategoryValue', { value: label })}
         className={cn(
           'inline-flex h-11 max-w-[45%] shrink-0 items-center gap-1 rounded-lg border px-3 text-sm hover:bg-accent',
           selected.length > 0 && 'border-primary bg-secondary font-medium',

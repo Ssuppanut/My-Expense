@@ -274,10 +274,10 @@ export function DataPage() {
                         {t('data.colAmount')}
                       </th>
                       <th scope="col" className="px-2 py-2 text-left font-medium">
-                        {t('data.colCategory')}
+                        {t('data.colTitle')}
                       </th>
                       <th scope="col" className="px-2 py-2 text-left font-medium">
-                        {t('data.colNote')}
+                        {t('data.colCategory')}
                       </th>
                     </tr>
                   </thead>
@@ -288,10 +288,8 @@ export function DataPage() {
                         <td className="px-2 py-1.5 text-right whitespace-nowrap tabular">
                           {formatMoney(r.amount)}
                         </td>
-                        <td className="px-2 py-1.5">{r.category}</td>
-                        <td className="max-w-32 truncate px-2 py-1.5 text-muted-foreground">
-                          {r.title}
-                        </td>
+                        <td className="max-w-32 truncate px-2 py-1.5">{r.title}</td>
+                        <td className="px-2 py-1.5 text-muted-foreground">{r.category}</td>
                       </tr>
                     ))}
                   </tbody>

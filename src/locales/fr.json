@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Résumé des dépenses", "skipToContent": "Aller au contenu" },
+  "app": {
+    "name": "Résumé des dépenses",
+    "skipToContent": "Aller au contenu"
+  },
   "nav": {
     "label": "Menu principal",
     "dashboard": "Résumé",
@@ -47,8 +50,10 @@
     "description": "Saisissez le montant, puis touchez une catégorie",
     "amount": "Montant",
     "category": "Catégorie",
-    "note": "Note",
-    "notePlaceholder": "Note (facultatif)",
+    "titleLabel": "Nom de la dépense",
+    "titlePlaceholder": "p. ex. Sandwich, Netflix",
+    "suggestions": "Dépenses précédentes",
+    "changeCategory": "Changer de catégorie : {{name}}",
     "date": "Date",
     "saved": "Enregistré",
     "updated": "Modifié",
@@ -86,8 +91,9 @@
   },
   "transactions": {
     "title": "Dépenses",
-    "search": "Rechercher dans les notes",
+    "search": "Rechercher une dépense ou une catégorie",
     "filterCategory": "Catégorie",
+    "filterCategoryValue": "Catégorie : {{value}}",
     "allCategories": "Toutes les catégories",
     "categoriesSelected_one": "{{count}} catégorie",
     "categoriesSelected_many": "{{count}} catégories",
@@ -102,7 +108,9 @@
     "count_one": "{{count}} dépense",
     "count_many": "{{count}} dépenses",
     "count_other": "{{count}} dépenses",
-    "summary": "{{count}} · total {{total}}"
+    "summary": "{{count}} · total {{total}}",
+    "rowLabel": "{{title}}, {{category}}, {{amount}}",
+    "searchLabel": "Rechercher par nom de dépense ou catégorie"
   },
   "settings": {
     "title": "Réglages",
@@ -209,7 +217,7 @@
     "newerBackup": "Cette sauvegarde provient d'une version plus récente",
     "csv": "CSV",
     "exportCsv": "Exporter les dépenses (CSV)",
-    "exportCsvDesc": "Colonnes : date, amount, category, note",
+    "exportCsvDesc": "Colonnes : date, amount, title, category",
     "importCsv": "Importer des dépenses (CSV)",
     "importCsvDesc": "Les catégories inconnues sont créées automatiquement",
     "csvPreview": "Aperçu",
@@ -242,8 +250,8 @@
     "working": "Traitement en cours...",
     "colDate": "Date",
     "colAmount": "Montant",
-    "colCategory": "Catégorie",
-    "colNote": "Note"
+    "colTitle": "Nom de la dépense",
+    "colCategory": "Catégorie"
   },
   "sample": {
     "food": ["Déjeuner", "Café", "Dîner", "Petit-déjeuner"],

@@ -42,3 +42,8 @@ export function useCategoryUsage(): Map<string, number> | undefined {
 export function useIsDatabaseEmpty(): boolean | undefined {
   return useLiveQuery(async () => (await db.transactions.count()) === 0, []);
 }
+
+/** Most recent transactions (up to 1000), for title suggestions. */
+export function useRecentTransactions() {
+  return useLiveQuery(() => db.transactions.orderBy('date').reverse().limit(1000).toArray(), []);
+}

@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Ringkasan Pengeluaran", "skipToContent": "Langsung ke konten" },
+  "app": {
+    "name": "Ringkasan Pengeluaran",
+    "skipToContent": "Langsung ke konten"
+  },
   "nav": {
     "label": "Menu utama",
     "dashboard": "Ringkasan",
@@ -47,8 +50,10 @@
     "description": "Masukkan jumlah, lalu ketuk kategori",
     "amount": "Jumlah",
     "category": "Kategori",
-    "note": "Catatan",
-    "notePlaceholder": "Catatan (opsional)",
+    "titleLabel": "Nama item",
+    "titlePlaceholder": "mis. Nasi goreng, Netflix",
+    "suggestions": "Item sebelumnya",
+    "changeCategory": "Ubah kategori: {{name}}",
     "date": "Tanggal",
     "saved": "Tersimpan",
     "updated": "Diperbarui",
@@ -86,8 +91,9 @@
   },
   "transactions": {
     "title": "Catatan",
-    "search": "Cari di catatan",
+    "search": "Cari item atau kategori",
     "filterCategory": "Kategori",
+    "filterCategoryValue": "Kategori: {{value}}",
     "allCategories": "Semua kategori",
     "categoriesSelected_other": "{{count}} kategori",
     "emptyTitle": "Belum ada catatan bulan ini",
@@ -98,7 +104,9 @@
     "recurring": "Berulang",
     "imported": "Diimpor",
     "count_other": "{{count}} catatan",
-    "summary": "{{count}} · total {{total}}"
+    "summary": "{{count}} · total {{total}}",
+    "rowLabel": "{{title}}, {{category}}, {{amount}}",
+    "searchLabel": "Cari berdasarkan nama item atau kategori"
   },
   "settings": {
     "title": "Setelan",
@@ -199,7 +207,7 @@
     "newerBackup": "Cadangan ini berasal dari versi yang lebih baru",
     "csv": "CSV",
     "exportCsv": "Ekspor catatan (CSV)",
-    "exportCsvDesc": "Kolom: date, amount, category, note",
+    "exportCsvDesc": "Kolom: date, amount, title, category",
     "importCsv": "Impor catatan (CSV)",
     "importCsvDesc": "Kategori yang belum ada dibuat otomatis",
     "csvPreview": "Pratinjau",
@@ -224,8 +232,8 @@
     "working": "Sedang diproses...",
     "colDate": "Tanggal",
     "colAmount": "Jumlah",
-    "colCategory": "Kategori",
-    "colNote": "Catatan"
+    "colTitle": "Nama item",
+    "colCategory": "Kategori"
   },
   "sample": {
     "food": ["Makan siang", "Kopi", "Makan malam", "Sarapan"],

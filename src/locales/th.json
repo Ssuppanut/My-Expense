@@ -1,6 +1,14 @@
 {
-  "app": { "name": "สรุปค่าใช้จ่าย", "skipToContent": "ข้ามไปยังเนื้อหา" },
-  "nav": { "label": "เมนูหลัก", "dashboard": "สรุป", "transactions": "รายการ", "settings": "ตั้งค่า" },
+  "app": {
+    "name": "สรุปค่าใช้จ่าย",
+    "skipToContent": "ข้ามไปยังเนื้อหา"
+  },
+  "nav": {
+    "label": "เมนูหลัก",
+    "dashboard": "สรุป",
+    "transactions": "รายการ",
+    "settings": "ตั้งค่า"
+  },
   "common": {
     "save": "บันทึก",
     "cancel": "ยกเลิก",
@@ -42,8 +50,10 @@
     "description": "ใส่จำนวนเงิน แล้วแตะหมวดหมู่",
     "amount": "จำนวนเงิน",
     "category": "หมวดหมู่",
-    "note": "โน้ต",
-    "notePlaceholder": "โน้ต (ไม่บังคับ)",
+    "titleLabel": "ชื่อรายการ",
+    "titlePlaceholder": "เช่น ข้าวมันไก่, Netflix",
+    "suggestions": "รายการที่เคยใช้",
+    "changeCategory": "เปลี่ยนหมวดหมู่: {{name}}",
     "date": "วันที่",
     "saved": "บันทึกแล้ว",
     "updated": "แก้ไขแล้ว",
@@ -81,8 +91,9 @@
   },
   "transactions": {
     "title": "รายการ",
-    "search": "ค้นหาจากโน้ต",
+    "search": "ค้นหาชื่อรายการหรือหมวดหมู่",
     "filterCategory": "หมวดหมู่",
+    "filterCategoryValue": "หมวดหมู่: {{value}}",
     "allCategories": "ทุกหมวดหมู่",
     "categoriesSelected_other": "{{count}} หมวดหมู่",
     "emptyTitle": "ยังไม่มีรายการในเดือนนี้",
@@ -93,7 +104,9 @@
     "recurring": "รายการประจำ",
     "imported": "นำเข้า",
     "count_other": "{{count}} รายการ",
-    "summary": "{{count}} · รวม {{total}}"
+    "summary": "{{count}} · รวม {{total}}",
+    "rowLabel": "{{title}}, {{category}}, {{amount}}",
+    "searchLabel": "ค้นหาจากชื่อรายการหรือหมวดหมู่"
   },
   "settings": {
     "title": "ตั้งค่า",
@@ -194,7 +207,7 @@
     "newerBackup": "ไฟล์สำรองมาจากเวอร์ชันที่ใหม่กว่า",
     "csv": "CSV",
     "exportCsv": "ส่งออกรายการ (CSV)",
-    "exportCsvDesc": "คอลัมน์ date, amount, category, note",
+    "exportCsvDesc": "คอลัมน์ date, amount, title, category",
     "importCsv": "นำเข้ารายการ (CSV)",
     "importCsvDesc": "หมวดหมู่ที่ไม่มีจะถูกสร้างให้อัตโนมัติ",
     "csvPreview": "ตัวอย่างข้อมูล",
@@ -219,8 +232,8 @@
     "working": "กำลังดำเนินการ...",
     "colDate": "วันที่",
     "colAmount": "จำนวน",
-    "colCategory": "หมวดหมู่",
-    "colNote": "โน้ต"
+    "colTitle": "ชื่อรายการ",
+    "colCategory": "หมวดหมู่"
   },
   "sample": {
     "food": ["ข้าวกลางวัน", "กาแฟ", "มื้อเย็น", "มื้อเช้า"],

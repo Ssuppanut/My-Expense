@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Resumo de gastos", "skipToContent": "Pular para o conteúdo" },
+  "app": {
+    "name": "Resumo de gastos",
+    "skipToContent": "Pular para o conteúdo"
+  },
   "nav": {
     "label": "Menu principal",
     "dashboard": "Resumo",
@@ -47,8 +50,10 @@
     "description": "Digite o valor e toque em uma categoria",
     "amount": "Valor",
     "category": "Categoria",
-    "note": "Observação",
-    "notePlaceholder": "Observação (opcional)",
+    "titleLabel": "Nome do item",
+    "titlePlaceholder": "ex.: Almoço, Netflix",
+    "suggestions": "Itens anteriores",
+    "changeCategory": "Alterar categoria: {{name}}",
     "date": "Data",
     "saved": "Salvo",
     "updated": "Atualizado",
@@ -86,8 +91,9 @@
   },
   "transactions": {
     "title": "Gastos",
-    "search": "Buscar nas observações",
+    "search": "Buscar itens ou categorias",
     "filterCategory": "Categoria",
+    "filterCategoryValue": "Categoria: {{value}}",
     "allCategories": "Todas as categorias",
     "categoriesSelected_one": "{{count}} categoria",
     "categoriesSelected_many": "{{count}} categorias",
@@ -102,7 +108,9 @@
     "count_one": "{{count}} gasto",
     "count_many": "{{count}} gastos",
     "count_other": "{{count}} gastos",
-    "summary": "{{count}} · total {{total}}"
+    "summary": "{{count}} · total {{total}}",
+    "rowLabel": "{{title}}, {{category}}, {{amount}}",
+    "searchLabel": "Buscar por nome do item ou categoria"
   },
   "settings": {
     "title": "Ajustes",
@@ -209,7 +217,7 @@
     "newerBackup": "Este backup vem de uma versão mais recente",
     "csv": "CSV",
     "exportCsv": "Exportar gastos (CSV)",
-    "exportCsvDesc": "Colunas: date, amount, category, note",
+    "exportCsvDesc": "Colunas: date, amount, title, category",
     "importCsv": "Importar gastos (CSV)",
     "importCsvDesc": "Categorias desconhecidas são criadas automaticamente",
     "csvPreview": "Pré-visualização",
@@ -242,8 +250,8 @@
     "working": "Processando...",
     "colDate": "Data",
     "colAmount": "Valor",
-    "colCategory": "Categoria",
-    "colNote": "Observação"
+    "colTitle": "Nome do item",
+    "colCategory": "Categoria"
   },
   "sample": {
     "food": ["Almoço", "Café", "Jantar", "Café da manhã"],

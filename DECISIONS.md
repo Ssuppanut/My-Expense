@@ -81,3 +81,12 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 55. **Default category detection** needs both the old Thai default name and the default icon. A category with a default name but another icon stays custom.
 56. **Currency on upgrade.** The upgrade writes `currency = THB` to localStorage only when no currency is stored yet. Fresh installs never run the upgrade, so they stay on Auto.
 57. **The old Settings > Recurring screen was removed in this step** together with the v1 generator. The Subscriptions tab that replaces it arrives in step 6 of the same change, so the released app never lacks it.
+
+### Item names (title)
+
+58. **Title field position.** The item name field sits under the amount and date, above the categories, so picking a suggestion can pre-select the category before the category tap. The amount plus one category tap still saves with an empty title.
+59. **Suggestions** appear once at least one character is typed and the field has focus: up to 5 earlier titles containing the text (case-insensitive), most recently used first, from the latest 1000 transactions. A title that exactly equals the typed text is not suggested again. Picking one fills the field and selects the category last used with it (if that category is not archived); it does not save on its own.
+60. **Rows.** The main text is the title, or the category name when there is no title. The second line holds the category chip, then the date where the row shows one (dashboard Recent), then the repeat or import icon. In the transactions list the date is already in the day header, so it is not repeated on every row.
+61. **Edit sheet.** The category shows as a chip with a chevron; tapping it opens the category grid, and picking a category closes the grid again. Save on category tap stays off when editing.
+62. **Search** matches the title and the displayed category name, case-insensitive, in any language.
+63. **CSV columns** are now `date,amount,title,category`. Import reads columns by header name, accepts `note` as the old name of `title`, and assumes the new column order only for files without a header.

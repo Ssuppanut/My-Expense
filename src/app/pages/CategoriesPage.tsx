@@ -47,7 +47,7 @@ function RowActions({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`${t('common.edit')} ${category.name}`}
+        aria-label={t('common.editItem', { name: category.name })}
         onClick={onEdit}
       >
         <Pencil />
@@ -55,7 +55,7 @@ function RowActions({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`${t('common.delete')} ${category.name}`}
+        aria-label={t('common.deleteItem', { name: category.name })}
         onClick={onDelete}
         className="text-destructive hover:text-destructive"
       >
@@ -203,7 +203,7 @@ export function CategoriesPage() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`${t('categories.unarchive')} ${c.name}`}
+                    aria-label={t('categories.unarchive', { name: c.name })}
                     onClick={() =>
                       void updateCategory(c.id, { archived: false }).then(() =>
                         toast.success(t('categories.saved')),

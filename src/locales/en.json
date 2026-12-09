@@ -50,8 +50,10 @@
     "description": "Enter the amount, then tap a category",
     "amount": "Amount",
     "category": "Category",
-    "note": "Note",
-    "notePlaceholder": "Note (optional)",
+    "titleLabel": "Item name",
+    "titlePlaceholder": "e.g. Chicken rice, Netflix",
+    "suggestions": "Previous items",
+    "changeCategory": "Change category: {{name}}",
     "date": "Date",
     "saved": "Saved",
     "updated": "Updated",
@@ -89,8 +91,9 @@
   },
   "transactions": {
     "title": "Items",
-    "search": "Search notes",
+    "search": "Search items or categories",
     "filterCategory": "Category",
+    "filterCategoryValue": "Category: {{value}}",
     "allCategories": "All categories",
     "categoriesSelected_one": "{{count}} category",
     "categoriesSelected_other": "{{count}} categories",
@@ -103,7 +106,9 @@
     "imported": "Imported",
     "count_one": "{{count}} item",
     "count_other": "{{count}} items",
-    "summary": "{{count}} · total {{total}}"
+    "summary": "{{count}} · total {{total}}",
+    "rowLabel": "{{title}}, {{category}}, {{amount}}",
+    "searchLabel": "Search by item name or category"
   },
   "settings": {
     "title": "Settings",
@@ -207,7 +212,7 @@
     "newerBackup": "This backup comes from a newer version",
     "csv": "CSV",
     "exportCsv": "Export items (CSV)",
-    "exportCsvDesc": "Columns: date, amount, category, note",
+    "exportCsvDesc": "Columns: date, amount, title, category",
     "importCsv": "Import items (CSV)",
     "importCsvDesc": "Unknown categories are created automatically",
     "csvPreview": "Preview",
@@ -236,8 +241,8 @@
     "working": "Working...",
     "colDate": "Date",
     "colAmount": "Amount",
-    "colCategory": "Category",
-    "colNote": "Note"
+    "colTitle": "Item name",
+    "colCategory": "Category"
   },
   "sample": {
     "food": ["Lunch", "Coffee", "Dinner", "Breakfast"],
