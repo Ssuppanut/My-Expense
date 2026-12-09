@@ -1,0 +1,75 @@
+import { Check, ChevronDown } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { CategoryIcon } from '@/components/CategoryIcon';
+import type { Category } from '@/db/types';
+import { strings } from '@/lib/strings';
+import { cn } from '@/lib/utils';
+
+export function CategoryFilter({
+  categories,
+  selected,
+  onChange,
+}: {
+  categories: Category[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const label =
+    selected.length === 0
+      ? strings.transactions.allCategories
+      : selected.length === 1
+        ? (categories.find((c) => c.id === selected[0])?.name ??
+          strings.transactions.categoriesSelected(1))
+        : strings.transactions.categoriesSelected(selected.length);
+  const toggle = (id: string) =>
+    onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        aria-label={`${strings.transactions.filterCategory}: ${label}`}
+        className={cn(
+          'inline-flex h-11 max-w-[45%] shrink-0 items-center gap-1 rounded-lg border px-3 text-sm hover:bg-accent',
+          selected.length > 0 && 'border-primary bg-secondary font-medium',
+        )}
+      >
+        <span className="truncate">{label}</span>
+        <ChevronDown className="size-4 shrink-0" aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="max-h-[60dvh] w-64 overflow-y-auto p-1">
+        <ul role="listbox" aria-multiselectable aria-label={strings.transactions.filterCategory}>
+          {categories.map((c) => {
+            const on = selected.includes(c.id);
+            return (
+              <li key={c.id} role="option" aria-selected={on}>
+                <button
+                  type="button"
+                  onClick={() => toggle(c.id)}
+                  className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent"
+                >
+                  <CategoryIcon icon={c.icon} color={c.color} size="sm" />
+                  <span className="flex-1 truncate">
+                    {c.name}
+                    {c.archived && (
+                      <span className="text-muted-foreground"> ({strings.common.archived})</span>
+                    )}
+                  </span>
+                  <Check className={cn('size-4', on ? 'opacity-100' : 'opacity-0')} aria-hidden />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {selected.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            className="mt-1 h-11 w-full rounded-md border-t text-sm text-muted-foreground hover:bg-accent"
+          >
+            {strings.transactions.clearFilters}
+          </button>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

@@ -15,7 +15,11 @@ export function DateChips({ value, onChange }: { value: string; onChange: (d: st
   const active = 'border-primary bg-primary text-primary-foreground';
 
   return (
-    <div role="group" aria-label={strings.quickAdd.date} className="flex shrink-0 gap-2 overflow-x-auto">
+    <div
+      role="group"
+      aria-label={strings.quickAdd.date}
+      className="flex shrink-0 gap-2 overflow-x-auto"
+    >
       <button
         type="button"
         aria-pressed={value === today}
