@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "ข้ามไปยังเนื้อหา"
+    "skipToContent": "ข้ามไปยังเนื้อหา",
+    "title": "สรุปค่าใช้จ่ายรายเดือน"
   },
   "nav": {
     "label": "เมนูหลัก",
@@ -59,7 +60,11 @@
     "backspace": "ลบตัวเลข",
     "decimal": "จุดทศนิยม",
     "keypad": "แป้นตัวเลข",
-    "saveFailed": "บันทึกไม่สำเร็จ"
+    "saveFailed": "บันทึกไม่สำเร็จ",
+    "plus": "บวก",
+    "minus": "ลบ",
+    "times": "คูณ",
+    "divide": "หาร"
   },
   "dashboard": {
     "title": "สรุป",
@@ -136,7 +141,8 @@
     "categoriesDesc": "เพิ่ม แก้ไข และจัดลำดับหมวดหมู่",
     "data": "ข้อมูล",
     "dataDesc": "สำรอง นำเข้า และส่งออกข้อมูล",
-    "version": "เวอร์ชัน {{version}}"
+    "version": "เวอร์ชัน {{version}}",
+    "pickTheme": "เลือกธีม"
   },
   "categories": {
     "title": "หมวดหมู่",

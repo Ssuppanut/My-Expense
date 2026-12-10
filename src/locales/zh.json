@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "跳到主要内容"
+    "skipToContent": "跳到主要内容",
+    "title": "月度支出汇总"
   },
   "nav": {
     "label": "主菜单",
@@ -59,7 +60,11 @@
     "backspace": "删除一位",
     "decimal": "小数点",
     "keypad": "数字键盘",
-    "saveFailed": "保存失败"
+    "saveFailed": "保存失败",
+    "plus": "加",
+    "minus": "减",
+    "times": "乘",
+    "divide": "除"
   },
   "dashboard": {
     "title": "汇总",
@@ -136,7 +141,8 @@
     "categoriesDesc": "添加、编辑和排序类别",
     "data": "数据",
     "dataDesc": "备份、导入和导出数据",
-    "version": "版本 {{version}}"
+    "version": "版本 {{version}}",
+    "pickTheme": "选择主题"
   },
   "categories": {
     "title": "类别",

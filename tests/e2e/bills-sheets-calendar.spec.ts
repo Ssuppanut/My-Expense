@@ -291,6 +291,8 @@ test.describe('mobile 375 px', () => {
     await page.getByLabel(s('subscriptions', 'category')).selectOption({ index: 1 });
     await page.locator('#sub-start').fill(soon);
     await page.getByRole('button', { name: s('common', 'save') }).click();
+    // Wait for the save to finish (the sheet closes) before leaving the page.
+    await expect(page.getByLabel(s('subscriptions', 'name'))).toBeHidden();
     await page.goto('/transactions?rec=1');
     const upcoming = page.getByTestId('upcoming');
     await expect(upcoming).toContainText(s('transactions', 'upcomingTitle'));
@@ -301,9 +303,12 @@ test.describe('mobile 375 px', () => {
 
   test('settings is one group; the save on tap toggle lives on Categories', async ({ page }) => {
     await openApp(page, '/settings');
-    await expect(page.getByRole('radiogroup', { name: s('settings', 'theme') })).toBeVisible();
+    // Theme opens a bottom sheet, like language and currency.
+    await page.getByRole('button', { name: new RegExp(s('settings', 'theme')) }).click();
+    await expect(page.getByRole('heading', { name: s('settings', 'pickTheme') })).toBeVisible();
     await page.getByRole('radio', { name: s('settings', 'dark') }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.getByRole('button', { name: new RegExp(s('settings', 'theme')) }).click();
     await page.getByRole('radio', { name: s('settings', 'system') }).click();
     await expect(page.getByText(s('settings', 'saveOnTap'))).toHaveCount(0);
     await page.getByRole('link', { name: new RegExp(s('settings', 'categories')) }).click();

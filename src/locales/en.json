@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "title": "Monthly Expense Summary"
   },
   "nav": {
     "label": "Main menu",
@@ -59,7 +60,11 @@
     "backspace": "Delete digit",
     "decimal": "Decimal point",
     "keypad": "Number pad",
-    "saveFailed": "Could not save"
+    "saveFailed": "Could not save",
+    "plus": "Plus",
+    "minus": "Minus",
+    "times": "Multiply",
+    "divide": "Divide"
   },
   "dashboard": {
     "title": "Summary",
@@ -140,7 +145,8 @@
     "categoriesDesc": "Add, edit and reorder categories",
     "data": "Data",
     "dataDesc": "Back up, import and export data",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "pickTheme": "Choose theme"
   },
   "categories": {
     "title": "Categories",

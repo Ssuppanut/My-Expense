@@ -26,10 +26,13 @@ import { currencyAffix } from '@/lib/money';
 import { currencyDecimals } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import {
-  amountToHundredths,
   applyKey,
   displayAmount,
+  displayExpression,
+  evaluateAmount,
+  hasOperator,
   hundredthsToAmountInput,
+  isOperator,
   type KeypadKey,
 } from './amount-input';
 import { Keypad } from './Keypad';
@@ -90,11 +93,16 @@ export function QuickAddSheet({
     return list;
   }, [ranked, showAll, categories, categoryId]);
 
-  const satang = amountToHundredths(amount);
   const { currency } = useLocale();
   const decimals = currencyDecimals(currency);
   const affix = currencyAffix();
+  const satang = evaluateAmount(amount, decimals) ?? 0;
+  // A calculation such as "65+35" is shown with its result; the main button resolves it first.
+  const calculating = hasOperator(amount);
   const canSave = satang > 0 && !!categoryId && !saving;
+  const withSymbol = (text: string) =>
+    affix.before ? `${affix.symbol}${text}` : `${text} ${affix.symbol}`;
+  const resultText = satang > 0 ? withSymbol(displayAmount(hundredthsToAmountInput(satang))) : '?';
 
   const save = useCallback(
     async (catId: string | undefined = categoryId) => {
@@ -131,22 +139,31 @@ export function QuickAddSheet({
     [decimals],
   );
 
+  /** Replace a calculation by its result so it can be edited further or saved. */
+  const resolve = useCallback(() => {
+    if (satang > 0) setAmount(hundredthsToAmountInput(satang));
+  }, [satang]);
+
   // Physical keyboard support while the title field is not focused.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (/^[0-9]$/.test(e.key)) onKey(e.key as KeypadKey);
       else if (e.key === '.' || e.key === ',') onKey('.');
       else if (e.key === 'Backspace') onKey('back');
+      else if (isOperator(e.key)) onKey(e.key);
+      else if (e.key === 'x' || e.key === 'X') onKey('*');
+      else if (e.key === '=' || (e.key === 'Enter' && calculating)) resolve();
       else if (e.key === 'Enter' && canSave) void save();
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [open, onKey, canSave, save]);
+  }, [open, onKey, canSave, save, calculating, resolve]);
 
   const onSelectCategory = (c: Category) => {
     setCategoryId(c.id);
@@ -179,13 +196,20 @@ export function QuickAddSheet({
             data-testid="amount-display"
             className={cn(
               'block shrink-0 truncate text-center font-bold tabular',
-              amount.length > 9 ? 'text-3xl' : 'text-4xl',
+              calculating ? 'text-2xl' : amount.length > 9 ? 'text-3xl' : 'text-4xl',
               amount === '' && 'text-muted-foreground',
             )}
           >
-            {affix.before
-              ? `${affix.symbol}${displayAmount(amount)}`
-              : `${displayAmount(amount)} ${affix.symbol}`}
+            {calculating ? (
+              <>
+                {displayExpression(amount)}
+                <span className="text-muted-foreground"> = {resultText}</span>
+              </>
+            ) : [...amount].some(isOperator) ? (
+              displayExpression(amount)
+            ) : (
+              withSymbol(displayAmount(amount))
+            )}
           </output>
 
           <DateChips value={date} onChange={setDate} />
@@ -270,9 +294,15 @@ export function QuickAddSheet({
 
           <Keypad onKey={onKey} decimals={decimals} />
 
-          <Button size="lg" disabled={!canSave} onClick={() => void save()}>
-            {t('common.save')}
-          </Button>
+          {calculating ? (
+            <Button size="lg" disabled={satang <= 0} onClick={resolve} data-testid="calc-equals">
+              = {resultText}
+            </Button>
+          ) : (
+            <Button size="lg" disabled={!canSave} onClick={() => void save()}>
+              {t('common.save')}
+            </Button>
+          )}
         </div>
       </DrawerContent>
     </Drawer>

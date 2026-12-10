@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Ir al contenido"
+    "skipToContent": "Ir al contenido",
+    "title": "Resumen mensual de gastos"
   },
   "nav": {
     "label": "Menú principal",
@@ -59,7 +60,11 @@
     "backspace": "Borrar dígito",
     "decimal": "Separador decimal",
     "keypad": "Teclado numérico",
-    "saveFailed": "No se pudo guardar"
+    "saveFailed": "No se pudo guardar",
+    "plus": "Más",
+    "minus": "Menos",
+    "times": "Multiplicar",
+    "divide": "Dividir"
   },
   "dashboard": {
     "title": "Resumen",
@@ -144,7 +149,8 @@
     "categoriesDesc": "Agregar, editar y ordenar categorías",
     "data": "Datos",
     "dataDesc": "Respaldar, importar y exportar datos",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "pickTheme": "Elegir tema"
   },
   "categories": {
     "title": "Categorías",

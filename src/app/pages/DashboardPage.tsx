@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Database, Wallet } from 'lucide-react';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
-import { TotalCard } from '@/components/dashboard/TotalCard';
 import { CategoryBreakdown } from '@/components/dashboard/CategoryBreakdown';
 import { PaceCard } from '@/components/dashboard/PaceCard';
 import { HighlightsCard } from '@/components/dashboard/HighlightsCard';
@@ -84,8 +83,7 @@ export function DashboardPage() {
         </EmptyState>
       ) : (
         <>
-          <TotalCard total={view.total} delta={view.delta} />
-          <CategoryBreakdown data={view.cats} total={view.total} month={month} />
+          <CategoryBreakdown data={view.cats} total={view.total} delta={view.delta} month={month} />
           <PaceCard data={view.pace} showPrevious={view.hasPrev} />
           <HighlightsCard data={view.hl} categories={categories} />
           <RecentCard items={view.recent} categories={categories} month={month} />

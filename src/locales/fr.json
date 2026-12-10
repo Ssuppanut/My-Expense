@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Aller au contenu"
+    "skipToContent": "Aller au contenu",
+    "title": "Résumé mensuel des dépenses"
   },
   "nav": {
     "label": "Menu principal",
@@ -59,7 +60,11 @@
     "backspace": "Effacer un chiffre",
     "decimal": "Séparateur décimal",
     "keypad": "Pavé numérique",
-    "saveFailed": "Impossible d'enregistrer"
+    "saveFailed": "Impossible d'enregistrer",
+    "plus": "Plus",
+    "minus": "Moins",
+    "times": "Multiplier",
+    "divide": "Diviser"
   },
   "dashboard": {
     "title": "Résumé",
@@ -144,7 +149,8 @@
     "categoriesDesc": "Ajouter, modifier et réordonner les catégories",
     "data": "Données",
     "dataDesc": "Sauvegarder, importer et exporter les données",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "pickTheme": "Choisir le thème"
   },
   "categories": {
     "title": "Catégories",

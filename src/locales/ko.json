@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "본문으로 건너뛰기"
+    "skipToContent": "본문으로 건너뛰기",
+    "title": "월간 지출 요약"
   },
   "nav": {
     "label": "주 메뉴",
@@ -59,7 +60,11 @@
     "backspace": "한 자리 지우기",
     "decimal": "소수점",
     "keypad": "숫자 키패드",
-    "saveFailed": "저장하지 못했어요"
+    "saveFailed": "저장하지 못했어요",
+    "plus": "더하기",
+    "minus": "빼기",
+    "times": "곱하기",
+    "divide": "나누기"
   },
   "dashboard": {
     "title": "요약",
@@ -136,7 +141,8 @@
     "categoriesDesc": "카테고리 추가, 수정, 순서 변경",
     "data": "데이터",
     "dataDesc": "백업, 가져오기, 내보내기",
-    "version": "버전 {{version}}"
+    "version": "버전 {{version}}",
+    "pickTheme": "테마 선택"
   },
   "categories": {
     "title": "카테고리",

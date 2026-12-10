@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "本文へスキップ"
+    "skipToContent": "本文へスキップ",
+    "title": "月間支出サマリー"
   },
   "nav": {
     "label": "メインメニュー",
@@ -59,7 +60,11 @@
     "backspace": "1文字削除",
     "decimal": "小数点",
     "keypad": "数字キー",
-    "saveFailed": "保存できませんでした"
+    "saveFailed": "保存できませんでした",
+    "plus": "足す",
+    "minus": "引く",
+    "times": "掛ける",
+    "divide": "割る"
   },
   "dashboard": {
     "title": "まとめ",
@@ -136,7 +141,8 @@
     "categoriesDesc": "カテゴリの追加、編集、並べ替え",
     "data": "データ",
     "dataDesc": "バックアップ、インポート、エクスポート",
-    "version": "バージョン {{version}}"
+    "version": "バージョン {{version}}",
+    "pickTheme": "テーマを選択"
   },
   "categories": {
     "title": "カテゴリ",

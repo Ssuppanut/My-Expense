@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Pular para o conteúdo"
+    "skipToContent": "Pular para o conteúdo",
+    "title": "Resumo mensal de despesas"
   },
   "nav": {
     "label": "Menu principal",
@@ -59,7 +60,11 @@
     "backspace": "Apagar dígito",
     "decimal": "Separador decimal",
     "keypad": "Teclado numérico",
-    "saveFailed": "Não foi possível salvar"
+    "saveFailed": "Não foi possível salvar",
+    "plus": "Mais",
+    "minus": "Menos",
+    "times": "Multiplicar",
+    "divide": "Dividir"
   },
   "dashboard": {
     "title": "Resumo",
@@ -144,7 +149,8 @@
     "categoriesDesc": "Adicionar, editar e reordenar categorias",
     "data": "Dados",
     "dataDesc": "Fazer backup, importar e exportar dados",
-    "version": "Versão {{version}}"
+    "version": "Versão {{version}}",
+    "pickTheme": "Escolher tema"
   },
   "categories": {
     "title": "Categorias",

@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Langsung ke konten"
+    "skipToContent": "Langsung ke konten",
+    "title": "Ringkasan Pengeluaran Bulanan"
   },
   "nav": {
     "label": "Menu utama",
@@ -59,7 +60,11 @@
     "backspace": "Hapus angka",
     "decimal": "Pemisah desimal",
     "keypad": "Papan angka",
-    "saveFailed": "Gagal menyimpan"
+    "saveFailed": "Gagal menyimpan",
+    "plus": "Tambah",
+    "minus": "Kurang",
+    "times": "Kali",
+    "divide": "Bagi"
   },
   "dashboard": {
     "title": "Ringkasan",
@@ -136,7 +141,8 @@
     "categoriesDesc": "Tambah, ubah, dan urutkan kategori",
     "data": "Data",
     "dataDesc": "Cadangkan, impor, dan ekspor data",
-    "version": "Versi {{version}}"
+    "version": "Versi {{version}}",
+    "pickTheme": "Pilih tema"
   },
   "categories": {
     "title": "Kategori",

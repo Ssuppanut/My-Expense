@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { PageHeader } from '@/components/settings/PageHeader';
+import { FloatingAddButton } from '@/components/FloatingAddButton';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -339,7 +339,7 @@ export function SubscriptionsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('subscriptions.title')} action={rules?.length ? addButton : undefined} />
+      <h1 className="sr-only">{t('subscriptions.title')}</h1>
 
       {!rules || !categories ? (
         <LoadingState />
@@ -394,6 +394,10 @@ export function SubscriptionsPage() {
             </CollapsedSection>
           )}
         </>
+      )}
+
+      {!!rules?.length && (
+        <FloatingAddButton label={t('subscriptions.add')} onClick={() => openForm()} />
       )}
 
       {form.key > 0 && (

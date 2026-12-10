@@ -1,9 +1,10 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { CalendarClock, LayoutDashboard, List, Plus, Settings } from 'lucide-react';
+import { CalendarClock, LayoutDashboard, List, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { QuickAddProvider } from '@/components/quick-add/QuickAddProvider';
 import { useQuickAdd } from '@/components/quick-add/context';
+import { FloatingAddButton } from '@/components/FloatingAddButton';
 import { Toaster } from '@/components/ui/sonner';
 import { useRecurringRunner } from '@/hooks/useRecurringRunner';
 import { useLocale } from '@/hooks/useLocale';
@@ -18,16 +19,7 @@ const TABS = [
 function Fab() {
   const { t } = useTranslation();
   const { open } = useQuickAdd();
-  return (
-    <button
-      type="button"
-      onClick={() => open()}
-      aria-label={t('quickAdd.open')}
-      className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 active:scale-95 md:right-[max(1.5rem,calc(50%-320px-5rem))] md:bottom-8"
-    >
-      <Plus className="size-7" aria-hidden />
-    </button>
-  );
+  return <FloatingAddButton label={t('quickAdd.open')} onClick={() => open()} />;
 }
 
 export function Layout() {

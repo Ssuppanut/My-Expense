@@ -26,7 +26,9 @@ export async function loadLanguage(lang: LangCode): Promise<void> {
 }
 
 function applyDocument(state: LocaleState): void {
-  if (typeof document !== 'undefined') document.documentElement.lang = state.intlLocale;
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = state.intlLocale;
+  document.title = i18n.t('app.title');
 }
 
 export async function initI18n(): Promise<typeof i18n> {

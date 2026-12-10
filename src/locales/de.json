@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "title": "Monatliche Ausgabenübersicht"
   },
   "nav": {
     "label": "Hauptmenü",
@@ -59,7 +60,11 @@
     "backspace": "Ziffer löschen",
     "decimal": "Dezimaltrennzeichen",
     "keypad": "Ziffernblock",
-    "saveFailed": "Speichern nicht möglich"
+    "saveFailed": "Speichern nicht möglich",
+    "plus": "Plus",
+    "minus": "Minus",
+    "times": "Mal",
+    "divide": "Geteilt durch"
   },
   "dashboard": {
     "title": "Übersicht",
@@ -140,7 +145,8 @@
     "categoriesDesc": "Kategorien hinzufügen, bearbeiten und sortieren",
     "data": "Daten",
     "dataDesc": "Daten sichern, importieren und exportieren",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "pickTheme": "Design wählen"
   },
   "categories": {
     "title": "Kategorien",
