@@ -258,7 +258,6 @@
     "perYear": "Al año",
     "dueThisMonth": "A pagar este mes",
     "remaining": "Faltan {{amount}}",
-    "next30": "Próximos 30 días",
     "dueTitle": "Próximos pagos",
     "autoNote": "Las facturas se registran como gastos automáticamente en su fecha de pago.",
     "groupToday": "Hoy",

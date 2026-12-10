@@ -238,7 +238,6 @@
     "perYear": "每年",
     "dueThisMonth": "本月应付",
     "remaining": "还有 {{amount}} 待付",
-    "next30": "未来 30 天",
     "dueTitle": "何时付款",
     "autoNote": "账单会在付款日自动记为支出。",
     "groupToday": "今天",

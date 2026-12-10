@@ -248,7 +248,6 @@
     "perYear": "Pro Jahr",
     "dueThisMonth": "Fällig diesen Monat",
     "remaining": "Noch {{amount}} offen",
-    "next30": "Nächste 30 Tage",
     "dueTitle": "Wann ist was fällig",
     "autoNote": "Abos werden am Fälligkeitstag automatisch als Ausgabe erfasst.",
     "groupToday": "Heute",

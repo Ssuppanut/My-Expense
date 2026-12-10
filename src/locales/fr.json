@@ -258,7 +258,6 @@
     "perYear": "Par an",
     "dueThisMonth": "À payer ce mois-ci",
     "remaining": "Encore {{amount}} à venir",
-    "next30": "30 prochains jours",
     "dueTitle": "Prochaines échéances",
     "autoNote": "Les factures sont enregistrées automatiquement comme dépenses à leur date d'échéance.",
     "groupToday": "Aujourd'hui",

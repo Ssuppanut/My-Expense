@@ -238,7 +238,6 @@
     "perYear": "연간",
     "dueThisMonth": "이번 달 결제",
     "remaining": "남은 금액 {{amount}}",
-    "next30": "앞으로 30일",
     "dueTitle": "결제 예정일",
     "autoNote": "결제일에 자동으로 지출로 기록돼요.",
     "groupToday": "오늘",

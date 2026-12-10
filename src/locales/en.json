@@ -248,7 +248,6 @@
     "perYear": "Per year",
     "dueThisMonth": "Due this month",
     "remaining": "{{amount}} still to come",
-    "next30": "Next 30 days",
     "dueTitle": "When bills are due",
     "autoNote": "Bills are recorded as expenses automatically on their due date.",
     "groupToday": "Today",

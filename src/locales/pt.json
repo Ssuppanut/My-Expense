@@ -258,7 +258,6 @@
     "perYear": "Por ano",
     "dueThisMonth": "A pagar este mês",
     "remaining": "Faltam {{amount}}",
-    "next30": "Próximos 30 dias",
     "dueTitle": "Próximos vencimentos",
     "autoNote": "As contas são registradas como despesas automaticamente no vencimento.",
     "groupToday": "Hoje",

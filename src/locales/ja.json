@@ -238,7 +238,6 @@
     "perYear": "年間",
     "dueThisMonth": "今月の支払い",
     "remaining": "残り {{amount}}",
-    "next30": "今後30日間",
     "dueTitle": "支払い予定",
     "autoNote": "支払日に自動で支出として記録されます。",
     "groupToday": "今日",

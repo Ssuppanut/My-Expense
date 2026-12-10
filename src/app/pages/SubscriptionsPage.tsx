@@ -79,7 +79,7 @@ function SummaryCard({ rules, today }: { rules: RecurringRule[]; today: string }
         {money(s.perMonth)}
       </p>
       <p className="text-xs text-muted-foreground">{t('subscriptions.perMonthHint')}</p>
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+      <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
         <div className="min-w-0">
           <dt className="text-muted-foreground">{t('subscriptions.perYear')}</dt>
           <dd className="font-semibold break-words tabular">{money(s.perYear)}</dd>
@@ -92,10 +92,6 @@ function SummaryCard({ rules, today }: { rules: RecurringRule[]; today: string }
               {t('subscriptions.remaining', { amount: money(s.remainingThisMonth) })}
             </dd>
           )}
-        </div>
-        <div className="min-w-0">
-          <dt className="text-muted-foreground">{t('subscriptions.next30')}</dt>
-          <dd className="font-semibold break-words tabular">{money(s.next30Days)}</dd>
         </div>
       </dl>
     </Card>

@@ -238,7 +238,6 @@
     "perYear": "Per tahun",
     "dueThisMonth": "Jatuh tempo bulan ini",
     "remaining": "Sisa {{amount}}",
-    "next30": "30 hari ke depan",
     "dueTitle": "Jadwal jatuh tempo",
     "autoNote": "Tagihan dicatat sebagai pengeluaran secara otomatis pada tanggal jatuh tempo.",
     "groupToday": "Hari ini",
