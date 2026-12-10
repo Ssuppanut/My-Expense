@@ -33,7 +33,7 @@ export function CategoryGrid({
       role="radiogroup"
       aria-label={t('quickAdd.category')}
       data-vaul-no-drag
-      className="grid snap-x auto-cols-[max(6rem,26%)] grid-flow-col grid-rows-2 [@media(max-height:700px)]:grid-rows-1 gap-1.5 overflow-x-auto overscroll-x-contain pb-1"
+      className="grid snap-x auto-cols-[max(5.5rem,24%)] grid-flow-col grid-rows-2 [@media(max-height:700px)]:grid-rows-1 gap-1 overflow-x-auto overscroll-x-contain pb-1"
     >
       {categories.map((c) => {
         const selected = c.id === selectedId;
@@ -45,7 +45,7 @@ export function CategoryGrid({
             aria-checked={selected}
             onClick={() => onSelect(c)}
             className={cn(
-              'flex min-h-[5.5rem] snap-start flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[13px] leading-tight transition-colors',
+              'flex min-h-[4.5rem] snap-start flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-0.5 text-[13px] leading-tight transition-colors',
               selected ? 'bg-primary font-semibold text-primary-foreground' : 'hover:bg-accent',
             )}
           >
