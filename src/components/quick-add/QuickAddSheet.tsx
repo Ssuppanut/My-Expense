@@ -39,8 +39,6 @@ import { Keypad } from './Keypad';
 import { CategoryGrid } from './CategoryGrid';
 import { DateChips } from './DateChips';
 
-const TOP_N = 8;
-
 /** Active categories ordered by usage (most used first), ties by manual order. */
 export function rankCategories(categories: Category[], usage: Map<string, number>): Category[] {
   return categories
@@ -66,7 +64,6 @@ export function QuickAddSheet({
   const [categoryId, setCategoryId] = useState<string | undefined>(editing?.categoryId);
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [title, setTitle] = useState(editing?.title ?? '');
-  const [showAll, setShowAll] = useState(false);
   // When editing, the category shows as a chip; tapping it opens the grid.
   const [pickCategory, setPickCategory] = useState(!editing);
   const [titleFocused, setTitleFocused] = useState(false);
@@ -84,14 +81,6 @@ export function QuickAddSheet({
     () => (categories && frozenUsage ? rankCategories(categories, frozenUsage) : undefined),
     [categories, frozenUsage],
   );
-
-  const visible = useMemo(() => {
-    if (!ranked) return [];
-    const list = showAll ? ranked : ranked.slice(0, TOP_N);
-    const current = categories?.find((c) => c.id === categoryId);
-    if (current && !list.some((c) => c.id === current.id)) return [...list, current];
-    return list;
-  }, [ranked, showAll, categories, categoryId]);
 
   const { currency } = useLocale();
   const decimals = currencyDecimals(currency);
@@ -271,22 +260,11 @@ export function QuickAddSheet({
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             ) : ranked ? (
-              <>
-                <CategoryGrid
-                  categories={visible}
-                  selectedId={categoryId}
-                  onSelect={onSelectCategory}
-                />
-                {ranked.length > TOP_N && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((s) => !s)}
-                    className="h-9 w-full text-sm text-muted-foreground underline-offset-4 hover:underline"
-                  >
-                    {showAll ? t('common.close') : t('common.seeAll')}
-                  </button>
-                )}
-              </>
+              <CategoryGrid
+                categories={ranked}
+                selectedId={categoryId}
+                onSelect={onSelectCategory}
+              />
             ) : (
               <div className="h-36" aria-hidden />
             )}

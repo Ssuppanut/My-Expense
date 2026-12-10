@@ -28,7 +28,7 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 ## UX
 
 18. **Quick add layout order**: amount display, date chips, category grid, note, keypad, Save. The keypad sits at the bottom for thumb reach; amount and date stay visible above the categories. On short screens the category area scrolls.
-19. **"Most used first"** ranks active categories by all-time transaction count (ties by manual order). The ranking is frozen while the sheet is open so tiles do not move. If there are more than 8 active categories a "See all" toggle reveals the rest.
+19. **"Most used first"** ranks active categories by all-time transaction count (ties by manual order). The ranking is frozen while the sheet is open so tiles do not move. All active categories are shown (the "See all" toggle was removed in decision 107).
 20. **Save on category tap** applies when adding a new expense with an amount above 0. When editing, tapping a category only selects it, and Save confirms.
 21. **Edit uses the same sheet**; its toast offers Undo that restores the previous version.
 22. **Physical keyboard** works in the quick add sheet on desktop: digits, `.`, Backspace and Enter.
@@ -159,3 +159,4 @@ Choices made where BUILD_SPEC.md was silent or where tooling forced a choice. Ea
 104. **Settings** rows are separated by dividers. Theme opens a bottom sheet like Language and Currency.
 105. **Sheets move focus into themselves.** vaul turns off Radix's automatic focus move, which left focus on the button behind the sheet while the page was hidden from assistive technology (the "Blocked aria-hidden" warning). `DrawerContent` now focuses the sheet itself (not a field, so no keyboard pops up) and returns focus to the opener on close. Sheets without a description no longer render a duplicate of the title.
 106. **Page title** (`<title>`) follows the language through the `app.title` key. The static title in `index.html` is English.
+107. **Category tiles scroll sideways.** In quick add the categories are larger tiles in two rows that scroll horizontally, so a name never wraps, whatever the language. The chosen tile scrolls into view, and `data-vaul-no-drag` stops a sideways swipe from dragging the sheet.
