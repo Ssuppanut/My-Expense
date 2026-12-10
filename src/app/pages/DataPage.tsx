@@ -26,8 +26,8 @@ import {
 } from '@/components/ui/dialog';
 import {
   clearAllData,
-  exportBackup,
   importBackup,
+  setMeta,
   importCsvRows,
   listCategories,
   validateBackup,
@@ -39,6 +39,10 @@ import { downloadText } from '@/lib/download';
 import { todayISO } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
+import { Switch } from '@/components/ui/switch';
+import { LAST_BACKUP_KEY, REMIND_OFF_KEY } from '@/lib/backup';
+import { formatDay } from '@/lib/dates';
+import { useBackupNow, useBackupReminderOff, useLastBackup } from '@/hooks/useBackup';
 
 function ActionRow({
   icon: Icon,
@@ -98,16 +102,10 @@ export function DataPage() {
     }
   };
 
-  const exportJson = () =>
-    withBusy(async () => {
-      const backup = await exportBackup();
-      downloadText(
-        `my-expense-backup-${todayISO()}.json`,
-        JSON.stringify(backup, null, 2),
-        'application/json',
-      );
-      toast.success(t('data.exported'));
-    });
+  const backupNow = useBackupNow();
+  const lastBackup = useLastBackup();
+  const remindOff = useBackupReminderOff();
+  const exportJson = () => withBusy(async () => void (await backupNow()));
 
   const exportCsv = () =>
     withBusy(async () => {
@@ -144,6 +142,11 @@ export function DataPage() {
 
       <Card className="p-0">
         <CardTitle className="px-4 pt-3">{t('data.backup')}</CardTitle>
+        <p className="px-4 pt-1 text-sm text-muted-foreground" data-testid="last-backup">
+          {lastBackup
+            ? t('data.lastBackup', { date: formatDay(lastBackup) })
+            : t('data.neverBackedUp')}
+        </p>
         <ul className="space-y-1 py-1">
           <ActionRow
             icon={FileJson}
@@ -160,6 +163,17 @@ export function DataPage() {
             disabled={busy}
           />
         </ul>
+        <div className="flex items-center justify-between gap-4 px-4 pt-1 pb-3">
+          <div className="min-w-0 space-y-1">
+            <Label htmlFor="remind-backup">{t('data.remind')}</Label>
+            <p className="text-sm text-muted-foreground">{t('data.remindDesc')}</p>
+          </div>
+          <Switch
+            id="remind-backup"
+            checked={!remindOff}
+            onCheckedChange={(v) => void setMeta(REMIND_OFF_KEY, !v)}
+          />
+        </div>
       </Card>
 
       <Card className="p-0">
@@ -242,6 +256,8 @@ export function DataPage() {
                 if (b)
                   void withBusy(async () => {
                     await importBackup(b);
+                    // The data now equals a backup file, so there is nothing new to save.
+                    await setMeta(LAST_BACKUP_KEY, todayISO());
                     toast.success(t('data.imported'));
                   });
               }}

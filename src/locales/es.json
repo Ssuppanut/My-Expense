@@ -236,7 +236,16 @@
     "colDate": "Fecha",
     "colAmount": "Monto",
     "colTitle": "Nombre del gasto",
-    "colCategory": "Categoría"
+    "colCategory": "Categoría",
+    "exportFailed": "No se pudo guardar la copia de seguridad",
+    "lastBackup": "Última copia: {{date}}",
+    "neverBackedUp": "Aún no hay copia de seguridad",
+    "remind": "Recordarme hacer copias",
+    "remindDesc": "Muestra un aviso en Resumen cuando la última copia tiene más de 30 días",
+    "reminderTitle": "Haz una copia de tus datos",
+    "reminderBody": "Tus datos solo están en este dispositivo. Si borras el navegador o cambias de teléfono, se pierden.",
+    "reminderNow": "Copia ahora",
+    "reminderLater": "Más tarde"
   },
   "sample": {
     "food": ["Almuerzo", "Café", "Cena", "Desayuno"],

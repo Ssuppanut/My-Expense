@@ -216,7 +216,16 @@
     "colDate": "日期",
     "colAmount": "金额",
     "colTitle": "项目名称",
-    "colCategory": "类别"
+    "colCategory": "类别",
+    "exportFailed": "无法保存备份",
+    "lastBackup": "上次备份：{{date}}",
+    "neverBackedUp": "尚无备份",
+    "remind": "提醒我备份",
+    "remindDesc": "上次备份超过 30 天时，在汇总页显示提醒",
+    "reminderTitle": "备份你的数据",
+    "reminderBody": "数据仅保存在此设备上。清除浏览器数据或更换手机会导致数据丢失。",
+    "reminderNow": "立即备份",
+    "reminderLater": "稍后"
   },
   "sample": {
     "food": ["午饭", "咖啡", "晚饭", "早饭"],

@@ -236,7 +236,16 @@
     "colDate": "Data",
     "colAmount": "Valor",
     "colTitle": "Nome do item",
-    "colCategory": "Categoria"
+    "colCategory": "Categoria",
+    "exportFailed": "Não foi possível salvar o backup",
+    "lastBackup": "Último backup: {{date}}",
+    "neverBackedUp": "Nenhum backup ainda",
+    "remind": "Lembrar de fazer backup",
+    "remindDesc": "Mostra um aviso no Resumo quando o último backup tem mais de 30 dias",
+    "reminderTitle": "Faça backup dos seus dados",
+    "reminderBody": "Seus dados ficam apenas neste dispositivo. Limpar o navegador ou trocar de celular os apaga.",
+    "reminderNow": "Fazer backup",
+    "reminderLater": "Mais tarde"
   },
   "sample": {
     "food": ["Almoço", "Café", "Jantar", "Café da manhã"],

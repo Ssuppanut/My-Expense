@@ -47,3 +47,8 @@ export function useIsDatabaseEmpty(): boolean | undefined {
 export function useRecentTransactions() {
   return useLiveQuery(() => db.transactions.orderBy('date').reverse().limit(1000).toArray(), []);
 }
+
+/** A value from the meta table. undefined while loading and when it is not set. */
+export function useMeta<T>(key: string): T | undefined {
+  return useLiveQuery(async () => (await db.meta.get(key))?.value as T | undefined, [key]);
+}

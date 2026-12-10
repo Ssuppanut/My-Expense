@@ -6,6 +6,7 @@ import { CategoryBreakdown } from '@/components/dashboard/CategoryBreakdown';
 import { PaceCard } from '@/components/dashboard/PaceCard';
 import { HighlightsCard } from '@/components/dashboard/HighlightsCard';
 import { RecentCard } from '@/components/dashboard/RecentCard';
+import { BackupReminder } from '@/components/dashboard/BackupReminder';
 import { useQuickAdd } from '@/components/quick-add/context';
 import { Button } from '@/components/ui/button';
 import { EmptyState, LoadingState } from '@/components/ui/states';
@@ -83,6 +84,7 @@ export function DashboardPage() {
         </EmptyState>
       ) : (
         <>
+          <BackupReminder />
           <CategoryBreakdown data={view.cats} total={view.total} delta={view.delta} month={month} />
           <PaceCard data={view.pace} showPrevious={view.hasPrev} />
           <HighlightsCard data={view.hl} categories={categories} />

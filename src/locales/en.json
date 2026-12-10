@@ -226,7 +226,16 @@
     "colDate": "Date",
     "colAmount": "Amount",
     "colTitle": "Item name",
-    "colCategory": "Category"
+    "colCategory": "Category",
+    "exportFailed": "Could not save the backup",
+    "lastBackup": "Last backup: {{date}}",
+    "neverBackedUp": "No backup yet",
+    "remind": "Remind me to back up",
+    "remindDesc": "Shows a reminder on Summary when the last backup is over 30 days old",
+    "reminderTitle": "Back up your data",
+    "reminderBody": "Your data is stored only on this device. Clearing the browser or changing phone deletes it.",
+    "reminderNow": "Back up now",
+    "reminderLater": "Later"
   },
   "sample": {
     "food": ["Lunch", "Coffee", "Dinner", "Breakfast"],

@@ -216,7 +216,16 @@
     "colDate": "날짜",
     "colAmount": "금액",
     "colTitle": "항목 이름",
-    "colCategory": "카테고리"
+    "colCategory": "카테고리",
+    "exportFailed": "백업을 저장하지 못했습니다",
+    "lastBackup": "마지막 백업: {{date}}",
+    "neverBackedUp": "아직 백업이 없습니다",
+    "remind": "백업 알림",
+    "remindDesc": "마지막 백업이 30일을 넘으면 요약 화면에 알림을 표시합니다",
+    "reminderTitle": "데이터를 백업하세요",
+    "reminderBody": "데이터는 이 기기에만 저장됩니다. 브라우저를 정리하거나 휴대폰을 바꾸면 사라집니다.",
+    "reminderNow": "지금 백업",
+    "reminderLater": "나중에"
   },
   "sample": {
     "food": ["점심", "커피", "저녁", "아침"],

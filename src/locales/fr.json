@@ -236,7 +236,16 @@
     "colDate": "Date",
     "colAmount": "Montant",
     "colTitle": "Nom de la dépense",
-    "colCategory": "Catégorie"
+    "colCategory": "Catégorie",
+    "exportFailed": "Impossible d'enregistrer la sauvegarde",
+    "lastBackup": "Dernière sauvegarde : {{date}}",
+    "neverBackedUp": "Aucune sauvegarde pour l'instant",
+    "remind": "Me rappeler de sauvegarder",
+    "remindDesc": "Affiche un rappel dans Résumé quand la dernière sauvegarde date de plus de 30 jours",
+    "reminderTitle": "Sauvegardez vos données",
+    "reminderBody": "Vos données sont stockées uniquement sur cet appareil. Vider le navigateur ou changer de téléphone les efface.",
+    "reminderNow": "Sauvegarder",
+    "reminderLater": "Plus tard"
   },
   "sample": {
     "food": ["Déjeuner", "Café", "Dîner", "Petit-déjeuner"],

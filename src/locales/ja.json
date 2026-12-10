@@ -216,7 +216,16 @@
     "colDate": "日付",
     "colAmount": "金額",
     "colTitle": "項目名",
-    "colCategory": "カテゴリ"
+    "colCategory": "カテゴリ",
+    "exportFailed": "バックアップを保存できませんでした",
+    "lastBackup": "前回のバックアップ: {{date}}",
+    "neverBackedUp": "まだバックアップがありません",
+    "remind": "バックアップを通知する",
+    "remindDesc": "前回のバックアップから30日以上たつと、サマリーに通知を表示します",
+    "reminderTitle": "データをバックアップしましょう",
+    "reminderBody": "データはこの端末にだけ保存されています。ブラウザのデータを消去したり機種変更すると失われます。",
+    "reminderNow": "今すぐバックアップ",
+    "reminderLater": "あとで"
   },
   "sample": {
     "food": ["昼食", "コーヒー", "夕食", "朝食"],

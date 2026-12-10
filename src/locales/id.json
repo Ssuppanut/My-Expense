@@ -216,7 +216,16 @@
     "colDate": "Tanggal",
     "colAmount": "Jumlah",
     "colTitle": "Nama item",
-    "colCategory": "Kategori"
+    "colCategory": "Kategori",
+    "exportFailed": "Gagal menyimpan cadangan",
+    "lastBackup": "Cadangan terakhir: {{date}}",
+    "neverBackedUp": "Belum ada cadangan",
+    "remind": "Ingatkan saya mencadangkan",
+    "remindDesc": "Menampilkan pengingat di Ringkasan jika cadangan terakhir lebih dari 30 hari",
+    "reminderTitle": "Cadangkan data Anda",
+    "reminderBody": "Data hanya tersimpan di perangkat ini. Jika browser dibersihkan atau ganti ponsel, data hilang.",
+    "reminderNow": "Cadangkan sekarang",
+    "reminderLater": "Nanti"
   },
   "sample": {
     "food": ["Makan siang", "Kopi", "Makan malam", "Sarapan"],

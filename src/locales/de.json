@@ -226,7 +226,16 @@
     "colDate": "Datum",
     "colAmount": "Betrag",
     "colTitle": "Bezeichnung",
-    "colCategory": "Kategorie"
+    "colCategory": "Kategorie",
+    "exportFailed": "Sicherung konnte nicht gespeichert werden",
+    "lastBackup": "Letzte Sicherung: {{date}}",
+    "neverBackedUp": "Noch keine Sicherung",
+    "remind": "An Sicherung erinnern",
+    "remindDesc": "Zeigt in der Übersicht einen Hinweis, wenn die letzte Sicherung über 30 Tage alt ist",
+    "reminderTitle": "Daten sichern",
+    "reminderBody": "Deine Daten liegen nur auf diesem Gerät. Beim Löschen des Browserspeichers oder Gerätewechsel gehen sie verloren.",
+    "reminderNow": "Jetzt sichern",
+    "reminderLater": "Später"
   },
   "sample": {
     "food": ["Mittagessen", "Kaffee", "Abendessen", "Frühstück"],
