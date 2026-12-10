@@ -217,21 +217,25 @@ export function SubscriptionFormSheet({
               <Label htmlFor="sub-start" id="sub-start-label">
                 {t('subscriptions.startDate')}
               </Label>
-              <Controller
-                control={control}
-                name="startDate"
-                render={({ field }) => (
-                  <DateField
-                    id="sub-start"
-                    value={field.value}
-                    onChange={field.onChange}
-                    invalid={!!err.startDate}
-                    describedBy="sub-start-hint"
-                    labelledBy="sub-start-label"
-                    label={t('subscriptions.startDate')}
-                  />
-                )}
-              />
+              {/* Same flex wrapper as the end date: mobile Safari sizes a bare date input wider than its container. */}
+              <div className="flex gap-2">
+                <Controller
+                  control={control}
+                  name="startDate"
+                  render={({ field }) => (
+                    <DateField
+                      id="sub-start"
+                      value={field.value}
+                      onChange={field.onChange}
+                      invalid={!!err.startDate}
+                      describedBy="sub-start-hint"
+                      labelledBy="sub-start-label"
+                      label={t('subscriptions.startDate')}
+                      className="min-w-0 flex-1"
+                    />
+                  )}
+                />
+              </div>
               <p id="sub-start-hint" className="text-sm text-muted-foreground">
                 <span className="block">{t('subscriptions.startHint')}</span>
                 <span className="block">{t('subscriptions.startRecordHint')}</span>
