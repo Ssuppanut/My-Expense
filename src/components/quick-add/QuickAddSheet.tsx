@@ -243,7 +243,7 @@ export function QuickAddSheet({
             )}
           </div>
 
-          <div className="-mx-1 min-h-0 shrink overflow-y-auto px-1">
+          <div className="-mx-4 min-h-0 shrink overflow-y-auto px-4">
             {!pickCategory && selectedCategory ? (
               <button
                 type="button"

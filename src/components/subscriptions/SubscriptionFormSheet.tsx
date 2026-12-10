@@ -110,7 +110,12 @@ export function SubscriptionFormSheet({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
-      <DrawerContent aria-describedby="sub-form-desc">
+      <DrawerContent
+        aria-describedby="sub-form-desc"
+        // On phones the sheet only moves up and down: no sideways pan, drag or bounce. Desktop does
+        // not clip sideways because the calendar popover opens inside the sheet.
+        className="touch-pan-y max-md:overflow-x-hidden"
+      >
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col">
           <div className="px-4 pt-2 pb-1">
             <DrawerTitle>
@@ -121,7 +126,7 @@ export function SubscriptionFormSheet({
             </DrawerDescription>
           </div>
 
-          <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-3">
+          <div className="min-h-0 touch-pan-y space-y-4 overflow-x-hidden overflow-y-auto overscroll-x-none px-4 py-3">
             <div className="space-y-1.5">
               <Label htmlFor="sub-title">{t('subscriptions.name')}</Label>
               <Input
