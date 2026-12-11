@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Cloud, CloudDownload, CloudUpload, Link2Off } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardTitle } from '@/components/ui/card';
@@ -50,7 +51,12 @@ export function GoogleDriveCard({ onRestore }: { onRestore: (backup: Backup) => 
       <CardTitle id="drive-title" className="px-4 pt-3">
         {t('data.driveTitle')}
       </CardTitle>
-      <p className="px-4 pt-1 text-sm text-muted-foreground">{t('data.driveIntro')}</p>
+      <p className="px-4 pt-1 text-sm text-muted-foreground">
+        {t('data.driveIntro')}{' '}
+        <Link to="/privacy" className="underline underline-offset-4">
+          {t('privacy.link')}
+        </Link>
+      </p>
       {drive.connected && (
         <p className="px-4 pt-2 text-sm font-medium" data-testid="drive-status">
           {driveDay

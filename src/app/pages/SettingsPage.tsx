@@ -50,6 +50,11 @@ export function SettingsPage() {
       <p className="pt-2 text-center text-sm text-muted-foreground">
         {t('settings.version', { version: __APP_VERSION__ })}
       </p>
+      <p className="text-center text-sm">
+        <Link to="/privacy" className="text-muted-foreground underline underline-offset-4">
+          {t('privacy.link')}
+        </Link>
+      </p>
     </div>
   );
 }

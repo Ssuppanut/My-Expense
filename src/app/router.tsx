@@ -31,6 +31,12 @@ function NotFound() {
 
 export const router = createBrowserRouter([
   {
+    // Public page: no tab bar and no welcome screen.
+    path: 'privacy',
+    errorElement: <RouteError />,
+    lazy: () => import('./pages/PrivacyPage').then((m) => ({ Component: m.PrivacyPage })),
+  },
+  {
     element: <Layout />,
     errorElement: <RouteError />,
     children: [

@@ -352,5 +352,24 @@
     "noCopy": "No backup on Google Drive yet. You can back up later in Settings > Data.",
     "found_one": "Found a backup on Google Drive with {{count}} item. Restore it?",
     "found_other": "Found a backup on Google Drive with {{count}} items. Restore it?"
+  },
+  "privacy": {
+    "link": "Privacy policy",
+    "title": "Privacy Policy",
+    "updated": "Last updated: {{date}}",
+    "intro": "My Expense is a personal expense tracker that runs in your browser. This page explains what happens to your data.",
+    "dataTitle": "Your data stays on your device",
+    "dataBody": "Everything you enter (items, categories, bills and settings) is stored only in your browser, on your own device. The developer has no server for it, cannot see it and does not collect it. If you clear your browser data or uninstall the app, it is deleted, so keep a backup.",
+    "driveTitle": "Google Drive (optional)",
+    "driveBody": "If you choose to connect Google Drive, the app asks for one permission: to see and manage its own private folder in your Drive (drive.appdata). It saves one backup file there and reads it back when you restore. It cannot see any other file in your Drive. The file goes directly between your device and Google, not through any server of ours.",
+    "googleTitle": "Google user data",
+    "googleBody": "My Expense's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. The app uses Google data only to save and restore your backup, and does not use it for advertising or share it with anyone.",
+    "sharingTitle": "No tracking and no sharing",
+    "sharingBody": "The app has no accounts, no analytics, no advertising and no third-party trackers. Your data is not sold, shared or used for anything else.",
+    "controlTitle": "Your control",
+    "controlBody": "You can delete everything in Settings > Data > Clear all data. You can disconnect Google Drive in the same place, which revokes the app's access. You can also remove the app's access in your Google Account settings, and delete its hidden backup in Google Drive settings under Manage apps.",
+    "contactTitle": "Contact",
+    "contactBody": "For questions about this policy, use the project's issue page on GitHub.",
+    "contactLink": "Open the issue page on GitHub"
   }
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { Cloud, Smartphone, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -129,6 +130,11 @@ export function Welcome() {
           />
           <p className="px-2 pt-1 text-center text-sm text-muted-foreground">
             {t('welcome.later')}
+          </p>
+          <p className="text-center text-sm">
+            <Link to="/privacy" className="text-muted-foreground underline underline-offset-4">
+              {t('privacy.link')}
+            </Link>
           </p>
         </div>
       )}

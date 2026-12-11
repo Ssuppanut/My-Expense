@@ -339,5 +339,24 @@
     "startFresh": "重新开始",
     "noCopy": "Google 云端硬盘上还没有备份。之后可在“设置 > 数据”中备份。",
     "found_other": "在 Google 云端硬盘中找到包含 {{count}} 项的备份。要恢复吗？"
+  },
+  "privacy": {
+    "link": "隐私政策",
+    "title": "隐私政策",
+    "updated": "最后更新：{{date}}",
+    "intro": "My Expense 是一款在浏览器中运行的个人记账应用。本页说明你的数据会如何处理。",
+    "dataTitle": "你的数据保留在你的设备上",
+    "dataBody": "你输入的所有内容（项目、分类、账单和设置）只保存在你自己设备上的浏览器中。开发者没有用于存放这些数据的服务器，看不到也不会收集。如果你清除浏览器数据或卸载应用，数据会被删除，请务必备份。",
+    "driveTitle": "Google 云端硬盘（可选）",
+    "driveBody": "如果你选择连接 Google 云端硬盘，应用只请求一项权限：查看和管理它在你云端硬盘中的专用私有文件夹（drive.appdata）。应用在其中保存一个备份文件，并在你恢复时读取。它看不到你云端硬盘中的其他任何文件。文件直接在你的设备和 Google 之间传输，不经过我们的任何服务器。",
+    "googleTitle": "Google 用户数据",
+    "googleBody": "My Expense 对从 Google API 获取的信息的使用和传输，符合 Google API Services User Data Policy（包括 Limited Use 限制使用要求）。应用仅将 Google 数据用于保存和恢复你的备份，不用于广告，也不会与任何人共享。",
+    "sharingTitle": "不追踪，不共享",
+    "sharingBody": "应用没有账号、没有数据分析、没有广告，也没有第三方跟踪器。你的数据不会被出售、共享或用于其他用途。",
+    "controlTitle": "你的控制权",
+    "controlBody": "你可以在“设置 > 数据 > 清除所有数据”中删除全部内容。在同一位置可以断开 Google 云端硬盘，这会撤销应用的访问权限。你也可以在 Google 账号设置中移除应用的访问权限，并在 Google 云端硬盘设置的“管理应用”中删除其隐藏的备份。",
+    "contactTitle": "联系方式",
+    "contactBody": "如对本政策有疑问，请使用该项目在 GitHub 上的 Issue 页面。",
+    "contactLink": "打开 GitHub 上的 Issue 页面"
   }
 }

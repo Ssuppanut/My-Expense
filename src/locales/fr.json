@@ -365,5 +365,24 @@
     "found_one": "Une sauvegarde de {{count}} élément a été trouvée sur Google Drive. La restaurer ?",
     "found_many": "Une sauvegarde de {{count}} éléments a été trouvée sur Google Drive. La restaurer ?",
     "found_other": "Une sauvegarde de {{count}} éléments a été trouvée sur Google Drive. La restaurer ?"
+  },
+  "privacy": {
+    "link": "Politique de confidentialité",
+    "title": "Politique de confidentialité",
+    "updated": "Dernière mise à jour : {{date}}",
+    "intro": "My Expense est un suivi de dépenses personnel qui fonctionne dans votre navigateur. Cette page explique ce qu'il advient de vos données.",
+    "dataTitle": "Vos données restent sur votre appareil",
+    "dataBody": "Tout ce que vous saisissez (éléments, catégories, factures et réglages) est stocké uniquement dans votre navigateur, sur votre propre appareil. Le développeur n'a pas de serveur pour cela, ne peut pas le voir et ne le collecte pas. Si vous effacez les données du navigateur ou désinstallez l'application, elles sont supprimées : conservez donc une sauvegarde.",
+    "driveTitle": "Google Drive (facultatif)",
+    "driveBody": "Si vous choisissez de connecter Google Drive, l'application demande une seule autorisation : voir et gérer son propre dossier privé dans votre Drive (drive.appdata). Elle y enregistre un fichier de sauvegarde et le relit lors d'une restauration. Elle ne peut voir aucun autre fichier de votre Drive. Le fichier circule directement entre votre appareil et Google, sans passer par un serveur à nous.",
+    "googleTitle": "Données utilisateur Google",
+    "googleBody": "L'utilisation et le transfert par My Expense des informations reçues des API Google respectent la Google API Services User Data Policy, y compris les exigences d'utilisation limitée. L'application utilise les données Google uniquement pour enregistrer et restaurer votre sauvegarde, pas pour la publicité, et ne les partage avec personne.",
+    "sharingTitle": "Aucun suivi, aucun partage",
+    "sharingBody": "L'application n'a ni comptes, ni analyse d'audience, ni publicité, ni traceurs tiers. Vos données ne sont ni vendues, ni partagées, ni utilisées à d'autres fins.",
+    "controlTitle": "Votre contrôle",
+    "controlBody": "Vous pouvez tout supprimer dans Réglages > Données > Effacer toutes les données. Vous pouvez aussi y déconnecter Google Drive, ce qui révoque l'accès de l'application. Vous pouvez également retirer l'accès dans les paramètres de votre compte Google et supprimer sa sauvegarde masquée dans les paramètres de Google Drive, sous Gérer les applications.",
+    "contactTitle": "Contact",
+    "contactBody": "Pour toute question sur cette politique, utilisez la page des tickets du projet sur GitHub.",
+    "contactLink": "Ouvrir la page des tickets sur GitHub"
   }
 }

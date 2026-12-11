@@ -365,5 +365,24 @@
     "found_one": "Encontramos um backup no Google Drive com {{count}} item. Restaurar?",
     "found_many": "Encontramos um backup no Google Drive com {{count}} itens. Restaurar?",
     "found_other": "Encontramos um backup no Google Drive com {{count}} itens. Restaurar?"
+  },
+  "privacy": {
+    "link": "Política de privacidade",
+    "title": "Política de privacidade",
+    "updated": "Última atualização: {{date}}",
+    "intro": "O My Expense é um controle de gastos pessoal que roda no seu navegador. Esta página explica o que acontece com os seus dados.",
+    "dataTitle": "Seus dados ficam no seu dispositivo",
+    "dataBody": "Tudo o que você insere (itens, categorias, contas e ajustes) é guardado apenas no seu navegador, no seu próprio dispositivo. O desenvolvedor não tem servidor para isso, não pode ver e não coleta esses dados. Se você limpar os dados do navegador ou desinstalar o app, eles serão apagados, então mantenha um backup.",
+    "driveTitle": "Google Drive (opcional)",
+    "driveBody": "Se você optar por conectar o Google Drive, o app pede uma única permissão: ver e gerenciar a própria pasta privada no seu Drive (drive.appdata). Ele salva ali um arquivo de backup e o lê de volta quando você restaura. Ele não consegue ver nenhum outro arquivo do seu Drive. O arquivo vai direto entre o seu dispositivo e o Google, sem passar por nenhum servidor nosso.",
+    "googleTitle": "Dados de usuário do Google",
+    "googleBody": "O uso e a transferência, pelo My Expense, de informações recebidas das APIs do Google seguem a Google API Services User Data Policy, incluindo os requisitos de Uso Limitado. O app usa os dados do Google apenas para salvar e restaurar o seu backup, não para publicidade, e não os compartilha com ninguém.",
+    "sharingTitle": "Sem rastreamento e sem compartilhamento",
+    "sharingBody": "O app não tem contas, análises, publicidade nem rastreadores de terceiros. Seus dados não são vendidos, compartilhados nem usados para nenhuma outra finalidade.",
+    "controlTitle": "Seu controle",
+    "controlBody": "Você pode apagar tudo em Configurações > Dados > Apagar todos os dados. No mesmo lugar, pode desconectar o Google Drive, o que revoga o acesso do app. Também pode remover o acesso do app nas configurações da sua Conta do Google e excluir o backup oculto nas configurações do Google Drive, em Gerenciar apps.",
+    "contactTitle": "Contato",
+    "contactBody": "Para dúvidas sobre esta política, use a página de issues do projeto no GitHub.",
+    "contactLink": "Abrir a página de issues no GitHub"
   }
 }

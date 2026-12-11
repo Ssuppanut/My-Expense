@@ -339,5 +339,24 @@
     "startFresh": "Mulai baru",
     "noCopy": "Belum ada cadangan di Google Drive. Anda dapat mencadangkan nanti di Pengaturan > Data.",
     "found_other": "Ditemukan cadangan di Google Drive dengan {{count}} item. Pulihkan?"
+  },
+  "privacy": {
+    "link": "Kebijakan privasi",
+    "title": "Kebijakan Privasi",
+    "updated": "Terakhir diperbarui: {{date}}",
+    "intro": "My Expense adalah pencatat pengeluaran pribadi yang berjalan di browser Anda. Halaman ini menjelaskan apa yang terjadi pada data Anda.",
+    "dataTitle": "Data Anda tetap di perangkat Anda",
+    "dataBody": "Semua yang Anda masukkan (item, kategori, tagihan, dan pengaturan) hanya disimpan di browser pada perangkat Anda sendiri. Pengembang tidak memiliki server untuk itu, tidak dapat melihatnya, dan tidak mengumpulkannya. Jika Anda menghapus data browser atau mencopot aplikasi, data akan terhapus, jadi simpan cadangan.",
+    "driveTitle": "Google Drive (opsional)",
+    "driveBody": "Jika Anda memilih menghubungkan Google Drive, aplikasi meminta satu izin: melihat dan mengelola folder pribadinya sendiri di Drive Anda (drive.appdata). Aplikasi menyimpan satu file cadangan di sana dan membacanya kembali saat Anda memulihkan. Aplikasi tidak dapat melihat file lain di Drive Anda. File berpindah langsung antara perangkat Anda dan Google, tidak melalui server kami.",
+    "googleTitle": "Data pengguna Google",
+    "googleBody": "Penggunaan dan pengalihan informasi yang diterima My Expense dari Google API mematuhi Google API Services User Data Policy, termasuk persyaratan Limited Use. Aplikasi hanya memakai data Google untuk menyimpan dan memulihkan cadangan Anda, tidak untuk iklan, dan tidak membagikannya kepada siapa pun.",
+    "sharingTitle": "Tanpa pelacakan dan tanpa berbagi",
+    "sharingBody": "Aplikasi tidak memiliki akun, analitik, iklan, maupun pelacak pihak ketiga. Data Anda tidak dijual, dibagikan, atau dipakai untuk keperluan lain.",
+    "controlTitle": "Kendali Anda",
+    "controlBody": "Anda dapat menghapus semuanya di Pengaturan > Data > Hapus semua data. Di tempat yang sama Anda dapat memutuskan Google Drive, yang mencabut akses aplikasi. Anda juga dapat mencabut akses aplikasi di pengaturan Akun Google, dan menghapus cadangan tersembunyinya di pengaturan Google Drive pada Kelola aplikasi.",
+    "contactTitle": "Kontak",
+    "contactBody": "Untuk pertanyaan tentang kebijakan ini, gunakan halaman issue proyek di GitHub.",
+    "contactLink": "Buka halaman issue di GitHub"
   }
 }
