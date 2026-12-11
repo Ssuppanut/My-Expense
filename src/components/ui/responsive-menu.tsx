@@ -142,12 +142,13 @@ export function ResponsivePopover({
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerPrimitive.Trigger asChild>{trigger}</DrawerPrimitive.Trigger>
-      <DrawerContent data-testid="popover-sheet">
+      <DrawerContent
+        data-testid="popover-sheet"
+        {...(description ? {} : { 'aria-describedby': undefined })}
+      >
         <div className="px-4 pt-3 pb-2">
           <DrawerTitle>{title}</DrawerTitle>
-          <DrawerDescription className={cn(!description && 'sr-only')}>
-            {description ?? title}
-          </DrawerDescription>
+          {description && <DrawerDescription>{description}</DrawerDescription>}
         </div>
         <div className="min-h-0 overflow-y-auto px-4 pb-3">{children}</div>
         {footer && <div className="flex gap-2 px-4 pb-4">{footer}</div>}

@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "title": "Monatliche Ausgabenübersicht"
   },
   "nav": {
     "label": "Hauptmenü",
@@ -59,7 +60,11 @@
     "backspace": "Ziffer löschen",
     "decimal": "Dezimaltrennzeichen",
     "keypad": "Ziffernblock",
-    "saveFailed": "Speichern nicht möglich"
+    "saveFailed": "Speichern nicht möglich",
+    "plus": "Plus",
+    "minus": "Minus",
+    "times": "Mal",
+    "divide": "Geteilt durch"
   },
   "dashboard": {
     "title": "Übersicht",
@@ -140,7 +145,8 @@
     "categoriesDesc": "Kategorien hinzufügen, bearbeiten und sortieren",
     "data": "Daten",
     "dataDesc": "Daten sichern, importieren und exportieren",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "pickTheme": "Design wählen"
   },
   "categories": {
     "title": "Kategorien",
@@ -220,7 +226,36 @@
     "colDate": "Datum",
     "colAmount": "Betrag",
     "colTitle": "Bezeichnung",
-    "colCategory": "Kategorie"
+    "colCategory": "Kategorie",
+    "exportFailed": "Sicherung konnte nicht gespeichert werden",
+    "lastBackup": "Letzte Sicherung: {{date}}",
+    "neverBackedUp": "Noch keine Sicherung",
+    "remind": "An Sicherung erinnern",
+    "remindDesc": "Zeigt in der Übersicht einen Hinweis, wenn die letzte Sicherung über 30 Tage alt ist",
+    "reminderTitle": "Daten sichern",
+    "reminderBody": "Deine Daten liegen nur auf diesem Gerät. Beim Löschen des Browserspeichers oder Gerätewechsel gehen sie verloren.",
+    "reminderNow": "Jetzt sichern",
+    "reminderLater": "Später",
+    "driveTitle": "Google Drive (optional)",
+    "driveIntro": "Lege eine Kopie deiner Sicherung in einem privaten Ordner deines eigenen Google Drive ab. Deine Daten bleiben auf diesem Gerät, die App sieht keine anderen Dateien in deinem Drive.",
+    "driveConnect": "Google Drive verbinden",
+    "driveConnectDesc": "Einmal mit Google anmelden, um Sicherungen in dein Drive zu legen",
+    "driveConnectedToast": "Mit Google Drive verbunden",
+    "driveConnectedNoCopy": "Verbunden. Von diesem Gerät wurde noch keine Kopie gespeichert.",
+    "driveLast": "Verbunden. Letzte Kopie von diesem Gerät: {{date}}",
+    "driveBackup": "Jetzt in Drive sichern",
+    "driveBackupDesc": "Ersetzt die vorherige Kopie in Drive",
+    "driveRestore": "Aus Drive wiederherstellen",
+    "driveRestoreDesc": "Alle Daten durch die Kopie in Drive ersetzen",
+    "driveDisconnect": "Google Drive trennen",
+    "driveDisconnectDesc": "Beendet die Nutzung von Drive auf diesem Gerät. Die vorhandene Kopie bleibt in Drive.",
+    "driveDisconnectedToast": "Von Google Drive getrennt",
+    "driveSaved": "In Google Drive gespeichert",
+    "driveNoCopy": "Keine Sicherung in Google Drive gefunden",
+    "driveErrDenied": "Zugriff auf Google Drive wurde nicht erlaubt",
+    "driveErrOffline": "Keine Internetverbindung",
+    "driveErrUnavailable": "Google-Anmeldung konnte nicht geladen werden",
+    "driveErrFailed": "Google Drive hat nicht funktioniert. Versuche es erneut."
   },
   "sample": {
     "food": ["Mittagessen", "Kaffee", "Abendessen", "Frühstück"],
@@ -242,7 +277,6 @@
     "perYear": "Pro Jahr",
     "dueThisMonth": "Fällig diesen Monat",
     "remaining": "Noch {{amount}} offen",
-    "next30": "Nächste 30 Tage",
     "dueTitle": "Wann ist was fällig",
     "autoNote": "Abos werden am Fälligkeitstag automatisch als Ausgabe erfasst.",
     "groupToday": "Heute",
@@ -304,5 +338,38 @@
   "calendar": {
     "label": "Kalender",
     "chooseMonthYear": "Monat und Jahr wählen"
+  },
+  "welcome": {
+    "title": "Willkommen bei My Expense",
+    "subtitle": "Wo möchtest du deine Daten speichern?",
+    "device": "Auf diesem Gerät",
+    "deviceDesc": "Sofort loslegen. Deine Daten bleiben auf diesem Gerät.",
+    "drive": "Google Drive verbinden",
+    "driveDesc": "Stelle deine Daten aus Drive wieder her, falls es eine Kopie gibt, oder sichere später in Drive.",
+    "later": "Die Daten bleiben immer auf diesem Gerät. Das kannst du später unter Einstellungen > Daten ändern.",
+    "restore": "Meine Daten wiederherstellen",
+    "startFresh": "Neu beginnen",
+    "noCopy": "Noch keine Sicherung in Google Drive. Du kannst später unter Einstellungen > Daten sichern.",
+    "found_one": "In Google Drive wurde eine Sicherung mit {{count}} Eintrag gefunden. Wiederherstellen?",
+    "found_other": "In Google Drive wurde eine Sicherung mit {{count}} Einträgen gefunden. Wiederherstellen?"
+  },
+  "privacy": {
+    "link": "Datenschutzerklärung",
+    "title": "Datenschutzerklärung",
+    "updated": "Zuletzt aktualisiert: {{date}}",
+    "intro": "My Expense ist ein persönlicher Ausgabentracker, der in deinem Browser läuft. Diese Seite erklärt, was mit deinen Daten geschieht.",
+    "dataTitle": "Deine Daten bleiben auf deinem Gerät",
+    "dataBody": "Alles, was du eingibst (Einträge, Kategorien, Rechnungen und Einstellungen), wird nur in deinem Browser auf deinem eigenen Gerät gespeichert. Der Entwickler hat dafür keinen Server, kann die Daten nicht einsehen und sammelt sie nicht. Wenn du Browserdaten löschst oder die App deinstallierst, werden sie gelöscht. Lege daher eine Sicherung an.",
+    "driveTitle": "Google Drive (optional)",
+    "driveBody": "Wenn du Google Drive verbindest, fragt die App nach einer einzigen Berechtigung: den eigenen privaten Ordner in deinem Drive zu sehen und zu verwalten (drive.appdata). Dort speichert sie eine Sicherungsdatei und liest sie bei der Wiederherstellung wieder ein. Andere Dateien in deinem Drive kann sie nicht sehen. Die Datei geht direkt zwischen deinem Gerät und Google, nicht über einen Server von uns.",
+    "googleTitle": "Google-Nutzerdaten",
+    "googleBody": "Die Nutzung und Weitergabe von Informationen, die My Expense von Google-APIs erhält, entspricht der Google API Services User Data Policy, einschließlich der Limited-Use-Anforderungen. Die App verwendet Google-Daten nur, um deine Sicherung zu speichern und wiederherzustellen, nicht für Werbung, und gibt sie an niemanden weiter.",
+    "sharingTitle": "Kein Tracking, keine Weitergabe",
+    "sharingBody": "Die App hat keine Konten, keine Analysen, keine Werbung und keine Tracker von Dritten. Deine Daten werden nicht verkauft, weitergegeben oder anderweitig verwendet.",
+    "controlTitle": "Deine Kontrolle",
+    "controlBody": "Du kannst alles unter Einstellungen > Daten > Alle Daten löschen entfernen. Dort kannst du auch Google Drive trennen, wodurch der Zugriff der App widerrufen wird. Den Zugriff kannst du außerdem in deinen Google-Kontoeinstellungen entziehen und die versteckte Sicherung in den Google-Drive-Einstellungen unter „Apps verwalten“ löschen.",
+    "contactTitle": "Kontakt",
+    "contactBody": "Bei Fragen zu dieser Erklärung nutze die Issue-Seite des Projekts auf GitHub.",
+    "contactLink": "Issue-Seite auf GitHub öffnen"
   }
 }

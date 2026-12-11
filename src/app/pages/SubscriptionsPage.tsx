@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { PageHeader } from '@/components/settings/PageHeader';
+import { FloatingAddButton } from '@/components/FloatingAddButton';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -79,7 +79,7 @@ function SummaryCard({ rules, today }: { rules: RecurringRule[]; today: string }
         {money(s.perMonth)}
       </p>
       <p className="text-xs text-muted-foreground">{t('subscriptions.perMonthHint')}</p>
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+      <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
         <div className="min-w-0">
           <dt className="text-muted-foreground">{t('subscriptions.perYear')}</dt>
           <dd className="font-semibold break-words tabular">{money(s.perYear)}</dd>
@@ -92,10 +92,6 @@ function SummaryCard({ rules, today }: { rules: RecurringRule[]; today: string }
               {t('subscriptions.remaining', { amount: money(s.remainingThisMonth) })}
             </dd>
           )}
-        </div>
-        <div className="min-w-0">
-          <dt className="text-muted-foreground">{t('subscriptions.next30')}</dt>
-          <dd className="font-semibold break-words tabular">{money(s.next30Days)}</dd>
         </div>
       </dl>
     </Card>
@@ -339,7 +335,7 @@ export function SubscriptionsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('subscriptions.title')} action={rules?.length ? addButton : undefined} />
+      <h1 className="sr-only">{t('subscriptions.title')}</h1>
 
       {!rules || !categories ? (
         <LoadingState />
@@ -394,6 +390,11 @@ export function SubscriptionsPage() {
             </CollapsedSection>
           )}
         </>
+      )}
+
+      {/* Also while there are no bills yet, like the + on the other pages. */}
+      {rules && categories && (
+        <FloatingAddButton label={t('subscriptions.add')} onClick={() => openForm()} />
       )}
 
       {form.key > 0 && (

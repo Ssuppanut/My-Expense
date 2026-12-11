@@ -80,14 +80,11 @@ export interface SubscriptionSummary {
   dueThisMonth: number;
   /** the part of dueThisMonth that falls after today */
   remainingThisMonth: number;
-  /** bills due from today through the next 29 days (30 days in all) */
-  next30Days: number;
 }
 
 export function summarize(rules: RecurringRule[], today: string): SubscriptionSummary {
   const live = rules.filter((r) => isLive(r, today));
   const { start, end } = monthRange(today.slice(0, 7));
-  const in30 = addDaysISO(today, 29);
   const tomorrow = addDaysISO(today, 1);
   const sumIn = (from: string, to: string) =>
     live.reduce((s, r) => s + occurrencesInRange(r, from, to).length * r.amount, 0);
@@ -97,7 +94,6 @@ export function summarize(rules: RecurringRule[], today: string): SubscriptionSu
     perYear: Math.round(perMonthExact * 12),
     dueThisMonth: sumIn(start, end),
     remainingThisMonth: sumIn(tomorrow, end),
-    next30Days: sumIn(today, in30),
   };
 }
 

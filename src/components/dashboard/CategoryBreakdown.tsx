@@ -1,20 +1,47 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Card, CardTitle } from '@/components/ui/card';
-import type { CategoryTotal } from '@/lib/aggregate';
+import type { CategoryTotal, Delta } from '@/lib/aggregate';
 import { formatMoney } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 
 const DonutChart = lazy(() => import('./charts').then((m) => ({ default: m.DonutChart })));
+
+/** Change against the previous month, shown under the donut. */
+function DeltaLine({ delta }: { delta: Delta }) {
+  const { t } = useTranslation();
+  const up = delta.amount > 0;
+  const Icon = up ? TrendingUp : TrendingDown;
+  return (
+    <p
+      className={cn(
+        'mt-3 flex flex-wrap items-center justify-center gap-x-1.5 text-sm font-medium',
+        up ? 'text-destructive' : 'text-success',
+      )}
+    >
+      <Icon className="size-4" aria-hidden />
+      <span className="sr-only">{up ? t('dashboard.up') : t('dashboard.down')}</span>
+      <span className="tabular">
+        {formatMoney(Math.abs(delta.amount), { hideZeroDecimals: true })}
+        {delta.percent !== null && ` (${Math.abs(delta.percent).toFixed(1)}%)`}
+      </span>
+      <span className="font-normal text-muted-foreground">{t('dashboard.vsLastMonth')}</span>
+    </p>
+  );
+}
 
 export function CategoryBreakdown({
   data,
   total,
+  delta,
   month,
 }: {
   data: CategoryTotal[];
   total: number;
+  delta: Delta | null;
   month: string;
 }) {
   const { t } = useTranslation();
@@ -24,12 +51,17 @@ export function CategoryBreakdown({
       <figure>
         <Suspense
           fallback={
-            <div className="mx-auto size-44 rounded-full [box-shadow:inset_0_0_0_14px_var(--muted)]" />
+            <div className="mx-auto aspect-square w-full max-w-80 rounded-full [box-shadow:inset_0_0_0_20px_var(--muted)]" />
           }
         >
           <DonutChart data={data} total={total} />
         </Suspense>
-        <figcaption className="sr-only">{t('dashboard.byCategoryChart')}</figcaption>
+        {/* The chart is hidden from assistive technology, so the total is also here as text. */}
+        <figcaption className="sr-only">
+          {t('dashboard.byCategoryChart')} {t('dashboard.totalSpent')}:{' '}
+          {formatMoney(total, { hideZeroDecimals: true })}
+        </figcaption>
+        {delta && delta.amount !== 0 && <DeltaLine delta={delta} />}
       </figure>
       <ol className="-mx-2 space-y-0.5">
         {data.map((d) => (

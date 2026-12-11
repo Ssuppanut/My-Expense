@@ -97,7 +97,7 @@ describe('totals', () => {
     rule({ id: 'c', amount: 120000, cycle: 'yearly', startDate: '2025-12-25' }), // due Dec 25
     rule({ id: 'd', amount: 50000, status: 'paused', startDate: '2026-01-10' }),
     rule({ id: 'e', amount: 70000, startDate: '2026-01-01', endDate: '2026-11-30' }),
-    rule({ id: 'f', amount: 2000, startDate: '2026-01-03' }), // due Jan 3, inside 30 days
+    rule({ id: 'f', amount: 2000, startDate: '2026-01-03' }), // due Jan 3
   ];
   it('normalizes yearly amounts to a twelfth', () => {
     expect(monthlyEquivalent({ amount: 120000, cycle: 'yearly' })).toBe(10000);
@@ -109,8 +109,6 @@ describe('totals', () => {
     expect(s.perYear).toBe(s.perMonth * 12);
     expect(s.dueThisMonth).toBe(30000 + 10000 + 120000 + 2000);
     expect(s.remainingThisMonth).toBe(10000 + 120000);
-    // Dec 9 through Jan 7: b Dec 20, c Dec 25, f Jan 3, a Jan 5.
-    expect(s.next30Days).toBe(10000 + 120000 + 2000 + 30000);
   });
   it('rounds the monthly total only once', () => {
     const thirds = [1, 2, 3].map((i) =>

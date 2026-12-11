@@ -75,7 +75,7 @@ test('device language, switching language and currency, titles and subscriptions
   // 5. Create a subscription and see it in the due list and the summary card.
   await nav(page, ja).getByRole('link', { name: ja.nav!.subscriptions }).click();
   await expect(page.getByText(ja.subscriptions!.emptyTitle!)).toBeVisible();
-  await page.getByRole('button', { name: ja.subscriptions!.add }).click();
+  await page.getByRole('button', { name: ja.subscriptions!.add }).first().click();
   await page.getByLabel(ja.subscriptions!.name!).fill('Netflix');
   await page.getByLabel(ja.subscriptions!.amount!).fill('1490');
   await page.getByLabel(ja.subscriptions!.category!).selectOption({

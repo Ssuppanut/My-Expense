@@ -1,31 +1,105 @@
-# My Expense: Monthly Expense Summary
+<div align="center">
 
-A mobile-first, offline-first PWA that answers one question at a glance: **"Where did my money go this month?"**
+<img src="public/icon.svg" alt="My Expense app icon" width="96" height="96" />
 
-- Record an expense in seconds: amount on a custom keypad, then one tap on a category. An optional item name suggests earlier names and their category.
-- Monthly dashboard: total with change vs last month, category donut and ranked list, cumulative spending pace, highlights and recent items.
-- Transactions list grouped by day with search (item name or category), category and "bills only" filters, edit, swipe or menu delete with Undo, and "Clear this month" with Undo. With "bills only" on, bills still due this month are listed under "Coming up this month".
-- Bills tab for subscriptions and regular bills: monthly or yearly, optional end date, pause and resume, a due date list and a fixed cost summary. Bills are recorded as expenses automatically on every due date from their start date, and "Fill in past charges" repairs bills that are missing older charges.
-- Categories (with the "save when a category is tapped" setting), JSON backup, CSV import and export.
-- On phones, menus and pickers open as bottom sheets; on screens 768 px and wider they open as menus and popovers, and date fields use a large calendar.
-- 10 languages (Thai, English, Spanish, French, Portuguese, Indonesian, German, Chinese, Japanese, Korean) and 20 display currencies, both following the device by default. Everything stays on the device (IndexedDB). No account, no server.
+# My Expense
 
-## Setup
+**Where did my money go this month?** A fast, private expense tracker that works offline, on your phone or in the browser.
 
-Requirements: Node.js 20.19+ or 22.12+ and npm.
+[**Open the app**](https://expense-bill.vercel.app) · [Report a bug](https://github.com/Ssuppanut/My-Expense/issues) · [Privacy](https://expense-bill.vercel.app/privacy)
+
+**English** · [ไทย](docs/README.th.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md) · [Français](docs/README.fr.md) · [Bahasa Indonesia](docs/README.id.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Português](docs/README.pt.md) · [中文](docs/README.zh.md)
+
+![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8)
+![Offline first](https://img.shields.io/badge/offline-first-171717)
+![Languages](https://img.shields.io/badge/languages-10-8b5cf6)
+![Currencies](https://img.shields.io/badge/currencies-20-f97316)
+![React](https://img.shields.io/badge/React-19-149eca)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-light.png" alt="Monthly summary" width="19%" />
+  <img src="docs/screenshots/quick-add.png" alt="Quick add with calculator" width="19%" />
+  <img src="docs/screenshots/transactions.png" alt="Items grouped by day" width="19%" />
+  <img src="docs/screenshots/bills.png" alt="Bills and subscriptions" width="19%" />
+  <img src="docs/screenshots/dashboard-dark.png" alt="Dark theme" width="19%" />
+</p>
+
+## What it is
+
+My Expense is a small app for people who want to know where their money goes without spreadsheets, accounts or ads. You type an amount, tap a category, and you are done. The summary shows the month at a glance.
+
+Everything is stored **on your device**. There is no sign-up and no server that holds your data. Backups are optional and under your control.
+
+## Features
+
+- **Add an expense in seconds.** Amount on a custom keypad, then one tap on a category saves it. The keypad is also a calculator (`+ - × ÷`), so `65 + 35 × 2` works. An optional item name suggests earlier names and their category.
+- **Monthly summary.** A donut chart with the month total in the middle, the change against last month, a ranked category list, a spending pace chart, highlights and recent items. Move between months with the arrows.
+- **Items list.** Grouped by day, with search, category filters, edit, delete with Undo, and "Clear this month" with Undo.
+- **Bills and subscriptions.** Monthly or yearly bills with an optional end date, pause and resume, a due date list and a fixed cost summary. A bill is recorded as an expense automatically on each due date, and "Fill in past charges" repairs older months.
+- **Your categories.** Edit the default categories or add your own, with icon and color.
+- **Backup and move.** Export and import a JSON backup (the share sheet opens on phones), import and export CSV, and get a gentle reminder to back up after 30 days. You can also connect **Google Drive** to keep a copy in a hidden app folder that only this app can read.
+- **Made for the whole world.** 10 languages and 20 display currencies that follow your device by default, light, dark or automatic theme, bottom sheets on phones and menus and a big calendar on desktop.
+- **Works offline.** It is a PWA: after the first visit everything works without a connection, and it can be installed like a normal app.
+
+## Use it
+
+### In the browser
+
+Open **<https://expense-bill.vercel.app>**. Tap "Load sample data" in the empty summary to look around first.
+
+### Install it on your phone or computer
+
+- **iPhone or iPad (Safari):** Share, then **Add to Home Screen**.
+- **Android (Chrome):** menu, then **Install app** (or **Add to Home screen**).
+- **Desktop (Chrome or Edge):** the install icon in the address bar.
+
+### Run your own copy
+
+You can clone it and use it right away. You need Node.js 20.19+ or 22.12+ and npm.
 
 ```bash
+git clone https://github.com/Ssuppanut/My-Expense.git
+cd My-Expense
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173. For the end to end test, install the Playwright browser once:
+Open <http://localhost:5173>. To publish your own copy, run `npm run build` and upload the `dist/` folder to any static host (Vercel, Netlify, Cloudflare Pages, GitHub Pages and so on). Make every route fall back to `index.html`, as `vercel.json` does for Vercel.
 
-```bash
-npx playwright install chromium
-```
+### Google Drive on your own domain
 
-## Scripts
+The Google sign-in is tied to the addresses registered in Google Cloud, so the Drive button on another domain needs your own client ID. Everything else works without it.
+
+1. In Google Cloud, enable the **Google Drive API** and create an **OAuth client ID** of type "Web application".
+2. Add your site address (and `http://localhost:5173` for development) under **Authorized JavaScript origins**.
+3. On the consent screen, add the scope `https://www.googleapis.com/auth/drive.appdata`.
+4. Put the client ID in a `.env.local` file: `VITE_GOOGLE_CLIENT_ID=your-id.apps.googleusercontent.com`
+
+## Your data and privacy
+
+- Data lives in your browser's IndexedDB on this device. Clearing the browser data or changing phone removes it, so use a backup.
+- The app has no analytics, no ads and no account. Nothing is sent anywhere unless you connect Google Drive.
+- With Drive, the app asks only for the `drive.appdata` permission: one backup file in a hidden folder. It cannot see your other Drive files. You can disconnect at any time.
+- Data is stored per address, so a copy on a different domain starts empty until you restore a backup.
+
+The full policy is at [/privacy](https://expense-bill.vercel.app/privacy).
+
+## Contributing
+
+Issues and pull requests are welcome. Before you open a pull request, run `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`, and check both a phone-sized and a desktop-sized screen. When you change text, update all 10 files in `src/locales/`. The repo forbids the em dash character anywhere in source and docs (`npm run lint` checks it).
+
+## Translations
+
+The app and this page come in 10 languages. All translations were written by an AI assistant and need review by native speakers: pull requests that improve a translation are very welcome. See [Adding a language](#adding-a-language).
+
+## For developers
+
+### Scripts
+
+For the end to end tests, install the Playwright browser once with `npx playwright install chromium`.
 
 | Script              | What it does                                                                       |
 | ------------------- | ---------------------------------------------------------------------------------- |
@@ -38,7 +112,7 @@ npx playwright install chromium
 | `npm test`          | Vitest unit tests (`tests/unit`)                                                   |
 | `npm run test:e2e`  | Playwright end to end tests (`tests/e2e`), builds and serves the app automatically |
 
-## Architecture
+### Architecture
 
 ```
 src/
@@ -47,7 +121,7 @@ src/
     ui/           shadcn style primitives (Radix, vaul drawer, sonner toasts), responsive menu and
                   popover (sheet on mobile), date field and the lazy desktop calendar
     quick-add/    bottom sheet, keypad, category grid, date chips, amount input logic
-    dashboard/    total card, category breakdown, pace chart, highlights, recent
+    dashboard/    category donut with total, pace chart, highlights, recent, backup reminder
     transactions/ row (swipe and menu delete), category filter, delete with undo
     settings/     page header, category dialogs, language and currency pickers
     subscriptions/ bill form sheet
@@ -84,10 +158,10 @@ Key ideas:
 - **URL holds view state.** The selected month (`?month=YYYY-MM`) and transaction filters (`?cat=`, `?q=`, `?rec=1`) live in the URL, so dashboard rows can deep link into a filtered list and state survives reloads.
 - **Bill generator** runs on app start, on window focus and when the page becomes visible. For each active bill it records every billing date after `generatedThrough` up to today (or the end date), then moves `generatedThrough` forward, inside one Dexie transaction. Because it only moves forward, running it twice never duplicates and a deleted transaction is never re-created. Pausing skips a bill; resuming does not back-fill.
 - **Languages and currencies** are resolved from `navigator.languages` when set to Auto (see `lib/locale.ts`). The choice is stored in localStorage and read synchronously before the first render, and the language bundle is loaded before React mounts, so there is no flash of another language. Non-English bundles are separate chunks that the service worker precaches, so switching works offline. Dates, numbers, relative times and lists are formatted with Intl.
-- **PWA**: `vite-plugin-pwa` with `registerType: 'autoUpdate'` precaches the app shell and every route chunk, so the app works fully offline after the first load and can be installed (manifest with SVG, 192 and 512 px icons).
+- **PWA**: `vite-plugin-pwa` with `registerType: 'autoUpdate'` precaches the app shell and every route chunk, so the app works fully offline after the first load and can be installed (manifest with SVG, 192 and 512 px icons, drawn by `scripts/make-icons.mjs`).
 - **Performance**: the chart library and settings pages are loaded on demand; the main chunk is React, React Router and Dexie.
 
-## Data model
+### Data model
 
 All money is stored as **integer hundredths** of the display currency (value x 100), whatever the currency. Changing the currency only changes how amounts are shown; nothing is converted. Currencies without minor units (JPY, KRW, VND, IDR) are shown rounded to whole units. Dates are `YYYY-MM-DD` strings, months are `YYYY-MM`, timestamps are ISO strings.
 
@@ -105,7 +179,7 @@ Backup files (`my-expense-backup-YYYY-MM-DD.json`) contain `{ app, schemaVersion
 
 CSV files use the columns `date,amount,title,category` and stay language independent: English headers, `amount` as a plain dot decimal (for example `1234.50`) and no currency symbols. Import also accepts the old `note` header. Categories match case-insensitively by displayed name, English default name or system key. Import shows a preview of the first 10 rows and a count, creates unknown categories automatically and marks rows `source: 'import'`.
 
-## Adding a language
+### Adding a language
 
 1. Copy `src/locales/en.json` to `src/locales/<code>.json` (for example `it.json`) and translate every value. Keep the keys and the `{{placeholders}}` exactly as they are. Add the plural forms the language needs (`_one`, `_few`, `_many`, `_other` and so on, as `Intl.PluralRules` reports them).
 2. Register it in `src/lib/locale.ts`: add the code to `LANGUAGES`, its own name to `LANGUAGE_NAMES`, a default currency to `LANGUAGE_DEFAULT_CURRENCY` and a regional Intl locale to `LANGUAGE_DEFAULT_LOCALE`. Add any new region to `REGION_CURRENCY` if needed.
@@ -113,7 +187,7 @@ CSV files use the columns `date,amount,title,category` and stay language indepen
 
 The bundle is picked up automatically as a lazy chunk and precached for offline use. Right-to-left languages would also need layout work, which the app does not have yet.
 
-## Testing
+### Testing
 
 - Unit tests run in jsdom with `fake-indexeddb`, so repository, migration and bill generator tests use a real Dexie database. The migration test builds a realistic v1 database and opens it with the v2 schema.
 - `smoke.spec.ts` (Thai device) loads sample data, adds an expense via quick add, checks that the dashboard total updates, then undoes it.

@@ -1,10 +1,16 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { CalendarClock, LayoutDashboard, List, Plus, Settings } from 'lucide-react';
+import { CalendarClock, LayoutDashboard, List, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { QuickAddProvider } from '@/components/quick-add/QuickAddProvider';
 import { useQuickAdd } from '@/components/quick-add/context';
+import { FloatingAddButton } from '@/components/FloatingAddButton';
 import { Toaster } from '@/components/ui/sonner';
+import { Welcome } from '@/components/welcome/Welcome';
+import { db } from '@/db/db';
+import { isWelcomeDone, markWelcomeDone, subscribeWelcome } from '@/lib/welcome';
 import { useRecurringRunner } from '@/hooks/useRecurringRunner';
 import { useLocale } from '@/hooks/useLocale';
 
@@ -18,16 +24,7 @@ const TABS = [
 function Fab() {
   const { t } = useTranslation();
   const { open } = useQuickAdd();
-  return (
-    <button
-      type="button"
-      onClick={() => open()}
-      aria-label={t('quickAdd.open')}
-      className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 active:scale-95 md:right-[max(1.5rem,calc(50%-320px-5rem))] md:bottom-8"
-    >
-      <Plus className="size-7" aria-hidden />
-    </button>
-  );
+  return <FloatingAddButton label={t('quickAdd.open')} onClick={() => open()} />;
 }
 
 export function Layout() {
@@ -36,6 +33,20 @@ export function Layout() {
   const locale = useLocale();
   const showFab = pathname === '/' || pathname === '/transactions';
   useRecurringRunner();
+
+  // First run on a device with no data: ask where the data should live. Anyone who already
+  // has data never sees it (and is marked as done, so clearing the data later does not either).
+  const welcomeDone = useSyncExternalStore(subscribeWelcome, isWelcomeDone, () => true);
+  const noData = useLiveQuery(
+    async () => (await db.transactions.count()) === 0 && (await db.recurringRules.count()) === 0,
+    [],
+  );
+  useEffect(() => {
+    if (!welcomeDone && noData === false) markWelcomeDone();
+  }, [welcomeDone, noData]);
+  if (!welcomeDone && noData !== false) {
+    return noData === undefined ? <div className="min-h-dvh" /> : <Welcome />;
+  }
 
   return (
     <QuickAddProvider>

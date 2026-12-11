@@ -21,7 +21,7 @@ export default defineConfig({
         short_name: 'ค่าใช้จ่าย',
         description: 'บันทึกและสรุปค่าใช้จ่ายรายเดือน',
         lang: 'th',
-        theme_color: '#0f172a',
+        theme_color: '#171717',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',

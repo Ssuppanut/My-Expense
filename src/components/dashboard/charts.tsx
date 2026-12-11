@@ -12,18 +12,20 @@ import {
 import type { CategoryTotal, PacePoint } from '@/lib/aggregate';
 import { formatMoney, formatMoneyCompact } from '@/lib/money';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 
 export function DonutChart({ data, total }: { data: CategoryTotal[]; total: number }) {
   const { t } = useTranslation();
+  const text = centerTotal(total);
   return (
-    <div className="relative mx-auto size-44" aria-hidden>
+    <div className="relative mx-auto aspect-square w-full max-w-80" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart accessibilityLayer={false}>
           <Pie
             data={data}
             dataKey="amount"
             nameKey="categoryId"
-            innerRadius="68%"
+            innerRadius="70%"
             outerRadius="100%"
             paddingAngle={data.length > 1 ? 1.5 : 0}
             stroke="none"
@@ -37,19 +39,25 @@ export function DonutChart({ data, total }: { data: CategoryTotal[]; total: numb
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xs text-muted-foreground">{t('dashboard.totalSpent')}</span>
-        <span className="max-w-[60%] truncate text-base font-bold tabular">
-          {centerTotal(total)}
+        <span className="text-sm text-muted-foreground">{t('dashboard.totalSpent')}</span>
+        <span
+          className={cn(
+            'max-w-[62%] truncate font-bold tracking-tight tabular',
+            text.length > 10 ? 'text-2xl' : 'text-3xl',
+          )}
+          data-testid="month-total"
+        >
+          {text}
         </span>
       </div>
     </div>
   );
 }
 
-/** The donut hole is small: switch to compact notation for long totals. */
+/** The donut hole has limited room: switch to compact notation for long totals. */
 function centerTotal(total: number): string {
   const full = formatMoney(total, { hideZeroDecimals: true });
-  return full.length > 10 ? formatMoneyCompact(total) : full;
+  return full.length > 12 ? formatMoneyCompact(total) : full;
 }
 
 export function PaceChart({ data }: { data: PacePoint[] }) {

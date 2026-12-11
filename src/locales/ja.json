@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "本文へスキップ"
+    "skipToContent": "本文へスキップ",
+    "title": "月間支出サマリー"
   },
   "nav": {
     "label": "メインメニュー",
@@ -59,7 +60,11 @@
     "backspace": "1文字削除",
     "decimal": "小数点",
     "keypad": "数字キー",
-    "saveFailed": "保存できませんでした"
+    "saveFailed": "保存できませんでした",
+    "plus": "足す",
+    "minus": "引く",
+    "times": "掛ける",
+    "divide": "割る"
   },
   "dashboard": {
     "title": "まとめ",
@@ -136,7 +141,8 @@
     "categoriesDesc": "カテゴリの追加、編集、並べ替え",
     "data": "データ",
     "dataDesc": "バックアップ、インポート、エクスポート",
-    "version": "バージョン {{version}}"
+    "version": "バージョン {{version}}",
+    "pickTheme": "テーマを選択"
   },
   "categories": {
     "title": "カテゴリ",
@@ -210,7 +216,36 @@
     "colDate": "日付",
     "colAmount": "金額",
     "colTitle": "項目名",
-    "colCategory": "カテゴリ"
+    "colCategory": "カテゴリ",
+    "exportFailed": "バックアップを保存できませんでした",
+    "lastBackup": "前回のバックアップ: {{date}}",
+    "neverBackedUp": "まだバックアップがありません",
+    "remind": "バックアップを通知する",
+    "remindDesc": "前回のバックアップから30日以上たつと、サマリーに通知を表示します",
+    "reminderTitle": "データをバックアップしましょう",
+    "reminderBody": "データはこの端末にだけ保存されています。ブラウザのデータを消去したり機種変更すると失われます。",
+    "reminderNow": "今すぐバックアップ",
+    "reminderLater": "あとで",
+    "driveTitle": "Google ドライブ（任意）",
+    "driveIntro": "バックアップのコピーを、ご自身の Google ドライブ内のこのアプリ専用フォルダに保存します。データはこの端末に残り、アプリはドライブ内の他のファイルを見ることはできません。",
+    "driveConnect": "Google ドライブに接続",
+    "driveConnectDesc": "Google で一度ログインすると、バックアップをドライブに保存できます",
+    "driveConnectedToast": "Google ドライブに接続しました",
+    "driveConnectedNoCopy": "接続済み。この端末からのコピーはまだ保存されていません。",
+    "driveLast": "接続済み。この端末からの最新コピー: {{date}}",
+    "driveBackup": "今すぐドライブにバックアップ",
+    "driveBackupDesc": "ドライブ上の以前のコピーを置き換えます",
+    "driveRestore": "ドライブから復元",
+    "driveRestoreDesc": "すべてのデータをドライブ上のコピーで置き換えます",
+    "driveDisconnect": "Google ドライブの接続を解除",
+    "driveDisconnectDesc": "この端末でのドライブの利用を停止します。ドライブ上のコピーは残ります。",
+    "driveDisconnectedToast": "Google ドライブの接続を解除しました",
+    "driveSaved": "Google ドライブに保存しました",
+    "driveNoCopy": "Google ドライブにバックアップが見つかりません",
+    "driveErrDenied": "Google ドライブへのアクセスが許可されませんでした",
+    "driveErrOffline": "インターネットに接続されていません",
+    "driveErrUnavailable": "Google ログインを読み込めませんでした",
+    "driveErrFailed": "Google ドライブでエラーが発生しました。もう一度お試しください。"
   },
   "sample": {
     "food": ["昼食", "コーヒー", "夕食", "朝食"],
@@ -232,7 +267,6 @@
     "perYear": "年間",
     "dueThisMonth": "今月の支払い",
     "remaining": "残り {{amount}}",
-    "next30": "今後30日間",
     "dueTitle": "支払い予定",
     "autoNote": "支払日に自動で支出として記録されます。",
     "groupToday": "今日",
@@ -292,5 +326,37 @@
   "calendar": {
     "label": "カレンダー",
     "chooseMonthYear": "年と月を選択"
+  },
+  "welcome": {
+    "title": "My Expense へようこそ",
+    "subtitle": "データをどこに保存しますか？",
+    "device": "この端末に保存",
+    "deviceDesc": "すぐに始められます。データはこの端末に残ります。",
+    "drive": "Google ドライブに接続",
+    "driveDesc": "ドライブにコピーがあれば復元でき、あとからバックアップもできます。",
+    "later": "データは常にこの端末に残ります。あとから「設定 > データ」で変更できます。",
+    "restore": "データを復元する",
+    "startFresh": "新しく始める",
+    "noCopy": "Google ドライブにはまだバックアップがありません。あとから「設定 > データ」でバックアップできます。",
+    "found_other": "Google ドライブに {{count}} 件のバックアップが見つかりました。復元しますか？"
+  },
+  "privacy": {
+    "link": "プライバシーポリシー",
+    "title": "プライバシーポリシー",
+    "updated": "最終更新日: {{date}}",
+    "intro": "My Expense は、ブラウザ上で動作する個人用の支出管理アプリです。このページでは、データがどう扱われるかを説明します。",
+    "dataTitle": "データはお使いの端末に残ります",
+    "dataBody": "入力した内容（項目、カテゴリ、請求、設定）は、お使いの端末のブラウザ内にのみ保存されます。開発者にはそのためのサーバーがなく、内容を見ることも収集することもありません。ブラウザのデータを消去したりアプリを削除したりすると削除されるため、バックアップを取っておいてください。",
+    "driveTitle": "Google ドライブ（任意）",
+    "driveBody": "Google ドライブを接続すると、アプリは1つの権限だけを求めます。ドライブ内のアプリ専用の非公開フォルダの表示と管理です（drive.appdata）。そこにバックアップファイルを1つ保存し、復元時に読み込みます。ドライブ内の他のファイルは見られません。ファイルはお使いの端末と Google の間で直接やり取りされ、当方のサーバーは経由しません。",
+    "googleTitle": "Google ユーザーデータ",
+    "googleBody": "My Expense による Google API から受け取った情報の使用および転送は、Limited Use（限定的使用）の要件を含む Google API Services User Data Policy に準拠します。アプリは Google のデータをバックアップの保存と復元にのみ使用し、広告には使用せず、誰とも共有しません。",
+    "sharingTitle": "追跡も共有もしません",
+    "sharingBody": "このアプリにはアカウント、分析、広告、第三者のトラッカーはありません。データが販売、共有、その他の目的に使われることはありません。",
+    "controlTitle": "お客様による管理",
+    "controlBody": "「設定 > データ > すべてのデータを削除」ですべて削除できます。同じ場所で Google ドライブの接続を解除すると、アプリのアクセス権が取り消されます。Google アカウントの設定からアプリのアクセス権を削除したり、Google ドライブの設定の「アプリを管理」から非表示のバックアップを削除したりすることもできます。",
+    "contactTitle": "お問い合わせ",
+    "contactBody": "このポリシーに関するご質問は、GitHub のプロジェクトの Issue ページをご利用ください。",
+    "contactLink": "GitHub の Issue ページを開く"
   }
 }

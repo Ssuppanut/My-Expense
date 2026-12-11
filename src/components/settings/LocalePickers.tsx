@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Check, ChevronRight, Coins, Globe } from 'lucide-react';
+import { Check, ChevronRight, Coins, Globe, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { useLocale } from '@/hooks/useLocale';
+import { useTheme, type ThemePref } from '@/hooks/useTheme';
 import { changeLocaleSettings } from '@/i18n';
 import {
   CURRENCIES,
@@ -63,7 +64,6 @@ function OptionSheet<V extends string>({
       <DrawerContent aria-describedby={undefined}>
         <div className="px-4 pt-3 pb-2">
           <DrawerTitle>{title}</DrawerTitle>
-          <DrawerDescription className="sr-only">{title}</DrawerDescription>
         </div>
         <div role="radiogroup" aria-label={title} className="overflow-y-auto px-2 pb-4">
           {options.map((o) => {
@@ -213,6 +213,53 @@ export function CurrencyRow() {
         onPick={(v) => {
           setOpen(false);
           void changeLocaleSettings({ currency: v });
+        }}
+      />
+    </>
+  );
+}
+
+const THEMES: { value: ThemePref; label: string; icon: typeof Sun }[] = [
+  { value: 'light', label: 'settings.light', icon: Sun },
+  { value: 'dark', label: 'settings.dark', icon: Moon },
+  { value: 'system', label: 'settings.system', icon: Monitor },
+];
+
+/** Theme: a row that opens the same bottom sheet as language and currency. */
+export function ThemeRow() {
+  const { t } = useTranslation();
+  const { theme, setTheme } = useTheme();
+  const [open, setOpen] = useState(false);
+
+  const options: Option<ThemePref>[] = THEMES.map(({ value, label, icon: Icon }) => ({
+    value,
+    label: (
+      <span className="flex items-center gap-3">
+        <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+        {t(label)}
+      </span>
+    ),
+  }));
+  const current = THEMES.find((x) => x.value === theme) ?? THEMES[2]!;
+
+  return (
+    <>
+      <Row
+        id="theme-row"
+        icon={<Palette className="size-5 text-muted-foreground" aria-hidden />}
+        label={t('settings.theme')}
+        value={t(current.label)}
+        onClick={() => setOpen(true)}
+      />
+      <OptionSheet
+        open={open}
+        onOpenChange={setOpen}
+        title={t('settings.pickTheme')}
+        options={options}
+        value={theme}
+        onPick={(v) => {
+          setOpen(false);
+          setTheme(v);
         }}
       />
     </>

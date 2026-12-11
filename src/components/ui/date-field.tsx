@@ -99,7 +99,7 @@ export function DateField({
         aria-invalid={invalid}
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
-        className={className}
+        className={cn('max-w-full min-w-0', className)}
       />
     );
   }

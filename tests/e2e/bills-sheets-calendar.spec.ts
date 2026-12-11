@@ -197,7 +197,10 @@ test.describe('mobile 375 px', () => {
 
     // Bill row menu, and the bill form keeps native date inputs.
     await page.goto('/subscriptions');
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await expect(page.locator('#sub-start')).toHaveAttribute('type', 'date');
     await page.getByLabel(s('subscriptions', 'name')).fill('Cloud');
     await page.getByLabel(s('subscriptions', 'amount')).fill('3');
@@ -221,7 +224,10 @@ test.describe('mobile 375 px', () => {
     // A monthly bill that started two months ago records its charges in those months.
     const start = iso(new Date(today.getFullYear(), today.getMonth() - 2, 1));
     await page.goto('/subscriptions');
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await page.getByLabel(s('subscriptions', 'name')).fill('Rent');
     await page.getByLabel(s('subscriptions', 'amount')).fill('500');
     await page.getByLabel(s('subscriptions', 'category')).selectOption({ index: 1 });
@@ -285,12 +291,17 @@ test.describe('mobile 375 px', () => {
         Math.min(today.getDate() + 3, lastDayOfMonth),
       ),
     );
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await page.getByLabel(s('subscriptions', 'name')).fill('Music');
     await page.getByLabel(s('subscriptions', 'amount')).fill('9.99');
     await page.getByLabel(s('subscriptions', 'category')).selectOption({ index: 1 });
     await page.locator('#sub-start').fill(soon);
     await page.getByRole('button', { name: s('common', 'save') }).click();
+    // Wait for the save to finish (the sheet closes) before leaving the page.
+    await expect(page.getByLabel(s('subscriptions', 'name'))).toBeHidden();
     await page.goto('/transactions?rec=1');
     const upcoming = page.getByTestId('upcoming');
     await expect(upcoming).toContainText(s('transactions', 'upcomingTitle'));
@@ -301,9 +312,12 @@ test.describe('mobile 375 px', () => {
 
   test('settings is one group; the save on tap toggle lives on Categories', async ({ page }) => {
     await openApp(page, '/settings');
-    await expect(page.getByRole('radiogroup', { name: s('settings', 'theme') })).toBeVisible();
+    // Theme opens a bottom sheet, like language and currency.
+    await page.getByRole('button', { name: new RegExp(s('settings', 'theme')) }).click();
+    await expect(page.getByRole('heading', { name: s('settings', 'pickTheme') })).toBeVisible();
     await page.getByRole('radio', { name: s('settings', 'dark') }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.getByRole('button', { name: new RegExp(s('settings', 'theme')) }).click();
     await page.getByRole('radio', { name: s('settings', 'system') }).click();
     await expect(page.getByText(s('settings', 'saveOnTap'))).toHaveCount(0);
     await page.getByRole('link', { name: new RegExp(s('settings', 'categories')) }).click();
@@ -378,7 +392,10 @@ test.describe('desktop 1280 px', () => {
 
     // Bill form: the start date opens the calendar; the month and year selector works.
     await page.getByRole('link', { name: s('nav', 'subscriptions') }).click();
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await page.locator('#sub-start').click();
     const cal2 = page.getByTestId('calendar');
     await expect(cal2).toBeVisible();

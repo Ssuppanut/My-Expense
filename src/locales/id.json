@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Langsung ke konten"
+    "skipToContent": "Langsung ke konten",
+    "title": "Ringkasan Pengeluaran Bulanan"
   },
   "nav": {
     "label": "Menu utama",
@@ -59,7 +60,11 @@
     "backspace": "Hapus angka",
     "decimal": "Pemisah desimal",
     "keypad": "Papan angka",
-    "saveFailed": "Gagal menyimpan"
+    "saveFailed": "Gagal menyimpan",
+    "plus": "Tambah",
+    "minus": "Kurang",
+    "times": "Kali",
+    "divide": "Bagi"
   },
   "dashboard": {
     "title": "Ringkasan",
@@ -136,7 +141,8 @@
     "categoriesDesc": "Tambah, ubah, dan urutkan kategori",
     "data": "Data",
     "dataDesc": "Cadangkan, impor, dan ekspor data",
-    "version": "Versi {{version}}"
+    "version": "Versi {{version}}",
+    "pickTheme": "Pilih tema"
   },
   "categories": {
     "title": "Kategori",
@@ -210,7 +216,36 @@
     "colDate": "Tanggal",
     "colAmount": "Jumlah",
     "colTitle": "Nama item",
-    "colCategory": "Kategori"
+    "colCategory": "Kategori",
+    "exportFailed": "Gagal menyimpan cadangan",
+    "lastBackup": "Cadangan terakhir: {{date}}",
+    "neverBackedUp": "Belum ada cadangan",
+    "remind": "Ingatkan saya mencadangkan",
+    "remindDesc": "Menampilkan pengingat di Ringkasan jika cadangan terakhir lebih dari 30 hari",
+    "reminderTitle": "Cadangkan data Anda",
+    "reminderBody": "Data hanya tersimpan di perangkat ini. Jika browser dibersihkan atau ganti ponsel, data hilang.",
+    "reminderNow": "Cadangkan sekarang",
+    "reminderLater": "Nanti",
+    "driveTitle": "Google Drive (opsional)",
+    "driveIntro": "Simpan salinan cadangan di folder pribadi Google Drive Anda sendiri. Data tetap ada di perangkat ini, dan aplikasi tidak dapat melihat file Drive Anda yang lain.",
+    "driveConnect": "Hubungkan Google Drive",
+    "driveConnectDesc": "Masuk dengan Google sekali untuk menyimpan cadangan ke Drive Anda",
+    "driveConnectedToast": "Terhubung ke Google Drive",
+    "driveConnectedNoCopy": "Terhubung. Belum ada salinan yang disimpan dari perangkat ini.",
+    "driveLast": "Terhubung. Salinan terakhir dari perangkat ini: {{date}}",
+    "driveBackup": "Cadangkan ke Drive sekarang",
+    "driveBackupDesc": "Menggantikan salinan sebelumnya di Drive",
+    "driveRestore": "Pulihkan dari Drive",
+    "driveRestoreDesc": "Ganti semua data dengan salinan di Drive",
+    "driveDisconnect": "Putuskan Google Drive",
+    "driveDisconnectDesc": "Berhenti memakai Drive di perangkat ini. Salinan yang sudah ada di Drive tetap ada.",
+    "driveDisconnectedToast": "Terputus dari Google Drive",
+    "driveSaved": "Disimpan ke Google Drive",
+    "driveNoCopy": "Tidak ada cadangan di Google Drive",
+    "driveErrDenied": "Akses ke Google Drive tidak diizinkan",
+    "driveErrOffline": "Tidak ada koneksi internet",
+    "driveErrUnavailable": "Tidak dapat memuat login Google",
+    "driveErrFailed": "Google Drive gagal. Coba lagi."
   },
   "sample": {
     "food": ["Makan siang", "Kopi", "Makan malam", "Sarapan"],
@@ -232,7 +267,6 @@
     "perYear": "Per tahun",
     "dueThisMonth": "Jatuh tempo bulan ini",
     "remaining": "Sisa {{amount}}",
-    "next30": "30 hari ke depan",
     "dueTitle": "Jadwal jatuh tempo",
     "autoNote": "Tagihan dicatat sebagai pengeluaran secara otomatis pada tanggal jatuh tempo.",
     "groupToday": "Hari ini",
@@ -292,5 +326,37 @@
   "calendar": {
     "label": "Kalender",
     "chooseMonthYear": "Pilih bulan dan tahun"
+  },
+  "welcome": {
+    "title": "Selamat datang di My Expense",
+    "subtitle": "Di mana Anda ingin menyimpan data?",
+    "device": "Di perangkat ini",
+    "deviceDesc": "Langsung mulai. Data tetap ada di perangkat ini.",
+    "drive": "Hubungkan Google Drive",
+    "driveDesc": "Pulihkan data dari Drive jika ada salinan, atau cadangkan ke Drive nanti.",
+    "later": "Data selalu tetap ada di perangkat ini. Anda dapat mengubahnya nanti di Pengaturan > Data.",
+    "restore": "Pulihkan data saya",
+    "startFresh": "Mulai baru",
+    "noCopy": "Belum ada cadangan di Google Drive. Anda dapat mencadangkan nanti di Pengaturan > Data.",
+    "found_other": "Ditemukan cadangan di Google Drive dengan {{count}} item. Pulihkan?"
+  },
+  "privacy": {
+    "link": "Kebijakan privasi",
+    "title": "Kebijakan Privasi",
+    "updated": "Terakhir diperbarui: {{date}}",
+    "intro": "My Expense adalah pencatat pengeluaran pribadi yang berjalan di browser Anda. Halaman ini menjelaskan apa yang terjadi pada data Anda.",
+    "dataTitle": "Data Anda tetap di perangkat Anda",
+    "dataBody": "Semua yang Anda masukkan (item, kategori, tagihan, dan pengaturan) hanya disimpan di browser pada perangkat Anda sendiri. Pengembang tidak memiliki server untuk itu, tidak dapat melihatnya, dan tidak mengumpulkannya. Jika Anda menghapus data browser atau mencopot aplikasi, data akan terhapus, jadi simpan cadangan.",
+    "driveTitle": "Google Drive (opsional)",
+    "driveBody": "Jika Anda memilih menghubungkan Google Drive, aplikasi meminta satu izin: melihat dan mengelola folder pribadinya sendiri di Drive Anda (drive.appdata). Aplikasi menyimpan satu file cadangan di sana dan membacanya kembali saat Anda memulihkan. Aplikasi tidak dapat melihat file lain di Drive Anda. File berpindah langsung antara perangkat Anda dan Google, tidak melalui server kami.",
+    "googleTitle": "Data pengguna Google",
+    "googleBody": "Penggunaan dan pengalihan informasi yang diterima My Expense dari Google API mematuhi Google API Services User Data Policy, termasuk persyaratan Limited Use. Aplikasi hanya memakai data Google untuk menyimpan dan memulihkan cadangan Anda, tidak untuk iklan, dan tidak membagikannya kepada siapa pun.",
+    "sharingTitle": "Tanpa pelacakan dan tanpa berbagi",
+    "sharingBody": "Aplikasi tidak memiliki akun, analitik, iklan, maupun pelacak pihak ketiga. Data Anda tidak dijual, dibagikan, atau dipakai untuk keperluan lain.",
+    "controlTitle": "Kendali Anda",
+    "controlBody": "Anda dapat menghapus semuanya di Pengaturan > Data > Hapus semua data. Di tempat yang sama Anda dapat memutuskan Google Drive, yang mencabut akses aplikasi. Anda juga dapat mencabut akses aplikasi di pengaturan Akun Google, dan menghapus cadangan tersembunyinya di pengaturan Google Drive pada Kelola aplikasi.",
+    "contactTitle": "Kontak",
+    "contactBody": "Untuk pertanyaan tentang kebijakan ini, gunakan halaman issue proyek di GitHub.",
+    "contactLink": "Buka halaman issue di GitHub"
   }
 }

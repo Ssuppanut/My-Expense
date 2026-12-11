@@ -26,17 +26,18 @@ import { currencyAffix } from '@/lib/money';
 import { currencyDecimals } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import {
-  amountToHundredths,
   applyKey,
   displayAmount,
+  displayExpression,
+  evaluateAmount,
+  hasOperator,
   hundredthsToAmountInput,
+  isOperator,
   type KeypadKey,
 } from './amount-input';
 import { Keypad } from './Keypad';
 import { CategoryGrid } from './CategoryGrid';
 import { DateChips } from './DateChips';
-
-const TOP_N = 8;
 
 /** Active categories ordered by usage (most used first), ties by manual order. */
 export function rankCategories(categories: Category[], usage: Map<string, number>): Category[] {
@@ -63,7 +64,6 @@ export function QuickAddSheet({
   const [categoryId, setCategoryId] = useState<string | undefined>(editing?.categoryId);
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [title, setTitle] = useState(editing?.title ?? '');
-  const [showAll, setShowAll] = useState(false);
   // When editing, the category shows as a chip; tapping it opens the grid.
   const [pickCategory, setPickCategory] = useState(!editing);
   const [titleFocused, setTitleFocused] = useState(false);
@@ -82,19 +82,16 @@ export function QuickAddSheet({
     [categories, frozenUsage],
   );
 
-  const visible = useMemo(() => {
-    if (!ranked) return [];
-    const list = showAll ? ranked : ranked.slice(0, TOP_N);
-    const current = categories?.find((c) => c.id === categoryId);
-    if (current && !list.some((c) => c.id === current.id)) return [...list, current];
-    return list;
-  }, [ranked, showAll, categories, categoryId]);
-
-  const satang = amountToHundredths(amount);
   const { currency } = useLocale();
   const decimals = currencyDecimals(currency);
   const affix = currencyAffix();
+  const satang = evaluateAmount(amount, decimals) ?? 0;
+  // A calculation such as "65+35" is shown with its result; the main button resolves it first.
+  const calculating = hasOperator(amount);
   const canSave = satang > 0 && !!categoryId && !saving;
+  const withSymbol = (text: string) =>
+    affix.before ? `${affix.symbol}${text}` : `${text} ${affix.symbol}`;
+  const resultText = satang > 0 ? withSymbol(displayAmount(hundredthsToAmountInput(satang))) : '?';
 
   const save = useCallback(
     async (catId: string | undefined = categoryId) => {
@@ -131,22 +128,31 @@ export function QuickAddSheet({
     [decimals],
   );
 
+  /** Replace a calculation by its result so it can be edited further or saved. */
+  const resolve = useCallback(() => {
+    if (satang > 0) setAmount(hundredthsToAmountInput(satang));
+  }, [satang]);
+
   // Physical keyboard support while the title field is not focused.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (/^[0-9]$/.test(e.key)) onKey(e.key as KeypadKey);
       else if (e.key === '.' || e.key === ',') onKey('.');
       else if (e.key === 'Backspace') onKey('back');
+      else if (isOperator(e.key)) onKey(e.key);
+      else if (e.key === 'x' || e.key === 'X') onKey('*');
+      else if (e.key === '=' || (e.key === 'Enter' && calculating)) resolve();
       else if (e.key === 'Enter' && canSave) void save();
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [open, onKey, canSave, save]);
+  }, [open, onKey, canSave, save, calculating, resolve]);
 
   const onSelectCategory = (c: Category) => {
     setCategoryId(c.id);
@@ -179,13 +185,20 @@ export function QuickAddSheet({
             data-testid="amount-display"
             className={cn(
               'block shrink-0 truncate text-center font-bold tabular',
-              amount.length > 9 ? 'text-3xl' : 'text-4xl',
+              calculating ? 'text-2xl' : amount.length > 9 ? 'text-3xl' : 'text-4xl',
               amount === '' && 'text-muted-foreground',
             )}
           >
-            {affix.before
-              ? `${affix.symbol}${displayAmount(amount)}`
-              : `${displayAmount(amount)} ${affix.symbol}`}
+            {calculating ? (
+              <>
+                {displayExpression(amount)}
+                <span className="text-muted-foreground"> = {resultText}</span>
+              </>
+            ) : [...amount].some(isOperator) ? (
+              displayExpression(amount)
+            ) : (
+              withSymbol(displayAmount(amount))
+            )}
           </output>
 
           <DateChips value={date} onChange={setDate} />
@@ -230,7 +243,7 @@ export function QuickAddSheet({
             )}
           </div>
 
-          <div className="-mx-1 min-h-0 shrink overflow-y-auto px-1">
+          <div className="-mx-4 min-h-0 shrink overflow-y-auto px-4">
             {!pickCategory && selectedCategory ? (
               <button
                 type="button"
@@ -247,22 +260,11 @@ export function QuickAddSheet({
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             ) : ranked ? (
-              <>
-                <CategoryGrid
-                  categories={visible}
-                  selectedId={categoryId}
-                  onSelect={onSelectCategory}
-                />
-                {ranked.length > TOP_N && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((s) => !s)}
-                    className="h-9 w-full text-sm text-muted-foreground underline-offset-4 hover:underline"
-                  >
-                    {showAll ? t('common.close') : t('common.seeAll')}
-                  </button>
-                )}
-              </>
+              <CategoryGrid
+                categories={ranked}
+                selectedId={categoryId}
+                onSelect={onSelectCategory}
+              />
             ) : (
               <div className="h-36" aria-hidden />
             )}
@@ -270,9 +272,15 @@ export function QuickAddSheet({
 
           <Keypad onKey={onKey} decimals={decimals} />
 
-          <Button size="lg" disabled={!canSave} onClick={() => void save()}>
-            {t('common.save')}
-          </Button>
+          {calculating ? (
+            <Button size="lg" disabled={satang <= 0} onClick={resolve} data-testid="calc-equals">
+              = {resultText}
+            </Button>
+          ) : (
+            <Button size="lg" disabled={!canSave} onClick={() => void save()}>
+              {t('common.save')}
+            </Button>
+          )}
         </div>
       </DrawerContent>
     </Drawer>

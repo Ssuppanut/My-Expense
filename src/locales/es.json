@@ -1,6 +1,7 @@
 {
   "app": {
-    "skipToContent": "Ir al contenido"
+    "skipToContent": "Ir al contenido",
+    "title": "Resumen mensual de gastos"
   },
   "nav": {
     "label": "Menú principal",
@@ -59,7 +60,11 @@
     "backspace": "Borrar dígito",
     "decimal": "Separador decimal",
     "keypad": "Teclado numérico",
-    "saveFailed": "No se pudo guardar"
+    "saveFailed": "No se pudo guardar",
+    "plus": "Más",
+    "minus": "Menos",
+    "times": "Multiplicar",
+    "divide": "Dividir"
   },
   "dashboard": {
     "title": "Resumen",
@@ -144,7 +149,8 @@
     "categoriesDesc": "Agregar, editar y ordenar categorías",
     "data": "Datos",
     "dataDesc": "Respaldar, importar y exportar datos",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "pickTheme": "Elegir tema"
   },
   "categories": {
     "title": "Categorías",
@@ -230,7 +236,36 @@
     "colDate": "Fecha",
     "colAmount": "Monto",
     "colTitle": "Nombre del gasto",
-    "colCategory": "Categoría"
+    "colCategory": "Categoría",
+    "exportFailed": "No se pudo guardar la copia de seguridad",
+    "lastBackup": "Última copia: {{date}}",
+    "neverBackedUp": "Aún no hay copia de seguridad",
+    "remind": "Recordarme hacer copias",
+    "remindDesc": "Muestra un aviso en Resumen cuando la última copia tiene más de 30 días",
+    "reminderTitle": "Haz una copia de tus datos",
+    "reminderBody": "Tus datos solo están en este dispositivo. Si borras el navegador o cambias de teléfono, se pierden.",
+    "reminderNow": "Copia ahora",
+    "reminderLater": "Más tarde",
+    "driveTitle": "Google Drive (opcional)",
+    "driveIntro": "Guarda una copia de tu copia de seguridad en una carpeta privada de tu propio Google Drive. Tus datos siguen en este dispositivo y la app no puede ver tus otros archivos de Drive.",
+    "driveConnect": "Conectar Google Drive",
+    "driveConnectDesc": "Inicia sesión con Google una vez para guardar copias en tu Drive",
+    "driveConnectedToast": "Conectado a Google Drive",
+    "driveConnectedNoCopy": "Conectado. Aún no se guardó ninguna copia desde este dispositivo.",
+    "driveLast": "Conectado. Última copia desde este dispositivo: {{date}}",
+    "driveBackup": "Copiar a Drive ahora",
+    "driveBackupDesc": "Reemplaza la copia anterior en Drive",
+    "driveRestore": "Restaurar desde Drive",
+    "driveRestoreDesc": "Reemplazar todos los datos con la copia de Drive",
+    "driveDisconnect": "Desconectar Google Drive",
+    "driveDisconnectDesc": "Deja de usar Drive en este dispositivo. La copia que ya está en Drive se conserva.",
+    "driveDisconnectedToast": "Desconectado de Google Drive",
+    "driveSaved": "Guardado en Google Drive",
+    "driveNoCopy": "No hay copia de seguridad en Google Drive",
+    "driveErrDenied": "No se permitió el acceso a Google Drive",
+    "driveErrOffline": "Sin conexión a internet",
+    "driveErrUnavailable": "No se pudo cargar el inicio de sesión de Google",
+    "driveErrFailed": "Google Drive no funcionó. Inténtalo de nuevo."
   },
   "sample": {
     "food": ["Almuerzo", "Café", "Cena", "Desayuno"],
@@ -252,7 +287,6 @@
     "perYear": "Al año",
     "dueThisMonth": "A pagar este mes",
     "remaining": "Faltan {{amount}}",
-    "next30": "Próximos 30 días",
     "dueTitle": "Próximos pagos",
     "autoNote": "Las facturas se registran como gastos automáticamente en su fecha de pago.",
     "groupToday": "Hoy",
@@ -316,5 +350,39 @@
   "calendar": {
     "label": "Calendario",
     "chooseMonthYear": "Elegir mes y año"
+  },
+  "welcome": {
+    "title": "Te damos la bienvenida a My Expense",
+    "subtitle": "¿Dónde quieres guardar tus datos?",
+    "device": "En este dispositivo",
+    "deviceDesc": "Empieza ya. Tus datos se quedan en este dispositivo.",
+    "drive": "Conectar Google Drive",
+    "driveDesc": "Restaura tus datos desde Drive si tienes una copia, o copia a Drive más tarde.",
+    "later": "Los datos siempre se quedan en este dispositivo. Puedes cambiarlo luego en Ajustes > Datos.",
+    "restore": "Restaurar mis datos",
+    "startFresh": "Empezar de cero",
+    "noCopy": "Aún no hay copia en Google Drive. Puedes copiar más tarde en Ajustes > Datos.",
+    "found_one": "Se encontró una copia en Google Drive con {{count}} elemento. ¿Restaurarla?",
+    "found_many": "Se encontró una copia en Google Drive con {{count}} elementos. ¿Restaurarla?",
+    "found_other": "Se encontró una copia en Google Drive con {{count}} elementos. ¿Restaurarla?"
+  },
+  "privacy": {
+    "link": "Política de privacidad",
+    "title": "Política de privacidad",
+    "updated": "Última actualización: {{date}}",
+    "intro": "My Expense es un registro personal de gastos que funciona en tu navegador. Esta página explica qué ocurre con tus datos.",
+    "dataTitle": "Tus datos se quedan en tu dispositivo",
+    "dataBody": "Todo lo que introduces (elementos, categorías, facturas y ajustes) se guarda solo en tu navegador, en tu propio dispositivo. El desarrollador no tiene un servidor para ello, no puede verlo y no lo recopila. Si borras los datos del navegador o desinstalas la app, se eliminan, así que conserva una copia de seguridad.",
+    "driveTitle": "Google Drive (opcional)",
+    "driveBody": "Si decides conectar Google Drive, la app pide un solo permiso: ver y administrar su propia carpeta privada en tu Drive (drive.appdata). Guarda allí un archivo de copia de seguridad y lo lee cuando restauras. No puede ver ningún otro archivo de tu Drive. El archivo va directamente entre tu dispositivo y Google, sin pasar por ningún servidor nuestro.",
+    "googleTitle": "Datos de usuario de Google",
+    "googleBody": "El uso y la transferencia por parte de My Expense de la información recibida de las API de Google cumple con la Google API Services User Data Policy, incluidos los requisitos de Uso limitado. La app usa los datos de Google solo para guardar y restaurar tu copia de seguridad, no para publicidad, y no los comparte con nadie.",
+    "sharingTitle": "Sin seguimiento ni cesión de datos",
+    "sharingBody": "La app no tiene cuentas, analítica, publicidad ni rastreadores de terceros. Tus datos no se venden, no se comparten y no se usan para nada más.",
+    "controlTitle": "Tu control",
+    "controlBody": "Puedes borrar todo en Ajustes > Datos > Borrar todos los datos. En el mismo lugar puedes desconectar Google Drive, lo que revoca el acceso de la app. También puedes quitar el acceso de la app en los ajustes de tu cuenta de Google y eliminar su copia oculta en los ajustes de Google Drive, en Administrar aplicaciones.",
+    "contactTitle": "Contacto",
+    "contactBody": "Si tienes preguntas sobre esta política, usa la página de incidencias del proyecto en GitHub.",
+    "contactLink": "Abrir la página de incidencias en GitHub"
   }
 }
