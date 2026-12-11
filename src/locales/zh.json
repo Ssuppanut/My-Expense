@@ -326,5 +326,18 @@
   "calendar": {
     "label": "日历",
     "chooseMonthYear": "选择月份和年份"
+  },
+  "welcome": {
+    "title": "欢迎使用 My Expense",
+    "subtitle": "你想把数据保存在哪里？",
+    "device": "保存在此设备",
+    "deviceDesc": "立即开始。数据保留在此设备上。",
+    "drive": "连接 Google 云端硬盘",
+    "driveDesc": "如果云端硬盘上有副本，可以从中恢复；也可以稍后再备份。",
+    "later": "数据始终保留在此设备上。之后可在“设置 > 数据”中更改。",
+    "restore": "恢复我的数据",
+    "startFresh": "重新开始",
+    "noCopy": "Google 云端硬盘上还没有备份。之后可在“设置 > 数据”中备份。",
+    "found_other": "在 Google 云端硬盘中找到包含 {{count}} 项的备份。要恢复吗？"
   }
 }

@@ -8,6 +8,13 @@ export default defineConfig({
     trace: 'off',
     locale: 'th-TH',
     timezoneId: 'Asia/Bangkok',
+    // The welcome screen is skipped by default; tests/e2e/welcome.spec.ts turns it back on.
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: 'http://localhost:4173', localStorage: [{ name: 'welcomeDone', value: '1' }] },
+      ],
+    },
   },
   projects: [{ name: 'mobile-chromium', use: { ...devices['Pixel 7'] } }],
   webServer: {

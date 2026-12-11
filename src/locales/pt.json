@@ -350,5 +350,20 @@
   "calendar": {
     "label": "Calendário",
     "chooseMonthYear": "Escolher mês e ano"
+  },
+  "welcome": {
+    "title": "Boas-vindas ao My Expense",
+    "subtitle": "Onde você quer guardar seus dados?",
+    "device": "Neste dispositivo",
+    "deviceDesc": "Comece agora. Seus dados ficam neste dispositivo.",
+    "drive": "Conectar Google Drive",
+    "driveDesc": "Restaure seus dados do Drive se houver uma cópia, ou faça backup no Drive depois.",
+    "later": "Os dados sempre ficam neste dispositivo. Você pode mudar isso depois em Configurações > Dados.",
+    "restore": "Restaurar meus dados",
+    "startFresh": "Começar do zero",
+    "noCopy": "Ainda não há backup no Google Drive. Você pode fazer backup depois em Configurações > Dados.",
+    "found_one": "Encontramos um backup no Google Drive com {{count}} item. Restaurar?",
+    "found_many": "Encontramos um backup no Google Drive com {{count}} itens. Restaurar?",
+    "found_other": "Encontramos um backup no Google Drive com {{count}} itens. Restaurar?"
   }
 }

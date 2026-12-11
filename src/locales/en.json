@@ -338,5 +338,19 @@
   "calendar": {
     "label": "Calendar",
     "chooseMonthYear": "Choose month and year"
+  },
+  "welcome": {
+    "title": "Welcome to My Expense",
+    "subtitle": "Where do you want to keep your data?",
+    "device": "On this device",
+    "deviceDesc": "Start right away. Your data stays on this device.",
+    "drive": "Connect Google Drive",
+    "driveDesc": "Restore your data from Drive if you have a copy, or back up to Drive later.",
+    "later": "The data always stays on this device. You can change this later in Settings > Data.",
+    "restore": "Restore my data",
+    "startFresh": "Start fresh",
+    "noCopy": "No backup on Google Drive yet. You can back up later in Settings > Data.",
+    "found_one": "Found a backup on Google Drive with {{count}} item. Restore it?",
+    "found_other": "Found a backup on Google Drive with {{count}} items. Restore it?"
   }
 }

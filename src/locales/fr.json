@@ -350,5 +350,20 @@
   "calendar": {
     "label": "Calendrier",
     "chooseMonthYear": "Choisir le mois et l'année"
+  },
+  "welcome": {
+    "title": "Bienvenue dans My Expense",
+    "subtitle": "Où voulez-vous conserver vos données ?",
+    "device": "Sur cet appareil",
+    "deviceDesc": "Commencez tout de suite. Vos données restent sur cet appareil.",
+    "drive": "Connecter Google Drive",
+    "driveDesc": "Restaurez vos données depuis Drive si vous avez une copie, ou sauvegardez sur Drive plus tard.",
+    "later": "Les données restent toujours sur cet appareil. Vous pouvez changer cela plus tard dans Réglages > Données.",
+    "restore": "Restaurer mes données",
+    "startFresh": "Repartir de zéro",
+    "noCopy": "Aucune sauvegarde sur Google Drive pour l'instant. Vous pourrez sauvegarder plus tard dans Réglages > Données.",
+    "found_one": "Une sauvegarde de {{count}} élément a été trouvée sur Google Drive. La restaurer ?",
+    "found_many": "Une sauvegarde de {{count}} éléments a été trouvée sur Google Drive. La restaurer ?",
+    "found_other": "Une sauvegarde de {{count}} éléments a été trouvée sur Google Drive. La restaurer ?"
   }
 }

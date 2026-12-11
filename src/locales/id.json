@@ -326,5 +326,18 @@
   "calendar": {
     "label": "Kalender",
     "chooseMonthYear": "Pilih bulan dan tahun"
+  },
+  "welcome": {
+    "title": "Selamat datang di My Expense",
+    "subtitle": "Di mana Anda ingin menyimpan data?",
+    "device": "Di perangkat ini",
+    "deviceDesc": "Langsung mulai. Data tetap ada di perangkat ini.",
+    "drive": "Hubungkan Google Drive",
+    "driveDesc": "Pulihkan data dari Drive jika ada salinan, atau cadangkan ke Drive nanti.",
+    "later": "Data selalu tetap ada di perangkat ini. Anda dapat mengubahnya nanti di Pengaturan > Data.",
+    "restore": "Pulihkan data saya",
+    "startFresh": "Mulai baru",
+    "noCopy": "Belum ada cadangan di Google Drive. Anda dapat mencadangkan nanti di Pengaturan > Data.",
+    "found_other": "Ditemukan cadangan di Google Drive dengan {{count}} item. Pulihkan?"
   }
 }

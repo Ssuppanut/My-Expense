@@ -326,5 +326,18 @@
   "calendar": {
     "label": "달력",
     "chooseMonthYear": "연도와 월 선택"
+  },
+  "welcome": {
+    "title": "My Expense에 오신 것을 환영합니다",
+    "subtitle": "데이터를 어디에 보관할까요?",
+    "device": "이 기기에 저장",
+    "deviceDesc": "바로 시작하세요. 데이터는 이 기기에 남습니다.",
+    "drive": "Google 드라이브 연결",
+    "driveDesc": "드라이브에 사본이 있으면 복원하고, 없으면 나중에 백업하세요.",
+    "later": "데이터는 항상 이 기기에 남습니다. 나중에 설정 > 데이터에서 바꿀 수 있습니다.",
+    "restore": "내 데이터 복원",
+    "startFresh": "새로 시작",
+    "noCopy": "Google 드라이브에 아직 백업이 없습니다. 나중에 설정 > 데이터에서 백업할 수 있습니다.",
+    "found_other": "Google 드라이브에서 {{count}}개 항목의 백업을 찾았습니다. 복원할까요?"
   }
 }

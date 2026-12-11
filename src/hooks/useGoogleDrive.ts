@@ -50,12 +50,14 @@ export function useGoogleDrive() {
     [t],
   );
 
+  /** Resolves to true when connected, false when cancelled or failed. */
   const connect = useCallback(
-    () =>
-      run(async () => {
+    async (): Promise<boolean> =>
+      (await run(async () => {
         await connectDrive();
         toast.success(t('data.driveConnectedToast'));
-      }),
+        return true;
+      })) === true,
     [run, t],
   );
 
@@ -72,11 +74,11 @@ export function useGoogleDrive() {
 
   /** Fetch the copy on Drive. Resolves to the validated backup, ready for the replace dialog. */
   const fetchBackup = useCallback(
-    () =>
+    (opts: { quietIfMissing?: boolean } = {}) =>
       run(async (): Promise<Backup | undefined> => {
         const found = await downloadBackup();
         if (!found) {
-          toast.error(t('data.driveNoCopy'));
+          if (!opts.quietIfMissing) toast.error(t('data.driveNoCopy'));
           return undefined;
         }
         try {
