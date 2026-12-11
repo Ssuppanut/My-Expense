@@ -42,6 +42,7 @@ import { useTranslation } from 'react-i18next';
 import { Switch } from '@/components/ui/switch';
 import { LAST_BACKUP_KEY, REMIND_OFF_KEY } from '@/lib/backup';
 import { formatDay } from '@/lib/dates';
+import { GoogleDriveCard } from '@/components/settings/GoogleDriveCard';
 import { useBackupNow, useBackupReminderOff, useLastBackup } from '@/hooks/useBackup';
 
 function ActionRow({
@@ -175,6 +176,8 @@ export function DataPage() {
           />
         </div>
       </Card>
+
+      <GoogleDriveCard onRestore={setPendingBackup} />
 
       <Card className="p-0">
         <CardTitle className="px-4 pt-3">{t('data.csv')}</CardTitle>
