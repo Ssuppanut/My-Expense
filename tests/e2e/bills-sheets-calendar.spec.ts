@@ -197,7 +197,10 @@ test.describe('mobile 375 px', () => {
 
     // Bill row menu, and the bill form keeps native date inputs.
     await page.goto('/subscriptions');
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await expect(page.locator('#sub-start')).toHaveAttribute('type', 'date');
     await page.getByLabel(s('subscriptions', 'name')).fill('Cloud');
     await page.getByLabel(s('subscriptions', 'amount')).fill('3');
@@ -221,7 +224,10 @@ test.describe('mobile 375 px', () => {
     // A monthly bill that started two months ago records its charges in those months.
     const start = iso(new Date(today.getFullYear(), today.getMonth() - 2, 1));
     await page.goto('/subscriptions');
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await page.getByLabel(s('subscriptions', 'name')).fill('Rent');
     await page.getByLabel(s('subscriptions', 'amount')).fill('500');
     await page.getByLabel(s('subscriptions', 'category')).selectOption({ index: 1 });
@@ -285,7 +291,10 @@ test.describe('mobile 375 px', () => {
         Math.min(today.getDate() + 3, lastDayOfMonth),
       ),
     );
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await page.getByLabel(s('subscriptions', 'name')).fill('Music');
     await page.getByLabel(s('subscriptions', 'amount')).fill('9.99');
     await page.getByLabel(s('subscriptions', 'category')).selectOption({ index: 1 });
@@ -383,7 +392,10 @@ test.describe('desktop 1280 px', () => {
 
     // Bill form: the start date opens the calendar; the month and year selector works.
     await page.getByRole('link', { name: s('nav', 'subscriptions') }).click();
-    await page.getByRole('button', { name: s('subscriptions', 'add') }).click();
+    await page
+      .getByRole('button', { name: s('subscriptions', 'add') })
+      .first()
+      .click();
     await page.locator('#sub-start').click();
     const cal2 = page.getByTestId('calendar');
     await expect(cal2).toBeVisible();

@@ -97,18 +97,19 @@ test('the page title follows the language', async ({ page }) => {
   await expect(page).toHaveTitle(th.app!.title!);
 });
 
-test('bills: no page title bar, floating + adds a bill', async ({ page }) => {
+test('bills: no page title bar, floating + always adds a bill', async ({ page }) => {
   await page.goto('/subscriptions');
-  // Empty: the empty state offers the action.
+  // Empty: the empty state button and the floating + both offer the action.
   await expect(page.getByText(en.subscriptions!.emptyTitle!)).toBeVisible();
-  await page.getByRole('button', { name: en.subscriptions!.add! }).click();
+  await expect(page.getByRole('button', { name: en.subscriptions!.add! })).toHaveCount(2);
+  await page.getByRole('button', { name: en.subscriptions!.add! }).first().click();
   await page.getByLabel(en.subscriptions!.name!).fill('Netflix');
   await page.getByLabel(en.subscriptions!.amount!).fill('10');
   await page.getByLabel(en.subscriptions!.category!).selectOption({ index: 1 });
   await page.getByRole('button', { name: en.common!.save, exact: true }).click();
   await expect(page.getByTestId('due-list').getByText('Netflix')).toBeVisible();
 
-  // Now the floating + is the way to add another one; the old header button is gone.
+  // With bills, only the floating + remains; the old header button is gone.
   const fab = page.getByRole('button', { name: en.subscriptions!.add! });
   await expect(fab).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveClass(/sr-only/);

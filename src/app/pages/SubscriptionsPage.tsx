@@ -392,7 +392,8 @@ export function SubscriptionsPage() {
         </>
       )}
 
-      {!!rules?.length && (
+      {/* Also while there are no bills yet, like the + on the other pages. */}
+      {rules && categories && (
         <FloatingAddButton label={t('subscriptions.add')} onClick={() => openForm()} />
       )}
 
