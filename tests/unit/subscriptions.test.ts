@@ -248,13 +248,15 @@ describe('missing occurrences', () => {
   it('returns the dates that have no charge', () => {
     expect(missingOccurrences(r, [tx('2026-10-15')], today)).toEqual(['2026-09-15', '2026-11-15']);
   });
-  it('ignores charges of other rules and other dates', () => {
-    const others = [tx('2026-09-15', 'other'), tx('2026-09-16')];
-    expect(missingOccurrences(r, others, today)).toEqual([
+  it('ignores charges of other rules', () => {
+    expect(missingOccurrences(r, [tx('2026-09-15', 'other')], today)).toEqual([
       '2026-09-15',
       '2026-10-15',
       '2026-11-15',
     ]);
+  });
+  it('counts a month with a charge on another day as recorded', () => {
+    expect(missingOccurrences(r, [tx('2026-09-16')], today)).toEqual(['2026-10-15', '2026-11-15']);
   });
   it('stops at the end date and at today', () => {
     expect(missingOccurrences({ ...r, endDate: '2026-10-20' }, [], today)).toEqual([

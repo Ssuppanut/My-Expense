@@ -56,6 +56,18 @@ export function isLive(rule: RecurringRule, today: string): boolean {
   return rule.status === 'active' && !isEnded(rule, today);
 }
 
+/** A monthly bill is charged once a month, a yearly bill once a year. */
+export function periodKey(date: string, cycle: RecurringCycle): string {
+  return date.slice(0, cycle === 'monthly' ? 7 : 4);
+}
+
+/** First day still open for billing: `generatedThrough` can be past today after a date change. */
+function openFrom(rule: Pick<RecurringRule, 'generatedThrough'>, from: string, today: string) {
+  if (rule.generatedThrough <= today) return from;
+  const next = addDaysISO(rule.generatedThrough, 1);
+  return next > from ? next : from;
+}
+
 /**
  * Next billing date on or after today, or null when the rule is paused or has ended.
  * A bill due today counts as due today even if it was already recorded.
@@ -63,7 +75,7 @@ export function isLive(rule: RecurringRule, today: string): boolean {
 export function nextDueDate(rule: RecurringRule, today: string): string | null {
   if (!isLive(rule, today)) return null;
   const horizon = addDaysISO(today, 366 * CYCLE_MONTHS[rule.cycle]);
-  return occurrencesInRange(rule, today, horizon)[0] ?? null;
+  return occurrencesInRange(rule, openFrom(rule, today, today), horizon)[0] ?? null;
 }
 
 /** Amount per month: yearly bills count as a twelfth. Not rounded, so sums stay exact. */
@@ -88,12 +100,16 @@ export function summarize(rules: RecurringRule[], today: string): SubscriptionSu
   const tomorrow = addDaysISO(today, 1);
   const sumIn = (from: string, to: string) =>
     live.reduce((s, r) => s + occurrencesInRange(r, from, to).length * r.amount, 0);
+  const remaining = live.reduce(
+    (s, r) => s + occurrencesInRange(r, openFrom(r, tomorrow, today), end).length * r.amount,
+    0,
+  );
   const perMonthExact = live.reduce((s, r) => s + monthlyEquivalent(r), 0);
   return {
     perMonth: Math.round(perMonthExact),
     perYear: Math.round(perMonthExact * 12),
     dueThisMonth: sumIn(start, end),
-    remainingThisMonth: sumIn(tomorrow, end),
+    remainingThisMonth: remaining,
   };
 }
 
@@ -116,16 +132,21 @@ export function initialGeneratedThrough(startDate: string): string {
 }
 
 /**
- * Billing dates from the start date up to min(today, endDate) that have no transaction with the
- * same recurringId and date. Pauses are not logged, so they are not taken into account.
+ * Billing dates from the start date up to min(today, endDate) whose period (month or year) has
+ * no transaction of this bill. Matching by period means a changed billing day never records the
+ * same month twice. Pauses are not logged, so they are not taken into account.
  */
 export function missingOccurrences(
   rule: Pick<RecurringRule, 'id' | 'startDate' | 'cycle' | 'endDate'>,
   existing: Pick<Transaction, 'recurringId' | 'date'>[],
   today: string,
 ): string[] {
-  const recorded = new Set(existing.filter((t) => t.recurringId === rule.id).map((t) => t.date));
-  return occurrencesInRange(rule, rule.startDate, today).filter((d) => !recorded.has(d));
+  const recorded = new Set(
+    existing.filter((t) => t.recurringId === rule.id).map((t) => periodKey(t.date, rule.cycle)),
+  );
+  return occurrencesInRange(rule, rule.startDate, today).filter(
+    (d) => !recorded.has(periodKey(d, rule.cycle)),
+  );
 }
 
 export interface UpcomingOccurrence {
@@ -149,7 +170,9 @@ export function upcomingInMonth(
   const out: UpcomingOccurrence[] = [];
   for (const rule of rules) {
     if (!isLive(rule, today)) continue;
-    for (const date of occurrencesInRange(rule, from, end)) out.push({ rule, date });
+    for (const date of occurrencesInRange(rule, openFrom(rule, from, today), end)) {
+      out.push({ rule, date });
+    }
   }
   return out.sort(
     (a, b) => a.date.localeCompare(b.date) || a.rule.title.localeCompare(b.rule.title),

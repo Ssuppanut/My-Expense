@@ -190,9 +190,9 @@
     "invalidFile": "File tidak valid",
     "newerBackup": "Cadangan ini berasal dari versi yang lebih baru",
     "csv": "CSV",
-    "exportCsv": "Ekspor catatan (CSV)",
-    "exportCsvDesc": "Kolom: date, amount, title, category",
-    "importCsv": "Impor catatan (CSV)",
+    "exportCsv": "Ekspor pengeluaran dan tagihan (CSV)",
+    "exportCsvDesc": "Pengeluaran dan tagihan. Untuk salinan lengkap, gunakan cadangan.",
+    "importCsv": "Impor pengeluaran dan tagihan (CSV)",
     "importCsvDesc": "Kategori yang belum ada dibuat otomatis",
     "csvPreview": "Pratinjau",
     "csvFound_other": "Ditemukan {{count}} catatan. Menampilkan 10 baris pertama.",
@@ -245,7 +245,9 @@
     "driveErrDenied": "Akses ke Google Drive tidak diizinkan",
     "driveErrOffline": "Tidak ada koneksi internet",
     "driveErrUnavailable": "Tidak dapat memuat login Google",
-    "driveErrFailed": "Google Drive gagal. Coba lagi."
+    "driveErrFailed": "Google Drive gagal. Coba lagi.",
+    "csvBills_other": "{{count}} tagihan akan dipulihkan",
+    "csvBillsImported_other": "{{count}} tagihan dipulihkan"
   },
   "sample": {
     "food": ["Makan siang", "Kopi", "Makan malam", "Sarapan"],
@@ -296,7 +298,7 @@
     "generated_other": "{{count}} tagihan dicatat",
     "formNew": "Tambah tagihan",
     "formEdit": "Edit tagihan",
-    "formDesc": "Perubahan hanya berlaku untuk tagihan berikutnya. Pengeluaran yang sudah tercatat tidak berubah.",
+    "formDesc": "Perubahan berlaku untuk tagihan berikutnya. Jika pengeluaran sudah tercatat, Anda bisa memperbaruinya juga.",
     "name": "Nama",
     "namePlaceholder": "mis. Netflix, Sewa",
     "amount": "Jumlah",
@@ -315,7 +317,12 @@
     "fillTitle": "Lengkapi tagihan sebelumnya?",
     "fillDesc_other": "Ini akan mencatat {{count}} tagihan yang belum ada, dari tanggal tagihan pertama sampai hari ini. Tagihan yang sengaja dihapus juga bisa dibuat ulang.",
     "fillConfirm": "Lengkapi",
-    "fillNone": "Tidak ada tagihan sebelumnya yang terlewat"
+    "fillNone": "Tidak ada tagihan sebelumnya yang terlewat",
+    "updateAsk_other": "Tagihan ini sudah mencatat {{count}} pengeluaran. Perbarui juga?",
+    "updateAll": "Perbarui semua ({{total}})",
+    "updateMonth": "Mulai bulan ini ({{total}})",
+    "updateNone": "Hanya yang berikutnya",
+    "updated_other": "{{count}} pengeluaran diperbarui"
   },
   "sampleBills": {
     "streaming": "Streaming video",

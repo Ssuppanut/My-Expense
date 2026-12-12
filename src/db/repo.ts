@@ -19,11 +19,13 @@ import { monthRange, todayISO } from '@/lib/dates';
 import {
   initialGeneratedThrough,
   missingOccurrences,
+  occurrencesInRange,
+  periodKey,
   resumedGeneratedThrough,
 } from '@/lib/subscriptions';
 import { runSubscriptions } from './subscriptions';
 import { migrateV1Data, type V1Data } from './migrate';
-import { normalizeCategoryName, type CsvRow } from '@/lib/csv';
+import { normalizeCategoryName, type CsvBill, type CsvRow } from '@/lib/csv';
 import { categoryLookupKeys } from '@/lib/categories';
 import { i18n } from '@/i18n';
 import { getLocaleState, updateSettings } from '@/lib/settings';
@@ -211,8 +213,36 @@ export async function createRecurringRule(
     createdAt: stamp,
     updatedAt: stamp,
   };
-  await db.recurringRules.add(rule);
+  await db.transaction('rw', [db.recurringRules, db.transactions], async () => {
+    await db.recurringRules.add(rule);
+    await adoptImportedCharges(rule, todayISO(now));
+  });
   return rule;
+}
+
+/**
+ * Link expenses that came from a CSV file (same date, amount and name) to a new bill, so
+ * re-creating a bill after an import does not record them a second time.
+ */
+async function adoptImportedCharges(rule: RecurringRule, today: string): Promise<void> {
+  const name = (v?: string) => (v ?? '').trim().toLocaleLowerCase();
+  for (const date of occurrencesInRange(rule, rule.startDate, today)) {
+    const match = await db.transactions
+      .where('date')
+      .equals(date)
+      .filter(
+        (t) =>
+          t.source === 'import' &&
+          !t.recurringId &&
+          t.amount === rule.amount &&
+          name(t.title) === name(rule.title) &&
+          (!!rule.title || t.categoryId === rule.categoryId),
+      )
+      .first();
+    if (match) {
+      await db.transactions.update(match.id, { recurringId: rule.id, source: 'recurring' });
+    }
+  }
 }
 
 async function missingFor(rule: RecurringRule, today: string, before?: string) {
@@ -265,13 +295,82 @@ export async function fillMissingCharges(
   });
 }
 
-/** Edit a subscription. Only future billing dates change; recorded transactions stay. */
-export async function updateRecurringRule(id: ID, input: RuleInput): Promise<void> {
+/** Which already recorded expenses an edit of a bill also changes. */
+export type ChargeScope = 'all' | 'thisMonth' | 'none';
+
+/** Recorded expenses of a bill, in total and from the current month on. */
+export async function countRecordedCharges(id: ID, now: Date = new Date()) {
+  const rows = await db.transactions.where('recurringId').equals(id).toArray();
+  const { start } = monthRange(todayISO(now).slice(0, 7));
+  return { total: rows.length, thisMonth: rows.filter((t) => t.date >= start).length };
+}
+
+/**
+ * Edit a subscription. Future billing dates always follow the new values. Recorded expenses
+ * change only as far as `charges` says: name, amount and category that were edited are copied,
+ * and a new billing day moves them within their own month (never into the future). Returns the
+ * number of expenses changed.
+ */
+export async function updateRecurringRule(
+  id: ID,
+  input: RuleInput,
+  { charges = 'none' }: { charges?: ChargeScope } = {},
+  now: Date = new Date(),
+): Promise<number> {
   const clean = cleanRuleInput(input);
-  await db.recurringRules.update(id, {
-    ...clean,
-    endDate: clean.endDate,
-    updatedAt: nowISO(),
+  return db.transaction('rw', [db.recurringRules, db.transactions], async () => {
+    const old = await db.recurringRules.get(id);
+    if (!old) return 0;
+    const today = todayISO(now);
+    const next = { ...old, ...clean, endDate: clean.endDate };
+    const dayChanged =
+      old.cycle === next.cycle &&
+      (old.startDate.slice(8) !== next.startDate.slice(8) ||
+        (next.cycle === 'yearly' && old.startDate.slice(5) !== next.startDate.slice(5)));
+    const linked = await db.transactions.where('recurringId').equals(id).toArray();
+    /** The new billing date in the same period as `date`, ignoring start and end limits. */
+    const movedDate = (date: string) => {
+      const period = periodKey(date, next.cycle);
+      const anchor = { startDate: `2000${next.startDate.slice(4)}`, cycle: next.cycle };
+      const from = next.cycle === 'monthly' ? `${period}-01` : `${period}-01-01`;
+      const to = next.cycle === 'monthly' ? monthRange(period).end : `${period}-12-31`;
+      return occurrencesInRange(anchor, from, to)[0];
+    };
+
+    const from = monthRange(today.slice(0, 7)).start;
+    const targets =
+      charges === 'all'
+        ? linked
+        : charges === 'thisMonth'
+          ? linked.filter((t) => t.date >= from)
+          : [];
+    let changed = 0;
+    for (const t of targets) {
+      const patch: Partial<Transaction> = {};
+      if (old.title !== next.title) patch.title = next.title || undefined;
+      if (old.amount !== next.amount) patch.amount = next.amount;
+      if (old.categoryId !== next.categoryId) patch.categoryId = next.categoryId;
+      const date = dayChanged ? movedDate(t.date) : undefined;
+      if (date && date !== t.date && date <= today) patch.date = date;
+      if (Object.keys(patch).length === 0) continue;
+      await db.transactions.update(t.id, { ...patch, updatedAt: now.toISOString() });
+      changed++;
+    }
+
+    // This period is already charged: its new billing date must not show as still to come.
+    let generatedThrough = old.generatedThrough;
+    const current = periodKey(today, next.cycle);
+    if (dayChanged && linked.some((t) => periodKey(t.date, next.cycle) === current)) {
+      const date = movedDate(today);
+      if (date && date > generatedThrough) generatedThrough = date;
+    }
+    await db.recurringRules.update(id, {
+      ...clean,
+      endDate: clean.endDate,
+      generatedThrough,
+      updatedAt: now.toISOString(),
+    });
+    return changed;
   });
 }
 
@@ -444,26 +543,29 @@ export async function clearAllData(): Promise<void> {
 /* ---------- CSV ---------- */
 
 /**
- * Import parsed CSV rows. Unknown categories are created automatically.
- * Rows are marked source 'import'. Returns the number of transactions added.
+ * Import parsed CSV rows and bills. Unknown categories are created automatically. A bill that is
+ * already here is not added again, and neither is one of its charges for the same date.
+ * Expenses not recorded by a bill are marked source 'import'. Returns what was added.
  */
-export async function importCsvRows(rows: CsvRow[]): Promise<number> {
-  return db.transaction('rw', [db.categories, db.transactions], async () => {
+export async function importCsvRows(
+  rows: CsvRow[],
+  bills: CsvBill[] = [],
+): Promise<{ items: number; bills: number }> {
+  return db.transaction('rw', [db.categories, db.transactions, db.recurringRules], async () => {
     const cats = await db.categories.orderBy('order').toArray();
     const byName = new Map(
       cats.flatMap((c) => categoryLookupKeys(c).map((k) => [k, c.id] as const)),
     );
     let order = (cats[cats.length - 1]?.order ?? -1) + 1;
     const createdAt = nowISO();
-    const txs: Transaction[] = [];
-    for (const r of rows) {
-      const key = normalizeCategoryName(r.category);
+    const categoryId = async (name: string) => {
+      const key = normalizeCategoryName(name);
       let id = byName.get(key);
       if (!id) {
         id = newId();
         await db.categories.add({
           id,
-          name: r.category.trim(),
+          name: name.trim(),
           icon: 'ellipsis',
           color: CATEGORY_COLORS_FOR_IMPORT[order % CATEGORY_COLORS_FOR_IMPORT.length]!,
           order: order++,
@@ -472,14 +574,68 @@ export async function importCsvRows(rows: CsvRow[]): Promise<number> {
         });
         byName.set(key, id);
       }
+      return id;
+    };
+
+    const rules = await db.recurringRules.toArray();
+    const ruleIds = new Map<string, ID>();
+    let addedBills = 0;
+    for (const b of bills) {
+      const same =
+        rules.find((r) => r.id === b.ref) ??
+        rules.find(
+          (r) =>
+            r.title === b.title &&
+            r.amount === b.amount &&
+            r.cycle === b.cycle &&
+            r.startDate === b.date,
+        );
+      if (same) {
+        ruleIds.set(b.ref, same.id);
+        continue;
+      }
+      const id = b.ref.startsWith('line-') ? newId() : b.ref;
+      await db.recurringRules.add({
+        id,
+        title: b.title,
+        amount: b.amount,
+        categoryId: await categoryId(b.category),
+        cycle: b.cycle,
+        startDate: b.date,
+        ...(b.endDate ? { endDate: b.endDate } : {}),
+        status: b.status,
+        generatedThrough: b.through ?? initialGeneratedThrough(b.date),
+        createdAt,
+        updatedAt: createdAt,
+      });
+      ruleIds.set(b.ref, id);
+      addedBills++;
+    }
+
+    const recorded = new Set(
+      (await db.transactions.toArray())
+        .filter((t) => t.recurringId)
+        .map((t) => `${t.recurringId}|${t.date}`),
+    );
+    const txs: Transaction[] = [];
+    for (const r of rows) {
+      const recurringId = r.bill ? ruleIds.get(r.bill) : undefined;
+      if (recurringId && recorded.has(`${recurringId}|${r.date}`)) continue;
       txs.push(
         buildTransaction(
-          { amount: r.amount, categoryId: id, date: r.date, title: r.title, source: 'import' },
+          {
+            amount: r.amount,
+            categoryId: await categoryId(r.category),
+            date: r.date,
+            title: r.title,
+            source: recurringId ? 'recurring' : 'import',
+            recurringId,
+          },
           createdAt,
         ),
       );
     }
     await db.transactions.bulkAdd(txs);
-    return txs.length;
+    return { items: txs.length, bills: addedBills };
   });
 }

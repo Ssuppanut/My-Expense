@@ -196,9 +196,9 @@
     "invalidFile": "Invalid file",
     "newerBackup": "This backup comes from a newer version",
     "csv": "CSV",
-    "exportCsv": "Export items (CSV)",
-    "exportCsvDesc": "Columns: date, amount, title, category",
-    "importCsv": "Import items (CSV)",
+    "exportCsv": "Export items and bills (CSV)",
+    "exportCsvDesc": "Expenses and bills. For a full copy, use the backup.",
+    "importCsv": "Import items and bills (CSV)",
     "importCsvDesc": "Unknown categories are created automatically",
     "csvPreview": "Preview",
     "csvFound_one": "Found {{count}} item. Showing the first 10 rows.",
@@ -255,7 +255,11 @@
     "driveErrDenied": "Google Drive access was not allowed",
     "driveErrOffline": "No internet connection",
     "driveErrUnavailable": "Could not load Google sign-in",
-    "driveErrFailed": "Google Drive did not work. Try again."
+    "driveErrFailed": "Google Drive did not work. Try again.",
+    "csvBills_one": "{{count}} bill will be restored",
+    "csvBills_other": "{{count}} bills will be restored",
+    "csvBillsImported_one": "Restored {{count}} bill",
+    "csvBillsImported_other": "Restored {{count}} bills"
   },
   "sample": {
     "food": ["Lunch", "Coffee", "Dinner", "Breakfast"],
@@ -307,7 +311,7 @@
     "generated_other": "Recorded {{count}} bills",
     "formNew": "Add bill",
     "formEdit": "Edit bill",
-    "formDesc": "Changes apply to future bills only. Expenses already recorded stay as they are.",
+    "formDesc": "Changes apply to future bills. If expenses were already recorded, you can update them too.",
     "name": "Name",
     "namePlaceholder": "e.g. Netflix, Rent",
     "amount": "Amount",
@@ -327,7 +331,14 @@
     "fillDesc_one": "This records {{count}} missing charge from the first billing date up to today. It can also re-create a charge you deleted on purpose.",
     "fillDesc_other": "This records {{count}} missing charges from the first billing date up to today. It can also re-create a charge you deleted on purpose.",
     "fillConfirm": "Fill in",
-    "fillNone": "No past charges are missing"
+    "fillNone": "No past charges are missing",
+    "updateAsk_one": "This bill has {{count}} recorded expense. Update it too?",
+    "updateAsk_other": "This bill has {{count}} recorded expenses. Update them too?",
+    "updateAll": "Update all ({{total}})",
+    "updateMonth": "From this month on ({{total}})",
+    "updateNone": "Future bills only",
+    "updated_one": "Updated {{count}} expense",
+    "updated_other": "Updated {{count}} expenses"
   },
   "sampleBills": {
     "streaming": "Video streaming",

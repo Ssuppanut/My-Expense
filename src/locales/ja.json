@@ -190,9 +190,9 @@
     "invalidFile": "ファイルが正しくありません",
     "newerBackup": "このバックアップは新しいバージョンのものです",
     "csv": "CSV",
-    "exportCsv": "明細を書き出す（CSV）",
-    "exportCsvDesc": "列：date, amount, title, category",
-    "importCsv": "明細を読み込む（CSV）",
+    "exportCsv": "支出と請求を書き出す（CSV）",
+    "exportCsvDesc": "支出と請求。完全なコピーにはバックアップを使ってください。",
+    "importCsv": "支出と請求を読み込む（CSV）",
     "importCsvDesc": "存在しないカテゴリは自動で作成されます",
     "csvPreview": "プレビュー",
     "csvFound_other": "{{count}} 件見つかりました。最初の 10 行を表示しています。",
@@ -245,7 +245,9 @@
     "driveErrDenied": "Google ドライブへのアクセスが許可されませんでした",
     "driveErrOffline": "インターネットに接続されていません",
     "driveErrUnavailable": "Google ログインを読み込めませんでした",
-    "driveErrFailed": "Google ドライブでエラーが発生しました。もう一度お試しください。"
+    "driveErrFailed": "Google ドライブでエラーが発生しました。もう一度お試しください。",
+    "csvBills_other": "請求{{count}}件を復元します",
+    "csvBillsImported_other": "請求{{count}}件を復元しました"
   },
   "sample": {
     "food": ["昼食", "コーヒー", "夕食", "朝食"],
@@ -296,7 +298,7 @@
     "generated_other": "{{count}}件の定期払いを記録しました",
     "formNew": "定期払いを追加",
     "formEdit": "定期払いを編集",
-    "formDesc": "変更はこれからの支払いにだけ反映されます。記録済みの支出は変わりません。",
+    "formDesc": "変更は今後の支払いに反映されます。記録済みの支出もあわせて更新できます。",
     "name": "名前",
     "namePlaceholder": "例：Netflix、家賃",
     "amount": "金額",
@@ -315,7 +317,12 @@
     "fillTitle": "過去の支払いを補完しますか？",
     "fillDesc_other": "初回の支払日から今日までの記録されていない支払い {{count}} 件を記録します。意図的に削除した支払いが再作成される場合もあります。",
     "fillConfirm": "補完する",
-    "fillNone": "記録漏れの過去の支払いはありません"
+    "fillNone": "記録漏れの過去の支払いはありません",
+    "updateAsk_other": "この請求には記録済みの支出が{{count}}件あります。これも更新しますか？",
+    "updateAll": "すべて更新（{{total}}件）",
+    "updateMonth": "今月以降（{{total}}件）",
+    "updateNone": "今後の分のみ",
+    "updated_other": "{{count}}件の支出を更新しました"
   },
   "sampleBills": {
     "streaming": "動画配信",

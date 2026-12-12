@@ -190,9 +190,9 @@
     "invalidFile": "文件无效",
     "newerBackup": "此备份来自更新的版本",
     "csv": "CSV",
-    "exportCsv": "导出明细（CSV）",
-    "exportCsvDesc": "列：date, amount, title, category",
-    "importCsv": "导入明细（CSV）",
+    "exportCsv": "导出支出和账单（CSV）",
+    "exportCsvDesc": "支出和账单。如需完整副本，请使用备份。",
+    "importCsv": "导入支出和账单（CSV）",
     "importCsvDesc": "不存在的类别会自动创建",
     "csvPreview": "预览",
     "csvFound_other": "找到 {{count}} 笔，显示前 10 行。",
@@ -245,7 +245,9 @@
     "driveErrDenied": "未允许访问 Google 云端硬盘",
     "driveErrOffline": "没有网络连接",
     "driveErrUnavailable": "无法加载 Google 登录",
-    "driveErrFailed": "Google 云端硬盘出错，请重试。"
+    "driveErrFailed": "Google 云端硬盘出错，请重试。",
+    "csvBills_other": "将恢复 {{count}} 个账单",
+    "csvBillsImported_other": "已恢复 {{count}} 个账单"
   },
   "sample": {
     "food": ["午饭", "咖啡", "晚饭", "早饭"],
@@ -296,7 +298,7 @@
     "generated_other": "已记录 {{count}} 笔账单",
     "formNew": "添加账单",
     "formEdit": "编辑账单",
-    "formDesc": "修改只影响之后的账单，已记录的支出不变。",
+    "formDesc": "修改只影响以后的账单。已记录的支出也可以一并更新。",
     "name": "名称",
     "namePlaceholder": "例如：Netflix、房租",
     "amount": "金额",
@@ -315,7 +317,12 @@
     "fillTitle": "要补全过往扣款吗？",
     "fillDesc_other": "将记录从首个扣款日到今天缺少的 {{count}} 笔扣款。已被您特意删除的扣款也可能被重新创建。",
     "fillConfirm": "补全",
-    "fillNone": "没有缺少的过往扣款"
+    "fillNone": "没有缺少的过往扣款",
+    "updateAsk_other": "这个账单已记录了 {{count}} 笔支出。一起更新吗？",
+    "updateAll": "全部更新（{{total}} 笔）",
+    "updateMonth": "从本月起（{{total}} 笔）",
+    "updateNone": "仅以后的账单",
+    "updated_other": "已更新 {{count}} 笔支出"
   },
   "sampleBills": {
     "streaming": "视频会员",
