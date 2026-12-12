@@ -132,7 +132,8 @@ function Row({
   );
 }
 
-export function LanguageRow() {
+/** `showActive`: show the language in use instead of "Auto" (the welcome screen). */
+export function LanguageRow({ showActive = false }: { showActive?: boolean }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -159,7 +160,13 @@ export function LanguageRow() {
             <span lang="en">{t('settings.languageEnglish', { lng: 'en' })}</span>
           )
         }
-        value={setting === 'auto' ? t('settings.auto') : LANGUAGE_NAMES[setting]}
+        value={
+          showActive
+            ? LANGUAGE_NAMES[locale.language]
+            : setting === 'auto'
+              ? t('settings.auto')
+              : LANGUAGE_NAMES[setting]
+        }
         onClick={() => setOpen(true)}
       />
       <OptionSheet
@@ -177,7 +184,7 @@ export function LanguageRow() {
   );
 }
 
-export function CurrencyRow() {
+export function CurrencyRow({ showActive = false }: { showActive?: boolean }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -201,7 +208,13 @@ export function CurrencyRow() {
         id="currency-row"
         icon={<Coins className="size-5 text-muted-foreground" aria-hidden />}
         label={t('settings.currency')}
-        value={setting === 'auto' ? `${t('settings.auto')} · ${locale.currency}` : setting}
+        value={
+          showActive
+            ? `${locale.currency} · ${currencySymbol(locale.currency, locale.intlLocale)}`
+            : setting === 'auto'
+              ? `${t('settings.auto')} · ${locale.currency}`
+              : setting
+        }
         onClick={() => setOpen(true)}
       />
       <OptionSheet

@@ -130,3 +130,25 @@ test('closing the Google popup keeps the choice open', async ({ page }) => {
   await expect(page.getByRole('heading', { name: w('title') })).toBeVisible();
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 });
+
+test('language and currency can be picked before starting', async ({ page }) => {
+  const th: Bundle = JSON.parse(
+    readFileSync(new URL('../../src/locales/th.json', import.meta.url), 'utf8'),
+  );
+  await page.goto('/');
+  const locale = page.getByTestId('welcome-locale');
+
+  await locale.getByRole('button', { name: en.settings!.language! }).click();
+  await page.getByRole('radio', { name: 'ไทย' }).click();
+  await expect(page.getByRole('heading', { name: th.welcome!.title! })).toBeVisible();
+
+  await locale.getByRole('button', { name: th.settings!.currency! }).click();
+  await page.getByRole('radio', { name: /^JPY/ }).click();
+  await expect(locale.getByRole('button', { name: th.settings!.currency! })).toContainText('JPY');
+
+  await page.getByTestId('welcome-device').click();
+  await page.reload();
+  await page.goto('/settings');
+  await expect(page.locator('#language-row')).toContainText('ไทย');
+  await expect(page.locator('#currency-row')).toContainText('JPY');
+});

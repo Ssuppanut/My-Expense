@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { Cloud, Smartphone, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { CurrencyRow, LanguageRow } from '@/components/settings/LocalePickers';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Toaster } from '@/components/ui/sonner';
 import { importBackup, setMeta, type Backup } from '@/db/repo';
 import { useGoogleDrive } from '@/hooks/useGoogleDrive';
@@ -46,8 +48,9 @@ function Choice({
 }
 
 /**
- * First run on a device with no data: keep the data on this device, or connect Google Drive
- * (restore the copy there, if any). Either way the data stays on the device.
+ * First run on a device with no data: pick the language and currency (both start from the
+ * device), then keep the data on this device or connect Google Drive (restore the copy there,
+ * if any). Either way the data stays on the device.
  */
 export function Welcome() {
   const { t } = useTranslation();
@@ -89,7 +92,6 @@ export function Welcome() {
           <Wallet className="size-8" aria-hidden />
         </span>
         <h1 className="text-2xl font-bold">{t('welcome.title')}</h1>
-        <p className="text-muted-foreground">{t('welcome.subtitle')}</p>
       </div>
 
       {found ? (
@@ -112,6 +114,14 @@ export function Welcome() {
         </section>
       ) : (
         <div className="space-y-3">
+          <Card
+            className="mb-6 divide-y divide-border overflow-clip p-0"
+            data-testid="welcome-locale"
+          >
+            <LanguageRow showActive />
+            <CurrencyRow showActive />
+          </Card>
+          <h2 className="text-center text-muted-foreground">{t('welcome.subtitle')}</h2>
           <Choice
             icon={Smartphone}
             title={t('welcome.device')}
