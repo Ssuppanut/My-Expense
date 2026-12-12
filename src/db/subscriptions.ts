@@ -2,7 +2,7 @@ import type { ExpenseDB } from './db';
 import type { Transaction } from './types';
 import { buildTransaction } from './repo';
 import { todayISO } from '@/lib/dates';
-import { dueOccurrences } from '@/lib/subscriptions';
+import { dueOccurrences, periodKey } from '@/lib/subscriptions';
 
 let inFlight: Promise<Transaction[]> | null = null;
 
@@ -21,7 +21,16 @@ export function runSubscriptions(db: ExpenseDB, now: Date = new Date()): Promise
       const created: Transaction[] = [];
       const rules = await db.recurringRules.where('status').equals('active').toArray();
       for (const rule of rules) {
-        const dates = dueOccurrences(rule, today);
+        let dates = dueOccurrences(rule, today);
+        if (dates.length) {
+          // Skip periods that already have a charge (changed billing day, imported history).
+          const charged = new Set(
+            (await db.transactions.where('recurringId').equals(rule.id).toArray()).map((t) =>
+              periodKey(t.date, rule.cycle),
+            ),
+          );
+          dates = dates.filter((d) => !charged.has(periodKey(d, rule.cycle)));
+        }
         for (const date of dates) {
           created.push(
             buildTransaction(

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,7 +13,13 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { hundredthsToAmountInput } from '@/components/quick-add/amount-input';
 import { db } from '@/db/db';
-import { createRecurringRule, fillMissingCharges, updateRecurringRule } from '@/db/repo';
+import {
+  countRecordedCharges,
+  createRecurringRule,
+  fillMissingCharges,
+  updateRecurringRule,
+  type ChargeScope,
+} from '@/db/repo';
 import { runSubscriptions } from '@/db/subscriptions';
 import type { RecurringCycle, RecurringRule } from '@/db/types';
 import { useCategories } from '@/hooks/useData';
@@ -81,7 +88,17 @@ export function SubscriptionFormSheet({
   const endDate = useWatch({ control, name: 'endDate' });
   const err = formState.errors;
 
-  const onSubmit = handleSubmit(async (v) => {
+  // Shown instead of Save when the edit can also change expenses the bill already recorded.
+  const [ask, setAsk] = useState<{ total: number; thisMonth: number } | null>(null);
+
+  const changesCharges = (v: FormValues, old: RecurringRule) =>
+    v.title.trim() !== old.title ||
+    parseLocalAmount(v.amount) !== old.amount ||
+    v.categoryId !== old.categoryId ||
+    v.startDate.slice(8) !== old.startDate.slice(8) ||
+    (v.cycle === 'yearly' && v.startDate.slice(5) !== old.startDate.slice(5));
+
+  const save = async (v: FormValues, charges: ChargeScope) => {
     const input = {
       title: v.title,
       amount: parseLocalAmount(v.amount)!,
@@ -91,8 +108,9 @@ export function SubscriptionFormSheet({
       endDate: v.endDate || undefined,
     };
     let filled = 0;
+    let updated = 0;
     if (rule) {
-      await updateRecurringRule(rule.id, input);
+      updated = await updateRecurringRule(rule.id, input, { charges });
       // Moving the start date earlier records the charges between the new and the old start.
       // Moving it later never deletes recorded charges.
       if (v.startDate < rule.startDate) {
@@ -103,10 +121,23 @@ export function SubscriptionFormSheet({
     }
     onOpenChange(false);
     toast.success(t('subscriptions.saved'));
+    if (updated > 0) toast(t('subscriptions.updated', { count: updated }));
     // Record everything already due (from the start date up to today) right away.
     const created = (await runSubscriptions(db)).length + filled;
     if (created > 0) toast(t('subscriptions.generated', { count: created }));
+  };
+
+  const onSubmit = handleSubmit(async (v) => {
+    if (rule && changesCharges(v, rule)) {
+      const counts = await countRecordedCharges(rule.id);
+      if (counts.total > 0) {
+        setAsk(counts);
+        return;
+      }
+    }
+    await save(v, 'none');
   });
+  const choose = (charges: ChargeScope) => void handleSubmit((v) => save(v, charges))();
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
@@ -281,19 +312,56 @@ export function SubscriptionFormSheet({
             </div>
           </div>
 
-          <div className="flex gap-2 px-4 pt-3 pb-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={() => onOpenChange(false)}
+          {ask ? (
+            <div
+              role="group"
+              aria-labelledby="sub-ask"
+              className="flex flex-col gap-2 border-t border-border px-4 pt-3 pb-3"
+              data-testid="update-charges"
             >
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" className="flex-1" disabled={formState.isSubmitting}>
-              {t('common.save')}
-            </Button>
-          </div>
+              <p id="sub-ask" className="text-sm font-medium">
+                {t('subscriptions.updateAsk', { count: ask.total })}
+              </p>
+              <Button type="button" disabled={formState.isSubmitting} onClick={() => choose('all')}>
+                {t('subscriptions.updateAll', { total: ask.total })}
+              </Button>
+              {ask.thisMonth > 0 && ask.thisMonth < ask.total && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={formState.isSubmitting}
+                  onClick={() => choose('thisMonth')}
+                >
+                  {t('subscriptions.updateMonth', { total: ask.thisMonth })}
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={formState.isSubmitting}
+                onClick={() => choose('none')}
+              >
+                {t('subscriptions.updateNone')}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setAsk(null)}>
+                {t('common.cancel')}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-2 px-4 pt-3 pb-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => onOpenChange(false)}
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" className="flex-1" disabled={formState.isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </div>
+          )}
         </form>
       </DrawerContent>
     </Drawer>

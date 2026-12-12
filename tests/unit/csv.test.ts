@@ -50,7 +50,7 @@ describe('round trip', () => {
     const parsed = parseTransactionsCSV(csv, cats);
     expect(parsed.errors).toEqual([]);
     expect(parsed.newCategories).toEqual([]);
-    expect(await importCsvRows(parsed.rows)).toBe(3);
+    expect((await importCsvRows(parsed.rows)).items).toBe(3);
 
     const after = (await db.transactions.toArray()).sort((a, b) => a.date.localeCompare(b.date));
     expect(
@@ -67,7 +67,7 @@ describe('round trip', () => {
       'date,amount,category,title\n2026-12-01,99,กาแฟ,\n2026-12-02,1.5,กาแฟ,ลาเต้\n2026-12-03,10,FOOD,\n2026-12-04,10,transport,\n';
     const parsed = parseTransactionsCSV(csv, cats);
     expect(parsed.newCategories).toEqual(['กาแฟ']);
-    expect(await importCsvRows(parsed.rows)).toBe(4);
+    expect((await importCsvRows(parsed.rows)).items).toBe(4);
     const after = await listCategories();
     expect(after).toHaveLength(cats.length + 1);
     const coffee = after.find((c) => c.name === 'กาแฟ')!;

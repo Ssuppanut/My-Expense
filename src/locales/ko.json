@@ -190,9 +190,9 @@
     "invalidFile": "올바르지 않은 파일이에요",
     "newerBackup": "더 새로운 버전에서 만든 백업이에요",
     "csv": "CSV",
-    "exportCsv": "내역 내보내기 (CSV)",
-    "exportCsvDesc": "열: date, amount, title, category",
-    "importCsv": "내역 가져오기 (CSV)",
+    "exportCsv": "지출과 청구서 내보내기(CSV)",
+    "exportCsvDesc": "지출과 청구서. 전체 사본은 백업을 사용하세요.",
+    "importCsv": "지출과 청구서 가져오기(CSV)",
     "importCsvDesc": "없는 카테고리는 자동으로 만들어져요",
     "csvPreview": "미리 보기",
     "csvFound_other": "{{count}}건을 찾았어요. 처음 10행을 보여 드려요.",
@@ -245,7 +245,9 @@
     "driveErrDenied": "Google 드라이브 접근이 허용되지 않았습니다",
     "driveErrOffline": "인터넷에 연결되어 있지 않습니다",
     "driveErrUnavailable": "Google 로그인을 불러오지 못했습니다",
-    "driveErrFailed": "Google 드라이브에 문제가 생겼습니다. 다시 시도하세요."
+    "driveErrFailed": "Google 드라이브에 문제가 생겼습니다. 다시 시도하세요.",
+    "csvBills_other": "청구서 {{count}}건을 복원합니다",
+    "csvBillsImported_other": "청구서 {{count}}건을 복원했습니다"
   },
   "sample": {
     "food": ["점심", "커피", "저녁", "아침"],
@@ -296,7 +298,7 @@
     "generated_other": "정기 결제 {{count}}건을 기록했어요",
     "formNew": "정기 결제 추가",
     "formEdit": "정기 결제 수정",
-    "formDesc": "변경 사항은 앞으로의 결제에만 적용돼요. 이미 기록된 지출은 바뀌지 않아요.",
+    "formDesc": "변경 사항은 앞으로의 청구에 적용됩니다. 이미 기록된 지출도 함께 수정할 수 있습니다.",
     "name": "이름",
     "namePlaceholder": "예: Netflix, 월세",
     "amount": "금액",
@@ -315,7 +317,12 @@
     "fillTitle": "지난 결제를 채울까요?",
     "fillDesc_other": "첫 결제일부터 오늘까지 빠진 결제 {{count}}건을 기록해요. 일부러 삭제한 결제가 다시 생길 수도 있어요.",
     "fillConfirm": "채우기",
-    "fillNone": "빠진 지난 결제가 없어요"
+    "fillNone": "빠진 지난 결제가 없어요",
+    "updateAsk_other": "이 청구서로 기록된 지출이 {{count}}건 있습니다. 함께 수정할까요?",
+    "updateAll": "모두 수정({{total}}건)",
+    "updateMonth": "이번 달부터({{total}}건)",
+    "updateNone": "앞으로만",
+    "updated_other": "지출 {{count}}건을 수정했습니다"
   },
   "sampleBills": {
     "streaming": "동영상 스트리밍",

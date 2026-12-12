@@ -196,9 +196,9 @@
     "invalidFile": "Ungültige Datei",
     "newerBackup": "Diese Sicherung stammt aus einer neueren Version",
     "csv": "CSV",
-    "exportCsv": "Ausgaben exportieren (CSV)",
-    "exportCsvDesc": "Spalten: date, amount, title, category",
-    "importCsv": "Ausgaben importieren (CSV)",
+    "exportCsv": "Ausgaben und Abos exportieren (CSV)",
+    "exportCsvDesc": "Ausgaben und Abos. Für eine vollständige Kopie die Sicherung nutzen.",
+    "importCsv": "Ausgaben und Abos importieren (CSV)",
     "importCsvDesc": "Unbekannte Kategorien werden automatisch angelegt",
     "csvPreview": "Vorschau",
     "csvFound_one": "{{count}} Ausgabe gefunden. Die ersten 10 Zeilen werden angezeigt.",
@@ -255,7 +255,11 @@
     "driveErrDenied": "Zugriff auf Google Drive wurde nicht erlaubt",
     "driveErrOffline": "Keine Internetverbindung",
     "driveErrUnavailable": "Google-Anmeldung konnte nicht geladen werden",
-    "driveErrFailed": "Google Drive hat nicht funktioniert. Versuche es erneut."
+    "driveErrFailed": "Google Drive hat nicht funktioniert. Versuche es erneut.",
+    "csvBills_one": "{{count}} Abo wird wiederhergestellt",
+    "csvBills_other": "{{count}} Abos werden wiederhergestellt",
+    "csvBillsImported_one": "{{count}} Abo wiederhergestellt",
+    "csvBillsImported_other": "{{count}} Abos wiederhergestellt"
   },
   "sample": {
     "food": ["Mittagessen", "Kaffee", "Abendessen", "Frühstück"],
@@ -307,7 +311,7 @@
     "generated_other": "{{count}} Abos erfasst",
     "formNew": "Abo hinzufügen",
     "formEdit": "Abo bearbeiten",
-    "formDesc": "Änderungen gelten nur für künftige Abbuchungen. Bereits erfasste Ausgaben bleiben gleich.",
+    "formDesc": "Änderungen gelten für künftige Abbuchungen. Bereits erfasste Ausgaben kannst du mit aktualisieren.",
     "name": "Bezeichnung",
     "namePlaceholder": "z. B. Netflix, Miete",
     "amount": "Betrag",
@@ -327,7 +331,14 @@
     "fillDesc_one": "Es wird {{count}} fehlende Abbuchung vom ersten Abbuchungsdatum bis heute erfasst. Dabei kann auch eine absichtlich gelöschte Abbuchung neu entstehen.",
     "fillDesc_other": "Es werden {{count}} fehlende Abbuchungen vom ersten Abbuchungsdatum bis heute erfasst. Dabei kann auch eine absichtlich gelöschte Abbuchung neu entstehen.",
     "fillConfirm": "Ergänzen",
-    "fillNone": "Es fehlen keine früheren Abbuchungen"
+    "fillNone": "Es fehlen keine früheren Abbuchungen",
+    "updateAsk_one": "Dieses Abo hat {{count}} erfasste Ausgabe. Auch aktualisieren?",
+    "updateAsk_other": "Dieses Abo hat {{count}} erfasste Ausgaben. Auch aktualisieren?",
+    "updateAll": "Alle aktualisieren ({{total}})",
+    "updateMonth": "Ab diesem Monat ({{total}})",
+    "updateNone": "Nur künftige",
+    "updated_one": "{{count}} Ausgabe aktualisiert",
+    "updated_other": "{{count}} Ausgaben aktualisiert"
   },
   "sampleBills": {
     "streaming": "Video-Streaming",

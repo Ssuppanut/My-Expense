@@ -29,11 +29,13 @@ import {
   importBackup,
   setMeta,
   importCsvRows,
+  listRecurringRules,
   listCategories,
   validateBackup,
   type Backup,
 } from '@/db/repo';
 import { db } from '@/db/db';
+import { runSubscriptions } from '@/db/subscriptions';
 import { parseTransactionsCSV, serializeTransactionsCSV, type CsvParseResult } from '@/lib/csv';
 import { downloadText } from '@/lib/download';
 import { todayISO } from '@/lib/dates';
@@ -110,11 +112,15 @@ export function DataPage() {
 
   const exportCsv = () =>
     withBusy(async () => {
-      const [txs, cats] = await Promise.all([db.transactions.toArray(), listCategories()]);
+      const [txs, cats, bills] = await Promise.all([
+        db.transactions.toArray(),
+        listCategories(),
+        listRecurringRules(),
+      ]);
       // BOM so spreadsheet apps detect UTF-8 Thai text.
       downloadText(
         `my-expense-${todayISO()}.csv`,
-        '﻿' + serializeTransactionsCSV(txs, cats),
+        '﻿' + serializeTransactionsCSV(txs, cats, bills),
         'text/csv',
       );
       toast.success(t('data.exported'));
@@ -130,7 +136,7 @@ export function DataPage() {
     file &&
     withBusy(async () => {
       const result = parseTransactionsCSV(await file.text(), await listCategories());
-      if (result.rows.length === 0) {
+      if (result.rows.length === 0 && result.bills.length === 0) {
         toast.error(t('data.csvEmpty'));
         return;
       }
@@ -314,6 +320,11 @@ export function DataPage() {
                   </tbody>
                 </table>
               </div>
+              {csvPreview.bills.length > 0 && (
+                <p className="text-sm" data-testid="csv-bills">
+                  {t('data.csvBills', { count: csvPreview.bills.length })}
+                </p>
+              )}
               {csvPreview.errors.length > 0 && (
                 <p className="text-sm text-destructive">
                   {t('data.csvErrors', { count: csvPreview.errors.length })}
@@ -331,13 +342,21 @@ export function DataPage() {
                 const p = csvPreview;
                 if (!p) return;
                 void withBusy(async () => {
-                  const n = await importCsvRows(p.rows);
+                  const added = await importCsvRows(p.rows, p.bills);
+                  // Record anything that fell due since the file was made.
+                  await runSubscriptions(db);
                   setCsvPreview(null);
-                  toast.success(t('data.csvImported', { count: n }));
+                  toast.success(t('data.csvImported', { count: added.items }));
+                  if (added.bills > 0) {
+                    toast.success(t('data.csvBillsImported', { count: added.bills }));
+                  }
                 });
               }}
             >
-              {csvPreview && t('data.csvImportConfirm', { count: csvPreview.rows.length })}
+              {csvPreview &&
+                t('data.csvImportConfirm', {
+                  count: csvPreview.rows.length + csvPreview.bills.length,
+                })}
             </Button>
           </DialogFooter>
         </DialogContent>

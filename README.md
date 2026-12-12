@@ -179,6 +179,8 @@ Backup files (`my-expense-backup-YYYY-MM-DD.json`) contain `{ app, schemaVersion
 
 CSV files use the columns `date,amount,title,category` and stay language independent: English headers, `amount` as a plain dot decimal (for example `1234.50`) and no currency symbols. Import also accepts the old `note` header. Categories match case-insensitively by displayed name, English default name or system key. Import shows a preview of the first 10 rows and a count, creates unknown categories automatically and marks rows `source: 'import'`.
 
+When there are bills, five more columns follow: `bill,cycle,end,status,through`. A row with a `cycle` is a bill (`date` is its first billing date) and an expense row with a `bill` value was recorded by that bill, so importing the file restores both and their link. Files without these columns still import as expenses.
+
 ### Adding a language
 
 1. Copy `src/locales/en.json` to `src/locales/<code>.json` (for example `it.json`) and translate every value. Keep the keys and the `{{placeholders}}` exactly as they are. Add the plural forms the language needs (`_one`, `_few`, `_many`, `_other` and so on, as `Intl.PluralRules` reports them).

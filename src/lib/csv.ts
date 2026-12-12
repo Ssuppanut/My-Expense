@@ -1,13 +1,18 @@
 /**
  * CSV parse and serialize for transactions. Columns: date,amount,title,category.
  * Language independent: English headers, dot decimal amounts, no currency symbols.
+ *
+ * With bills, five more columns follow: bill,cycle,end,status,through. A row with a `cycle` is a
+ * bill itself (`date` is its first billing date); an expense row with a `bill` value was
+ * recorded by that bill.
  */
-import type { Category, Transaction } from '@/db/types';
+import type { Category, RecurringCycle, RecurringRule, Transaction } from '@/db/types';
 import { parseAmount, amountToDecimal } from './money';
 import { categoryLabel, categoryLookupKeys } from './categories';
 import { isValidISODate } from './dates';
 
 export const CSV_HEADER = ['date', 'amount', 'title', 'category'] as const;
+export const CSV_BILL_HEADER = ['bill', 'cycle', 'end', 'status', 'through'] as const;
 
 function escapeCell(v: string): string {
   return /[",\r\n]/.test(v) || /^\s|\s$/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
@@ -17,21 +22,43 @@ function escapeCell(v: string): string {
 export function serializeTransactionsCSV(
   txs: Transaction[],
   categories: Map<string, Category> | Category[],
+  bills: RecurringRule[] = [],
 ): string {
   const map =
     categories instanceof Map ? categories : new Map(categories.map((c) => [c.id, c] as const));
   const sorted = [...txs].sort(
     (a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt),
   );
-  const lines = [CSV_HEADER.join(',')];
+  const billIds = new Set(bills.map((b) => b.id));
+  const withBills = bills.length > 0;
+  const rows: string[][] = [[...CSV_HEADER, ...(withBills ? CSV_BILL_HEADER : [])]];
   for (const t of sorted) {
-    lines.push(
-      [t.date, amountToDecimal(t.amount), t.title ?? '', categoryOrEmpty(map.get(t.categoryId))]
-        .map(escapeCell)
-        .join(','),
-    );
+    const row = [
+      t.date,
+      amountToDecimal(t.amount),
+      t.title ?? '',
+      categoryOrEmpty(map.get(t.categoryId)),
+    ];
+    if (withBills) {
+      const bill = t.recurringId && billIds.has(t.recurringId) ? t.recurringId : '';
+      row.push(bill, '', '', '', '');
+    }
+    rows.push(row);
   }
-  return lines.join('\r\n') + '\r\n';
+  for (const b of bills) {
+    rows.push([
+      b.startDate,
+      amountToDecimal(b.amount),
+      b.title,
+      categoryOrEmpty(map.get(b.categoryId)),
+      b.id,
+      b.cycle,
+      b.endDate ?? '',
+      b.status,
+      b.generatedThrough,
+    ]);
+  }
+  return rows.map((r) => r.map(escapeCell).join(',')).join('\r\n') + '\r\n';
 }
 
 function categoryOrEmpty(c: Category | undefined): string {
@@ -79,10 +106,28 @@ export interface CsvRow {
   amount: number;
   category: string;
   title?: string;
+  /** reference of the bill that recorded this expense */
+  bill?: string;
+}
+
+export interface CsvBill {
+  line: number;
+  ref: string;
+  /** first billing date */
+  date: string;
+  amount: number;
+  category: string;
+  title: string;
+  cycle: RecurringCycle;
+  endDate?: string;
+  status: 'active' | 'paused';
+  /** billing dates up to this day are already handled */
+  through?: string;
 }
 
 export interface CsvParseResult {
   rows: CsvRow[];
+  bills: CsvBill[];
   errors: { line: number; reason: string }[];
   /** category names that do not exist yet, in first seen order */
   newCategories: string[];
@@ -93,7 +138,7 @@ const normalize = (s: string) => s.trim().toLocaleLowerCase();
 /** Parse and validate a transactions CSV against existing categories. */
 export function parseTransactionsCSV(text: string, categories: Category[]): CsvParseResult {
   const table = parseCSV(text);
-  const result: CsvParseResult = { rows: [], errors: [], newCategories: [] };
+  const result: CsvParseResult = { rows: [], bills: [], errors: [], newCategories: [] };
   if (table.length === 0) return result;
 
   const header = table[0]!.map(normalize);
@@ -107,6 +152,14 @@ export function parseTransactionsCSV(text: string, categories: Category[]): CsvP
         title: header.includes('title') ? header.indexOf('title') : header.indexOf('note'),
       }
     : { date: 0, amount: 1, title: 2, category: 3 };
+  const column = (name: string) => (hasHeader ? header.indexOf(name) : -1);
+  const billIdx = {
+    bill: column('bill'),
+    cycle: column('cycle'),
+    end: column('end'),
+    status: column('status'),
+    through: column('through'),
+  };
 
   const known = new Set(categories.flatMap(categoryLookupKeys));
   const seenNew = new Set<string>();
@@ -117,6 +170,19 @@ export function parseTransactionsCSV(text: string, categories: Category[]): CsvP
     const amount = parseAmount(cells[idx.amount] ?? '');
     const category = (idx.category >= 0 ? (cells[idx.category] ?? '') : '').trim();
     const title = idx.title >= 0 ? (cells[idx.title] ?? '').trim() : '';
+    const extra = (i: number) => (i >= 0 ? (cells[i] ?? '').trim() : '');
+    const bill = extra(billIdx.bill);
+    const cycle = extra(billIdx.cycle).toLowerCase();
+    const end = extra(billIdx.end);
+    const through = extra(billIdx.through);
+    if (cycle) {
+      if (cycle !== 'monthly' && cycle !== 'yearly') {
+        return result.errors.push({ line, reason: 'cycle' });
+      }
+      if ((end && !isValidISODate(end)) || (through && !isValidISODate(through))) {
+        return result.errors.push({ line, reason: 'date' });
+      }
+    }
     if (!isValidISODate(date)) return result.errors.push({ line, reason: 'date' });
     if (amount === null || amount <= 0) return result.errors.push({ line, reason: 'amount' });
     if (!category) return result.errors.push({ line, reason: 'category' });
@@ -125,7 +191,29 @@ export function parseTransactionsCSV(text: string, categories: Category[]): CsvP
       seenNew.add(key);
       result.newCategories.push(category);
     }
-    result.rows.push({ line, date, amount, category, ...(title ? { title } : {}) });
+    if (cycle === 'monthly' || cycle === 'yearly') {
+      result.bills.push({
+        line,
+        ref: bill || `line-${line}`,
+        date,
+        amount,
+        category,
+        title,
+        cycle,
+        status: extra(billIdx.status).toLowerCase() === 'paused' ? 'paused' : 'active',
+        ...(end ? { endDate: end } : {}),
+        ...(through ? { through } : {}),
+      });
+      return;
+    }
+    result.rows.push({
+      line,
+      date,
+      amount,
+      category,
+      ...(title ? { title } : {}),
+      ...(bill ? { bill } : {}),
+    });
   });
   return result;
 }
